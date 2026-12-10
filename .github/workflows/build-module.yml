@@ -87,11 +87,43 @@ jobs:
       - name: Test Viola verification
         run: python3 -m unittest discover -s tests/viola -p 'test_*.py'
 
-      - name: Build fixed-trust Viola and loader identity
+      - name: Generate development signing key
+        run: |
+          set -euo pipefail
+          gpg_home="$RUNNER_TEMP/viola-dev-gpg"
+          rm -rf -- "$gpg_home"
+          mkdir -p "$gpg_home"
+          chmod 0700 "$gpg_home"
+          export GNUPGHOME="$gpg_home"
+          gpg_prefs=(--batch --pinentry-mode loopback --passphrase ''
+            --personal-digest-preferences SHA512 --cert-digest-algo SHA512
+            --default-preference-list 'SHA512 SHA384 SHA256 AES256 AES192 AES')
+          gpg "${gpg_prefs[@]}" --quick-generate-key \
+            "Aegis Development <dev@aegis.invalid>" nistp521 cert 0
+          primary_fpr="$(gpg --batch --with-colons --list-secret-keys |
+            awk -F: '/^sec:/{wanted=1; next} wanted && /^fpr:/{print $10; exit}')"
+          test -n "$primary_fpr"
+          gpg "${gpg_prefs[@]}" --quick-add-key "$primary_fpr" nistp521 sign 0
+          signer_fpr="$(gpg --batch --with-colons --list-secret-keys "$primary_fpr" |
+            awk -F: '/^ssb:/{wanted=1; next} wanted && /^fpr:/{print $10; exit}')"
+          test -n "$signer_fpr"
+          test "$signer_fpr" != "$primary_fpr"
+          mkdir -p build/viola-dev
+          gpg --batch --armor --export "$primary_fpr" > build/viola-dev/publisher.pgp
+          gpg --batch --armor --export-secret-keys "$primary_fpr" > build/viola-dev/dev-secret.asc
+          {
+            printf 'VIOLA_DEV_KEY=%s\n' "$signer_fpr"
+            printf 'VIOLA_DEV_PUBLIC_KEY=%s\n' "$PWD/build/viola-dev/publisher.pgp"
+          } >> "$GITHUB_ENV"
+          echo "Development signing subkey: $signer_fpr"
+
+      - name: Build development-trust Viola and loader identity
         run: |
           set -euo pipefail
           test -n "${ANDROID_NDK_HOME:-}"
-          ./build.sh viola
+          test -n "${VIOLA_DEV_KEY:-}"
+          ./build.sh viola --viola-profile dev \
+            --viola-key "$VIOLA_DEV_KEY" --viola-public-key "$VIOLA_DEV_PUBLIC_KEY"
 
       - name: Upload public build context
         uses: actions/upload-artifact@v6
@@ -109,6 +141,13 @@ jobs:
         with:
           name: aegis-viola-arm64-v8a
           path: build/out/viola
+          if-no-files-found: error
+
+      - name: Upload development signing key
+        uses: actions/upload-artifact@v6
+        with:
+          name: aegis-viola-dev-key
+          path: build/viola-dev/dev-secret.asc
           if-no-files-found: error
 
   build-lkm:
@@ -280,29 +319,26 @@ jobs:
           name: aegis-userspace-arm64-v8a
           path: build/out
 
+      - name: Download development signing key
+        uses: actions/download-artifact@v7
+        with:
+          name: aegis-viola-dev-key
+          path: build/viola-dev
+
       - name: Sign and verify all-KMI module package
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          VIOLA_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           set -euo pipefail
-          if [ -z "$GPG_PRIVATE_KEY" ]; then
-            echo "No GPG_PRIVATE_KEY on this fork; packaging unsigned."
-            ./build.sh package --all-kmis --skip-viola --skip-kernel --skip-daemon --skip-ctl --skip-payloads
-            unzip -Z1 build/out/Aegis-*-all-kmi-arm64-v8a.zip | sort
-            exit 0
-          fi
-          VIOLA_SIGNING_HOME="$(mktemp -d)"
-          export GNUPGHOME="$VIOLA_SIGNING_HOME"
-          chmod 0700 "$VIOLA_SIGNING_HOME"
+          export GNUPGHOME="$RUNNER_TEMP/viola-dev-gpg"
+          rm -rf -- "$GNUPGHOME"
+          mkdir -p "$GNUPGHOME"
+          chmod 0700 "$GNUPGHOME"
           cleanup_signing() {
-            gpgconf --homedir "$VIOLA_SIGNING_HOME" --kill gpg-agent >/dev/null 2>&1 || true
-            rm -rf -- "$VIOLA_SIGNING_HOME"
+            gpgconf --homedir "$GNUPGHOME" --kill gpg-agent >/dev/null 2>&1 || true
+            rm -rf -- "$GNUPGHOME"
           }
           trap cleanup_signing EXIT
-          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          unset GPG_PRIVATE_KEY
-          ./build.sh package --all-kmis --skip-viola --skip-kernel --skip-daemon --skip-ctl --skip-payloads
+          gpg --batch --import build/viola-dev/dev-secret.asc
+          ./build.sh package --all-kmis --viola-profile dev --skip-viola --skip-kernel --skip-daemon --skip-ctl --skip-payloads
           unzip -Z1 build/out/Aegis-*-all-kmi-arm64-v8a.zip | sort
 
       - name: Upload module package
@@ -344,7 +380,7 @@ jobs:
           module_prop="$(unzip -p "${packages[0]}" module.prop | tr -d '\r')"
           version="$(sed -n 's/^version=//p' <<< "$module_prop")"
           version_code="$(sed -n 's/^versionCode=//p' <<< "$module_prop")"
-          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+(-dev)?$ ]]
           [[ "$version_code" =~ ^[0-9]+$ ]]
           [[ "$version" == *-"$version_code" ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
