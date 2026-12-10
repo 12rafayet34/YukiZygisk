@@ -231,8 +231,8 @@ static void yz_find_ksu_loop_source(const char *buf, char *out, size_t out_size)
 				const char *rest = sp ? sp + 1 : end;
 				const char *sp2 =
 					memchr(rest, ' ', (size_t)(end - rest));
-				if (target && target_len == 17 &&
-				    !memcmp(target, "/data/adb/pmods", 17) &&
+				if (target && target_len == 15 &&
+				    !memcmp(target, "/data/adb/pmods", 15) &&
 				    sp2 && sp2 + 1 < end) {
 					const char *src = sp2 + 1;
 					const char *sp3 =
