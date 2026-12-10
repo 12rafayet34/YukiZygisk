@@ -35,6 +35,7 @@ STRIP_ANDROID=true
 VERBOSE=false
 ALL_KMIS=false
 SKIP_VIOLA=false
+REUSE_CONTEXT=false
 VIOLA_CONTEXT="$BUILD_DIR/viola"
 VIOLA_PYTHON="${VIOLA_PYTHON:-python3}"
 VIOLA_PROFILE="${VIOLA_PROFILE:-official}"
@@ -75,6 +76,7 @@ Options:
       --viola-profile PROFILE official or dev (default: official)
       --viola-key FINGERPRINT Development signing subkey (dev only)
       --viola-public-key FILE Development public certificate
+      --reuse-context        Reuse the Viola context already staged in build/viola
   -v, --verbose              Verbose CMake configure output
   -h, --help                 Show this help
 EOF
@@ -117,6 +119,10 @@ while [[ $# -gt 0 ]]; do
 	--viola-public-key)
 		VIOLA_PUBLIC_KEY="$2"
 		shift 2
+		;;
+	--reuse-context)
+		REUSE_CONTEXT=true
+		shift
 		;;
 	--skip-kernel)
 		SKIP_KERNEL=true
@@ -507,6 +513,12 @@ validate_android_platform
 prepare_viola() {
 	need_cmd "$VIOLA_PYTHON"
 	compute_version
+	if [[ "$REUSE_CONTEXT" == true ]]; then
+		[[ -f "$VIOLA_CONTEXT/context.json" ]] ||
+			die "missing reusable Viola context: $VIOLA_CONTEXT/context.json"
+		info "Reusing existing Viola context: $VIOLA_CONTEXT"
+		return 0
+	fi
 	find_ndk
 	local ndk_revision
 	ndk_revision="$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_NDK/source.properties" | tr -d '\r')"

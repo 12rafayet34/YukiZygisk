@@ -229,9 +229,9 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${ANDROID_NDK_HOME:-}"
-          ./build.sh daemon
-          ./build.sh ctl
-          ./build.sh payloads
+          ./build.sh daemon --reuse-context
+          ./build.sh ctl --reuse-context
+          ./build.sh payloads --reuse-context
 
       - name: Upload userspace artifacts
         uses: actions/upload-artifact@v6
@@ -338,7 +338,7 @@ jobs:
           }
           trap cleanup_signing EXIT
           gpg --batch --import build/viola-dev/dev-secret.asc
-          ./build.sh package --all-kmis --viola-profile dev --skip-viola --skip-kernel --skip-daemon --skip-ctl --skip-payloads
+          ./build.sh package --all-kmis --viola-profile dev --reuse-context --skip-viola --skip-kernel --skip-daemon --skip-ctl --skip-payloads
           unzip -Z1 build/out/Aegis-*-all-kmi-arm64-v8a.zip | sort
 
       - name: Upload module package
