@@ -43,7 +43,7 @@ class LateLoadTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.module = self.root / "module"
-        self.base = self.root / "data/adb/aegis"
+        self.base = self.root / "data/adb/dusk/aegis"
         self.diagnostics = self.base / "diagnostics"
         self.boot_id = self.root / "kernel-boot-id"
         self.boot_id.write_text("00112233-4455-4677-8899-aabbccddeeff\n")

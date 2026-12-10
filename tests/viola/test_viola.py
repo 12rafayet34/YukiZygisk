@@ -633,7 +633,7 @@ class ViolaTests(unittest.TestCase):
     def test_deployment_retires_only_legacy_loaders_and_can_repeat(self):
         with tempfile.TemporaryDirectory(dir=self.base) as temporary:
             root = Path(temporary)
-            library = root / "data/adb/aegis/lib"
+            library = root / "data/adb/dusk/aegis/lib"
             library.mkdir(parents=True)
             legacy = [library / f"libyukilinker{abi}.so" for abi in (32, 64)]
             for path in legacy:
@@ -659,7 +659,7 @@ class ViolaTests(unittest.TestCase):
             root = Path(temporary)
             module = root / "module"
             shutil.copytree(self.module, module)
-            library = root / "data/adb/aegis/lib"
+            library = root / "data/adb/dusk/aegis/lib"
             library.mkdir(parents=True)
             legacy = [library / f"libyukilinker{abi}.so" for abi in (32, 64)]
             for path in legacy:
