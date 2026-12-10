@@ -1,10 +1,10 @@
-#ifndef VKCORE_EXIT_CLEANUP_HPP
-#define VKCORE_EXIT_CLEANUP_HPP
+#ifndef AEGIS_EXIT_CLEANUP_HPP
+#define AEGIS_EXIT_CLEANUP_HPP
 
 #include <cstddef>
 #include <cstdint>
 
-namespace vkcore::exit_cleanup {
+namespace aegis::exit_cleanup {
 
 enum class Status : uint8_t { Complete, Unavailable, RegistrationFailed };
 struct Result {
@@ -36,5 +36,5 @@ constexpr size_t batch_size(size_t page, size_t pointer_size) noexcept {
 // The production caller validates all three services against the same libc.
 Result run(const Services &services, size_t page) noexcept;
 } // namespace detail
-} // namespace vkcore::exit_cleanup
+} // namespace aegis::exit_cleanup
 #endif

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Boot-scoped module crash protection and configuration.
+ * Aegis - Boot-scoped module crash protection and configuration.
  *
  * License: Apache-2.0
  *
@@ -14,7 +14,7 @@
 #include <cstdlib>
 #include <set>
 
-namespace vkcore::crash {
+namespace aegis::crash {
 
 inline constexpr size_t kMaxSuspendedModules = 1024;
 inline constexpr std::array<const char *, 2> kProtectionFiles{
@@ -157,4 +157,4 @@ private:
   bool dirty_ = false;
 };
 
-} // namespace vkcore::crash
+} // namespace aegis::crash

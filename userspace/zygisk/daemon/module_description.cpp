@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Runtime module description updates.
+ * Aegis - Runtime module description updates.
  *
  * License: Apache-2.0
  *
@@ -21,7 +21,7 @@
 #include <string>
 #include <time.h>
 
-namespace vkcore::description {
+namespace aegis::description {
 namespace {
 
 constexpr size_t kMaxPropSize = 16 * 1024;
@@ -232,7 +232,7 @@ std::string render(const yz_viola_status &viola,
     state = "safe mode⚠️ | ";
   else if (zygote_failed)
     state = "zygote❌ | ";
-  const auto late_load = vkcore::late_load::query(safe_mode, records, count);
+  const auto late_load = aegis::late_load::query(safe_mode, records, count);
   if (!late_load.error.empty())
     state += "late-load❌ 策略失败 / " + late_load.error + " | ";
   else if (late_load.pending)
@@ -267,8 +267,8 @@ bool update(const std::string &module_dir, const std::string &state) {
          current_end = 0;
   ok = ok && description_range(original, &original_begin, &original_end) &&
        description_range(current, &current_begin, &current_end);
-  ok = ok && prop_value(original, "id") == "vkcore" &&
-       prop_value(current, "id") == "vkcore";
+  ok = ok && prop_value(original, "id") == "aegis" &&
+       prop_value(current, "id") == "aegis";
   for (const char *key : {"version", "versionCode"}) {
     const std::string value = prop_value(original, key);
     ok = ok && !value.empty() && prop_value(current, key) == value;
@@ -352,4 +352,4 @@ bool update(const std::string &module_dir, const std::string &state) {
   return ok;
 }
 
-} // namespace vkcore::description
+} // namespace aegis::description

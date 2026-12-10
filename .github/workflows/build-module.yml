@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore all-KMI module build, packaging, and release workflow.
+# Aegis all-KMI module build, packaging, and release workflow.
 #
 # License: Apache-2.0
 #
 # Author: Rouyashiki Developers
 
-name: Build VKCore module
+name: Build Aegis module
 
 on:
   workflow_dispatch:
@@ -96,7 +96,7 @@ jobs:
       - name: Upload public build context
         uses: actions/upload-artifact@v6
         with:
-          name: vkcore-viola-context
+          name: aegis-viola-context
           path: |
             build/viola/context.json
             build/viola/publisher.pgp
@@ -107,7 +107,7 @@ jobs:
       - name: Upload frozen Viola executable
         uses: actions/upload-artifact@v6
         with:
-          name: vkcore-viola-arm64-v8a
+          name: aegis-viola-arm64-v8a
           path: build/out/viola
           if-no-files-found: error
 
@@ -129,7 +129,7 @@ jobs:
     with:
       kmi: ${{ matrix.kmi }}
       ddk_release: "20260828"
-      viola_context_artifact: vkcore-viola-context
+      viola_context_artifact: aegis-viola-context
 
   build-userspace:
     name: Build ARM userspace
@@ -172,7 +172,7 @@ jobs:
       - name: Download shared public build context
         uses: actions/download-artifact@v7
         with:
-          name: vkcore-viola-context
+          name: aegis-viola-context
           path: build/viola
 
       - name: Validate module scripts
@@ -197,7 +197,7 @@ jobs:
       - name: Upload userspace artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: vkcore-userspace-arm64-v8a
+          name: aegis-userspace-arm64-v8a
           path: |
             build/out/zygiskd64
             build/out/zygiskd32
@@ -258,26 +258,26 @@ jobs:
       - name: Download shared public build context
         uses: actions/download-artifact@v7
         with:
-          name: vkcore-viola-context
+          name: aegis-viola-context
           path: build/viola
 
       - name: Download frozen Viola executable
         uses: actions/download-artifact@v7
         with:
-          name: vkcore-viola-arm64-v8a
+          name: aegis-viola-arm64-v8a
           path: build/out
 
       - name: Download all kernel modules
         uses: actions/download-artifact@v7
         with:
-          pattern: vkcore-lkm-*
+          pattern: aegis-lkm-*
           path: build/out/lkm
           merge-multiple: true
 
       - name: Download userspace artifacts
         uses: actions/download-artifact@v7
         with:
-          name: vkcore-userspace-arm64-v8a
+          name: aegis-userspace-arm64-v8a
           path: build/out
 
       - name: Sign and verify all-KMI module package
@@ -301,13 +301,13 @@ jobs:
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           unset GPG_PRIVATE_KEY
           ./build.sh package --all-kmis --skip-viola --skip-kernel --skip-daemon --skip-ctl --skip-payloads
-          unzip -Z1 build/out/VKCore-*-all-kmi-arm64-v8a.zip | sort
+          unzip -Z1 build/out/Aegis-*-all-kmi-arm64-v8a.zip | sort
 
       - name: Upload module package
         uses: actions/upload-artifact@v6
         with:
-          name: VKCore-module-all-kmi-arm64-v8a
-          path: build/out/VKCore-*-all-kmi-arm64-v8a.zip
+          name: Aegis-module-all-kmi-arm64-v8a
+          path: build/out/Aegis-*-all-kmi-arm64-v8a.zip
           if-no-files-found: error
 
   release:
@@ -324,7 +324,7 @@ jobs:
       - name: Download module package
         uses: actions/download-artifact@v7
         with:
-          name: VKCore-module-all-kmi-arm64-v8a
+          name: Aegis-module-all-kmi-arm64-v8a
           path: dist
 
       - name: Read package version and generate checksum
@@ -333,9 +333,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          packages=(VKCore-*-all-kmi-arm64-v8a.zip)
+          packages=(Aegis-*-all-kmi-arm64-v8a.zip)
           if [ "${#packages[@]}" -ne 1 ]; then
-            echo "Expected exactly one all-KMI VKCore package."
+            echo "Expected exactly one all-KMI Aegis package."
             exit 1
           fi
 
@@ -355,13 +355,13 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ci-${{ github.run_id }}
           target_commitish: ${{ github.sha }}
-          name: VKCore ${{ steps.package.outputs.version }} (CI ${{ github.run_number }})
+          name: Aegis ${{ steps.package.outputs.version }} (CI ${{ github.run_number }})
           prerelease: false
           make_latest: legacy
           overwrite_files: false
           fail_on_unmatched_files: true
           files: |
-            dist/VKCore-*-all-kmi-arm64-v8a.zip
+            dist/Aegis-*-all-kmi-arm64-v8a.zip
             dist/SHA256SUMS
           body: |
             Automated all-KMI module build.
@@ -378,12 +378,12 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
-      group: vkcore-updates-main
+      group: aegis-updates-main
       queue: max
       cancel-in-progress: false
     env:
-      UPDATE_URL: https://vkcoreupdates.rouyashiki.org/update.json
-      UPDATE_USER_AGENT: VKCore-CI/1.0 (+${{ github.server_url }}/${{ github.repository }})
+      UPDATE_URL: https://aegisupdates.rouyashiki.org/update.json
+      UPDATE_USER_AGENT: Aegis-CI/1.0 (+${{ github.server_url }}/${{ github.repository }})
       VERSION: ${{ needs.release.outputs.version }}
       VERSION_CODE: ${{ needs.release.outputs.version_code }}
     steps:
@@ -430,7 +430,7 @@ jobs:
         if: steps.update.outputs.publish == 'true'
         uses: actions/download-artifact@v7
         with:
-          name: VKCore-module-all-kmi-arm64-v8a
+          name: Aegis-module-all-kmi-arm64-v8a
           path: dist
 
       - name: Prepare versioned package and changelog
@@ -444,7 +444,7 @@ jobs:
           import zipfile
           from pathlib import Path
 
-          packages = list(Path("dist").glob("VKCore-*-all-kmi-arm64-v8a.zip"))
+          packages = list(Path("dist").glob("Aegis-*-all-kmi-arm64-v8a.zip"))
           if len(packages) != 1:
               raise SystemExit("Expected exactly one all-KMI module ZIP")
           package = packages[0]
@@ -469,7 +469,7 @@ jobs:
           ).strip()
           repo_url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}'
           changelog = (
-              f'# VKCore {version}\n\n'
+              f'# Aegis {version}\n\n'
               f'- Version code: `{version_code}`\n'
               f'- [Release]({repo_url}/releases/tag/ci-{os.environ["GITHUB_RUN_ID"]})\n'
               f'- [Commit]({repo_url}/commit/{os.environ["GITHUB_SHA"]})\n'
@@ -493,7 +493,7 @@ jobs:
 
           base = os.environ["UPDATE_URL"].rsplit("/", 1)[0]
           payload = Path("pages-payload")
-          package, = payload.glob("VKCore-*-all-kmi-arm64-v8a.zip")
+          package, = payload.glob("Aegis-*-all-kmi-arm64-v8a.zip")
           metadata = {
               "version": os.environ["VERSION"],
               "versionCode": int(os.environ["VERSION_CODE"]),
@@ -510,7 +510,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy pages-payload --project-name=vkcoreupdates --branch=main
+          command: pages deploy pages-payload --project-name=aegisupdates --branch=main
 
       - name: Verify public update feed
         if: steps.update.outputs.publish == 'true'
@@ -519,7 +519,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$PAGES_ENVIRONMENT" != production ]; then
-            echo "Set the vkcoreupdates Pages production branch to main."
+            echo "Set the aegisupdates Pages production branch to main."
             exit 1
           fi
           python3 - <<'PY'
@@ -563,7 +563,7 @@ jobs:
       - name: Download module package
         uses: actions/download-artifact@v7
         with:
-          name: VKCore-module-all-kmi-arm64-v8a
+          name: Aegis-module-all-kmi-arm64-v8a
           path: dist
 
       - name: Upload package to Telegram
@@ -575,7 +575,7 @@ jobs:
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TITLE: VKCore module (all KMI)
+          TITLE: Aegis module (all KMI)
           VERSION: ${{ github.run_number }}
           BRANCH: ${{ github.ref_name }}
         run: |
@@ -586,9 +586,9 @@ jobs:
           fi
 
           python3 -m pip install --quiet telethon==1.34.0
-          mapfile -d '' -t files < <(find dist -maxdepth 1 -type f -name 'VKCore-*-all-kmi-arm64-v8a.zip' -print0)
+          mapfile -d '' -t files < <(find dist -maxdepth 1 -type f -name 'Aegis-*-all-kmi-arm64-v8a.zip' -print0)
           if [ "${#files[@]}" -eq 0 ]; then
-            echo "No all-KMI VKCore package found."
+            echo "No all-KMI Aegis package found."
             exit 1
           fi
           python3 scripts/yzbot.py "${files[@]}"

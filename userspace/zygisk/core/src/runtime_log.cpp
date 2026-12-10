@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Non-blocking runtime log transport.
+ * Aegis - Non-blocking runtime log transport.
  *
  * License: Apache-2.0
  *
@@ -22,14 +22,14 @@
 #include <cstdio>
 #include <cstring>
 
-#ifndef VKCORE_LOG_SOURCE
-#error "VKCORE_LOG_SOURCE must identify the runtime component"
+#ifndef AEGIS_LOG_SOURCE
+#error "AEGIS_LOG_SOURCE must identify the runtime component"
 #endif
 
 namespace {
 
 constexpr auto kLogSource =
-    static_cast<zygiskd::LogSource>(VKCORE_LOG_SOURCE);
+    static_cast<zygiskd::LogSource>(AEGIS_LOG_SOURCE);
 
 struct ErrnoGuard {
   ErrnoGuard() : value(errno) {}
@@ -43,7 +43,7 @@ struct ErrnoGuard {
 };
 
 int connect_zygiskd() {
-  return vkcore::endpoint::connect(vkcore::endpoint::Clock::now(),
+  return aegis::endpoint::connect(aegis::endpoint::Clock::now(),
                                        true);
 }
 

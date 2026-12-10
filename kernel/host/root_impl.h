@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Root implementation detector.
+ * Aegis - Root implementation detector.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_ROOT_IMPL_H
-#define _VKCORE_HOST_ROOT_IMPL_H
+#ifndef _AEGIS_HOST_ROOT_IMPL_H
+#define _AEGIS_HOST_ROOT_IMPL_H
 
 #include <linux/types.h>
 
@@ -74,4 +74,4 @@ int yz_host_install_policy_cache(struct file *file);
 const char *yz_host_root_name(void);
 u32 yz_host_root_flags(void);
 
-#endif /* _VKCORE_HOST_ROOT_IMPL_H */
+#endif /* _AEGIS_HOST_ROOT_IMPL_H */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore zygote hook glue.
+ * Aegis zygote hook glue.
  *
  * License: Apache-2.0
  *

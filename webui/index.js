@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * VKCore - Material WebUI and asynchronous runtime controls.
+ * Aegis - Material WebUI and asynchronous runtime controls.
  * Derived from KOWX712/ksu-webui-demo and Kagami's static WebUI.
  * License: MIT
  * Authors: KOWX712 and Rouyashiki Developers
@@ -22,11 +22,11 @@ const params = new URLSearchParams(location.search);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const motionEasing = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 function preference(key, fallback) {
-  try { return localStorage.getItem(`vkcore_${key}`) || fallback; }
+  try { return localStorage.getItem(`aegis_${key}`) || fallback; }
   catch { return fallback; }
 }
 function storePreference(key, value) {
-  try { localStorage.setItem(`vkcore_${key}`, value); }
+  try { localStorage.setItem(`aegis_${key}`, value); }
   catch { /* Some hosts disable local storage. Runtime controls still work. */ }
 }
 const state = {
@@ -39,7 +39,7 @@ const state = {
   status: { ...DEFAULT_STATUS },
   config: { ...DEFAULT_CONFIG },
   system: { model: "\u2014", android: "\u2014", kernel: "\u2014", selinux: "\u2014" },
-  meta: { name: "VKCore", version: "dev", author: "Rouyashiki Developers" },
+  meta: { name: "Aegis", version: "dev", author: "Rouyashiki Developers" },
   statusReady: false,
   configReady: false,
   configError: "",
@@ -263,9 +263,9 @@ function linkRow(href, title, subtitle, symbol = "external-link") {
   return `<a class="list-row" href="${href}" target="_blank" rel="noopener noreferrer"><div class="row-symbol plain">${icon(symbol)}</div><div class="row-copy"><strong>${escapeHtml(title)}</strong>${subtitle ? `<small>${escapeHtml(subtitle)}</small>` : ""}</div>${icon("external-link", "chevron")}${ripple()}</a>`;
 }
 function renderAbout() {
-  return `<div class="about-identity"><img src="./icon.svg" alt=""><div><h2>VKCore</h2><p>${escapeHtml(state.meta.version)} \u00b7 ${escapeHtml(state.status.abi)}</p></div></div>
+  return `<div class="about-identity"><img src="./icon.svg" alt=""><div><h2>Aegis</h2><p>${escapeHtml(state.meta.version)} \u00b7 ${escapeHtml(state.status.abi)}</p></div></div>
     <p class="about-description">${escapeHtml(t("about.description"))}</p>
-    <section class="section">${sectionHeader(t("about.project"))}<div class="row-list">${linkRow("https://github.com/Rouyashiki/VKCore", "Rouyashiki / VKCore", t("about.author") + ": " + state.meta.author)}</div></section>
+    <section class="section">${sectionHeader(t("about.project"))}<div class="row-list">${linkRow("https://github.com/Rouyashiki/Aegis", "Rouyashiki / Aegis", t("about.author") + ": " + state.meta.author)}</div></section>
     <section class="section">${sectionHeader(t("about.credits"))}<div class="row-list">
       ${linkRow("https://github.com/tiann/KernelSU", "KernelSU", "GPL-3.0")}
       ${linkRow("https://github.com/KOWX712/ksu-webui-demo", "KOWX712 / ksu-webui-demo", "MIT")}
@@ -367,25 +367,25 @@ function initializeNavigation() {
   history.scrollRestoration = "manual";
   // Keep one home entry below a directly opened secondary page. Reloading a
   // managed page or dialog must not add another parent to the stack.
-  if (history.state?.vkcorePage === state.tab) return;
-  const detail = history.state?.vkcoreDetail;
-  history.replaceState({ vkcorePage: "status" }, "", tabUrl("status"));
-  if (state.tab !== "status") history.pushState({ vkcorePage: state.tab }, "", tabUrl(state.tab));
-  if (detail) history.pushState({ ...history.state, vkcoreDetail: detail }, "", location.href);
+  if (history.state?.aegisPage === state.tab) return;
+  const detail = history.state?.aegisDetail;
+  history.replaceState({ aegisPage: "status" }, "", tabUrl("status"));
+  if (state.tab !== "status") history.pushState({ aegisPage: state.tab }, "", tabUrl(state.tab));
+  if (detail) history.pushState({ ...history.state, aegisDetail: detail }, "", location.href);
 }
 function selectTab(tab) {
   if (!TABS.some(({ id }) => id === tab)) return;
   if (document.getElementById("detail-dialog").open || closingDialog || dialogBackPending) return;
   if (pendingTabNavigation !== null) { pendingTabNavigation = tab; return; }
   if (tab === state.tab) return;
-  if (history.state?.vkcorePage !== "status") {
+  if (history.state?.aegisPage !== "status") {
     // Bottom destinations are siblings. Remove the old page before inserting
     // its replacement, also discarding any forward history for old dialogs.
     pendingTabNavigation = tab;
     history.back();
     return;
   }
-  if (tab !== "status") history.pushState({ vkcorePage: tab }, "", tabUrl(tab));
+  if (tab !== "status") history.pushState({ aegisPage: tab }, "", tabUrl(tab));
   setTab(tab);
 }
 function setTab(tab) {
@@ -552,14 +552,14 @@ function openDetail(type, index, { updateHistory = true } = {}) {
   close.setAttribute("title", t("common.close"));
   // Android WebUI hosts route system Back through WebView history.
   // Keep the dialog above its tab, including when opened on the entry page.
-  if (updateHistory) history.pushState({ ...history.state, vkcoreDetail: detail }, "", location.href);
+  if (updateHistory) history.pushState({ ...history.state, aegisDetail: detail }, "", location.href);
   dialog.showModal();
   void animateSurface(dialog, { dialog: true });
 }
 function closeDetail() {
   const dialog = document.getElementById("detail-dialog");
   if (!dialog.open || closingDialog || dialogBackPending) return;
-  if (history.state?.vkcoreDetail) {
+  if (history.state?.aegisDetail) {
     // Wait for popstate before closing so repeated dismissals cannot go back twice.
     dialogBackPending = true;
     history.back();
@@ -580,7 +580,7 @@ function hideDetail() {
 }
 function restoreDetailFromHistory() {
   if (document.getElementById("detail-dialog").open || closingDialog || dialogBackPending || pendingTabNavigation !== null) return;
-  const detail = history.state?.vkcoreDetail;
+  const detail = history.state?.aegisDetail;
   if (!detail || (detail.type !== "policy" && !state.statusReady)) return;
   let index = -1;
   if (detail.type === "zygisk") index = state.status.modules.findIndex((module) => (typeof module === "string" ? module : module.id) === detail.id);
@@ -602,7 +602,7 @@ async function restoreNavigation() {
   if (pendingTabNavigation !== null) {
     const tab = pendingTabNavigation;
     pendingTabNavigation = null;
-    if (tab !== "status") history.pushState({ vkcorePage: tab }, "", tabUrl(tab));
+    if (tab !== "status") history.pushState({ aegisPage: tab }, "", tabUrl(tab));
     setTab(tab);
   } else setTab(new URLSearchParams(location.search).get("tab") || "status");
   restoreDetailFromHistory();

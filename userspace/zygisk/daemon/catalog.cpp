@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Stable module catalog.
+ * Aegis - Stable module catalog.
  *
  * License: Apache-2.0
  *
@@ -17,7 +17,7 @@
 #include <map>
 #include <utility>
 
-namespace vkcore::catalog {
+namespace aegis::catalog {
 namespace {
 
 bool write_all(int fd, const std::string &text) {
@@ -724,4 +724,4 @@ bool Catalog::failure(int error, bool reboot) {
   return false;
 }
 
-} // namespace vkcore::catalog
+} // namespace aegis::catalog

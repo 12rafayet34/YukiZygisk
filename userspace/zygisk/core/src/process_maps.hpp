@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <vector>
 
-namespace vkcore {
+namespace aegis {
 
 struct MapInfo {
   uintptr_t start = 0;
@@ -20,4 +20,4 @@ struct MapInfo {
   static std::vector<MapInfo> Scan(int *error = nullptr) noexcept;
 };
 
-} // namespace vkcore
+} // namespace aegis

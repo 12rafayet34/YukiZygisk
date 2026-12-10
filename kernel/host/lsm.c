@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - Versioned LSM hook adapter.
+ * Aegis - Versioned LSM hook adapter.
  *
  * Derived from KernelSU hook/lsm_hook.c.
  *
@@ -65,7 +65,7 @@ static int yz_lsm_hook_track(struct yz_host_lsm_hook *hook)
 		return 0;
 
 	if (yz_lsm_hook_count >= ARRAY_SIZE(yz_lsm_hook_entries)) {
-		pr_err("vkcore: lsm_hook tracking table full for %s\n",
+		pr_err("aegis: lsm_hook tracking table full for %s\n",
 		       hook->head_name ?: "unknown");
 		return -ENOSPC;
 	}
@@ -146,7 +146,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 
 	target_name = hook->target_name;
 	if (!target_name) {
-		pr_err("vkcore: lsm_hook %s target_name is required\n",
+		pr_err("aegis: lsm_hook %s target_name is required\n",
 		       hook->head_name ?: "unknown");
 		ret = -EINVAL;
 		goto out_unlock;
@@ -156,7 +156,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 	if (!target)
 		target = (void *)yz_lookup_callable(target_name);
 	if (!target) {
-		pr_err("vkcore: lsm_hook failed to resolve target for %s\n",
+		pr_err("aegis: lsm_hook failed to resolve target for %s\n",
 		       hook->head_name ?: "unknown");
 		ret = -ENOENT;
 		goto out_unlock;
@@ -166,7 +166,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 	if (!scalls_addr)
 		scalls_addr = yz_lookup_name("static_calls_table");
 	if (!scalls_addr) {
-		pr_err("vkcore: lsm_hook failed to resolve static_calls_table\n");
+		pr_err("aegis: lsm_hook failed to resolve static_calls_table\n");
 		ret = -ENOSYS;
 		goto out_unlock;
 	}
@@ -177,31 +177,31 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 		unsigned long addr;
 
 		if (!yz_lookup_size_offset(scalls_addr, &sym_size, NULL))
-			pr_warn("vkcore: lsm_hook failed to get static_calls_table size\n");
+			pr_warn("aegis: lsm_hook failed to get static_calls_table size\n");
 
 		addr = yz_lookup_name("lsm_active_cnt");
 		if (!addr) {
-			pr_warn("vkcore: lsm_hook failed to get lsm_active_cnt\n");
+			pr_warn("aegis: lsm_hook failed to get lsm_active_cnt\n");
 		} else {
 			lsm_active_cnt = *(u32 *)addr;
 		}
 
 		if (lsm_active_cnt == 0 || lsm_active_cnt > 20) {
-			pr_warn("vkcore: lsm_hook invalid lsm_active_cnt=%u\n",
+			pr_warn("aegis: lsm_hook invalid lsm_active_cnt=%u\n",
 				lsm_active_cnt);
 		} else {
 			lsm_max_cnt = lsm_active_cnt;
 			if (sym_size % (lsm_active_cnt *
 					sizeof(struct lsm_static_call)) != 0)
-				pr_warn("vkcore: lsm_hook static call table size is not aligned\n");
+				pr_warn("aegis: lsm_hook static call table size is not aligned\n");
 			scalls_count = sym_size / sizeof(struct lsm_static_call);
-			pr_info("vkcore: lsm_hook scalls_count=%zu active=%u\n",
+			pr_info("aegis: lsm_hook scalls_count=%zu active=%u\n",
 				scalls_count, lsm_active_cnt);
 		}
 	}
 
 	if (scalls_count == 0) {
-		pr_err("vkcore: lsm_hook no static call table entries\n");
+		pr_err("aegis: lsm_hook no static call table entries\n");
 		ret = -ENOSYS;
 		goto out_unlock;
 	}
@@ -247,7 +247,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 				(i / lsm_max_cnt + hook->offset) * lsm_max_cnt;
 
 			if (hook_idx >= scalls_count) {
-				pr_err("vkcore: lsm_hook offset exceeds table\n");
+				pr_err("aegis: lsm_hook offset exceeds table\n");
 				ret = -EINVAL;
 				goto out_unlock;
 			}
@@ -276,7 +276,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 	}
 
 	if (!selected_scall || !selected_slot) {
-		pr_err("vkcore: lsm_hook target %s not found in head %s\n",
+		pr_err("aegis: lsm_hook target %s not found in head %s\n",
 		       target_name, hook->head_name ?: "unknown");
 		ret = -ENOENT;
 		goto out_unlock;
@@ -290,7 +290,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 	WRITE_ONCE(hook->original, selected_origin);
 	smp_wmb();
 	if (yz_lsm_hook_patch_slot(selected_slot, hook->replacement)) {
-		pr_err("vkcore: lsm_hook failed to patch %s\n",
+		pr_err("aegis: lsm_hook failed to patch %s\n",
 		       hook->head_name ?: "unknown");
 		ret = -EFAULT;
 		goto out_untrack;
@@ -298,7 +298,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 
 	if (yz_lsm_hook_update_scall(selected_scall, hook->replacement)) {
 		if (yz_lsm_hook_patch_slot(selected_slot, selected_origin))
-			pr_err("vkcore: lsm_hook rollback failed for %s\n",
+			pr_err("aegis: lsm_hook rollback failed for %s\n",
 			       hook->head_name ?: "unknown");
 		ret = -EFAULT;
 		goto out_untrack;
@@ -309,13 +309,13 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 
 	hook->entry = selected_entry;
 	hook->scall = selected_scall;
-	pr_info("vkcore: lsm_hook patched %s slot %px from %px to %px\n",
+	pr_info("aegis: lsm_hook patched %s slot %px from %px to %px\n",
 		hook->head_name ?: "unknown", selected_slot, selected_origin,
 		hook->replacement);
 #else
 	heads_addr = yz_lookup_name("security_hook_heads");
 	if (!heads_addr) {
-		pr_err("vkcore: lsm_hook failed to resolve security_hook_heads\n");
+		pr_err("aegis: lsm_hook failed to resolve security_hook_heads\n");
 		ret = -ENOENT;
 		goto out_unlock;
 	}
@@ -325,7 +325,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 		struct hlist_head *head_end;
 
 		if (!yz_lookup_size_offset(heads_addr, &heads_size, NULL))
-			pr_warn("vkcore: lsm_hook failed to get security_hook_heads size\n");
+			pr_warn("aegis: lsm_hook failed to get security_hook_heads size\n");
 
 		head = (struct hlist_head *)heads_addr;
 		head_end = (struct hlist_head *)(heads_addr + heads_size);
@@ -395,7 +395,7 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 	}
 
 	if (!selected_entry) {
-		pr_err("vkcore: lsm_hook target %s not found in head %s\n",
+		pr_err("aegis: lsm_hook target %s not found in head %s\n",
 		       target_name, hook->head_name ?: "unknown");
 		ret = -ENOENT;
 		goto out_unlock;
@@ -409,14 +409,14 @@ static int yz_lsm_hook_apply(struct yz_host_lsm_hook *hook)
 	smp_wmb();
 	ret = yz_lsm_hook_patch_slot(selected_slot, hook->replacement);
 	if (ret) {
-		pr_err("vkcore: lsm_hook failed to patch %s\n",
+		pr_err("aegis: lsm_hook failed to patch %s\n",
 		       hook->head_name ?: "unknown");
 		ret = -EFAULT;
 		goto out_untrack;
 	}
 
 	hook->entry = selected_entry;
-	pr_info("vkcore: lsm_hook patched %s slot %px from %px to %px\n",
+	pr_info("aegis: lsm_hook patched %s slot %px from %px to %px\n",
 		hook->head_name ?: "unknown", selected_slot, selected_origin,
 		hook->replacement);
 #endif
@@ -447,7 +447,7 @@ static void yz_lsm_hook_remove(struct yz_host_lsm_hook *hook)
 
 	slot = (void **)((char *)hook->entry + hook->hook_offset);
 	if (yz_lsm_hook_patch_slot(slot, hook->original)) {
-		pr_err("vkcore: lsm_hook failed to restore %s\n",
+		pr_err("aegis: lsm_hook failed to restore %s\n",
 		       hook->head_name ?: "unknown");
 		mutex_unlock(&yz_lsm_hook_lock);
 		return;
@@ -456,7 +456,7 @@ static void yz_lsm_hook_remove(struct yz_host_lsm_hook *hook)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
 	if (yz_lsm_hook_update_scall(hook->scall, hook->original)) {
 		if (yz_lsm_hook_patch_slot(slot, hook->replacement))
-			pr_err("vkcore: lsm_hook reapply failed for %s\n",
+			pr_err("aegis: lsm_hook reapply failed for %s\n",
 			       hook->head_name ?: "unknown");
 		mutex_unlock(&yz_lsm_hook_lock);
 		return;
@@ -466,7 +466,7 @@ static void yz_lsm_hook_remove(struct yz_host_lsm_hook *hook)
 	/* Account for callers holding a retired function pointer before entry. */
 	synchronize_rcu_tasks();
 	synchronize_srcu(&yz_lsm_srcu);
-	pr_info("vkcore: lsm_hook restored %s slot %px to %px\n",
+	pr_info("aegis: lsm_hook restored %s slot %px to %px\n",
 		hook->head_name ?: "unknown", slot, hook->original);
 	yz_lsm_hook_untrack(hook);
 	hook->entry = NULL;
@@ -478,7 +478,7 @@ static void yz_lsm_hook_remove(struct yz_host_lsm_hook *hook)
 
 void yz_host_lsm_init(void)
 {
-	pr_info("vkcore: lsm_hook init, tracked hooks=%d\n",
+	pr_info("aegis: lsm_hook init, tracked hooks=%d\n",
 		READ_ONCE(yz_lsm_hook_count));
 }
 

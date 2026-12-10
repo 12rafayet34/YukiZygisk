@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - Kernel text and table patch helper.
+ * Aegis - Kernel text and table patch helper.
  *
  * Derived from KernelSU hook/arm64/patch_memory.c.
  *
@@ -10,7 +10,7 @@
  */
 
 #ifndef __aarch64__
-#error "VKCore supports ARM64 kernels only"
+#error "Aegis supports ARM64 kernels only"
 #endif
 
 #include <linux/cpumask.h>
@@ -213,12 +213,12 @@ int yz_patch_text(void *dst, void *src, size_t len, int flags)
 
 	ret = yz_patch_resolve_symbols();
 	if (ret) {
-		pr_err("vkcore: patch_text infrastructure unavailable\n");
+		pr_err("aegis: patch_text infrastructure unavailable\n");
 		return ret;
 	}
 
 	ret = stop_machine(yz_patch_text_cb, &info, cpu_online_mask);
 	if (ret)
-		pr_err("vkcore: failed to patch %p: %d\n", dst, ret);
+		pr_err("aegis: failed to patch %p: %d\n", dst, ret);
 	return ret;
 }

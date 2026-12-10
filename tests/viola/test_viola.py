@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# VKCore - Production Viola verifier and signing-tool regression tests
+# Aegis - Production Viola verifier and signing-tool regression tests
 # License: Apache-2.0
 # Author: Rouyashiki Developers
 """Run with Python, a host C compiler, GPG and tools/requirements-viola.txt.
@@ -633,7 +633,7 @@ class ViolaTests(unittest.TestCase):
     def test_deployment_retires_only_legacy_loaders_and_can_repeat(self):
         with tempfile.TemporaryDirectory(dir=self.base) as temporary:
             root = Path(temporary)
-            library = root / "data/adb/vkcore/lib"
+            library = root / "data/adb/aegis/lib"
             library.mkdir(parents=True)
             legacy = [library / f"libyukilinker{abi}.so" for abi in (32, 64)]
             for path in legacy:
@@ -659,7 +659,7 @@ class ViolaTests(unittest.TestCase):
             root = Path(temporary)
             module = root / "module"
             shutil.copytree(self.module, module)
-            library = root / "data/adb/vkcore/lib"
+            library = root / "data/adb/aegis/lib"
             library.mkdir(parents=True)
             legacy = [library / f"libyukilinker{abi}.so" for abi in (32, 64)]
             for path in legacy:
@@ -789,7 +789,7 @@ class ViolaTests(unittest.TestCase):
         policy.mkdir(parents=True)
         source = root / "kernel/core/module.c"
         script = root / "kernel/core/viola_notes.lds"
-        generated = root / "kernel/vkcore.lds"
+        generated = root / "kernel/aegis.lds"
         generator, rules, header = (policy / name for name in ("generate.py", "sepolicy.rule", "rules.h"))
         source.write_bytes(b"int source;\n")
         script.write_bytes(b"KEEP(*(.note.viola))\n")

@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore module install hook.
+# Aegis module install hook.
 #
 # License: Apache-2.0
 #
@@ -10,7 +10,7 @@
 # shellcheck disable=SC2034
 SKIPUNZIP=1
 
-ui_print "- Installing VKCore"
+ui_print "- Installing Aegis"
 
 if [ -d /data/adb/magisk ]; then
 	abort "! Magisk and mixed-root installations are unsupported"
@@ -49,7 +49,7 @@ chmod 0755 "$MODPATH/bin/viola" || abort "! Cannot execute Viola"
 # Remove linker controls before starting the environment utility itself.
 unset LD_PRELOAD LD_LIBRARY_PATH LD_AUDIT LD_CONFIG_FILE LD_DEBUG LD_DEBUG_OUTPUT
 /system/bin/env -i PATH=/system/bin:/system/xbin "$MODPATH/bin/viola" verify --module-dir "$MODPATH" ||
-	abort "! VKCore core verification failed"
+	abort "! Aegis core verification failed"
 
 [ -f "$MODPATH/common.sh" ] || abort "! Missing module KMI helpers"
 # shellcheck source=/dev/null
@@ -67,7 +67,7 @@ case "$yz_config_status" in
 0) ;;
 1)
 	ui_print "! Unsupported kernel configuration: CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y"
-	abort "! SUSFS symbol hiding strips required KernelSU symbols; aborting VKCore installation"
+	abort "! SUSFS symbol hiding strips required KernelSU symbols; aborting Aegis installation"
 	;;
 2)
 	ui_print "! Warning: CONFIG_KSU_SUSFS=y detected without symbol hiding; continuing installation"
@@ -108,7 +108,7 @@ chmod 0755 "$MODPATH/bin/zygiskd64" "$MODPATH/bin/zygiskd32" "$MODPATH/bin/yzctl
 	"$MODPATH/boot-completed.sh" "$MODPATH/action.sh" \
 	"$MODPATH/cleanup.sh" "$MODPATH/uninstall.sh"
 
-BASE_DIR="/data/adb/dusk/vkcore"
+BASE_DIR="/data/adb/dusk/aegis"
 if [ -L "$BASE_DIR" ] || ! mkdir -p "$BASE_DIR" ||
 	! YZ_BASE_OWNER="$(stat -c '%u' "$BASE_DIR")" ||
 	! YZ_INSTALL_UID="$(id -u)" || [ "$YZ_BASE_OWNER" != "$YZ_INSTALL_UID" ]; then
@@ -155,9 +155,9 @@ mkdir -p "$YZ_BIN_DIR" || abort "! Cannot create binary directory: $YZ_BIN_DIR"
 if [ -d "$YZ_BIN_DIR/yzctl" ] && [ ! -L "$YZ_BIN_DIR/yzctl" ]; then
 	abort "! Cannot replace yzctl directory: $YZ_BIN_DIR/yzctl"
 fi
-ln -sfn /data/adb/pmods/vkcore/bin/yzctl "$YZ_BIN_DIR/yzctl" ||
+ln -sfn /data/adb/pmods/aegis/bin/yzctl "$YZ_BIN_DIR/yzctl" ||
 	abort "! Cannot install yzctl symlink: $YZ_BIN_DIR/yzctl"
 
 ui_print "- Selected kernel module: $KMI"
 ui_print "- Removed other KMI kernel modules"
-ui_print "- VKCore installed"
+ui_print "- Aegis installed"

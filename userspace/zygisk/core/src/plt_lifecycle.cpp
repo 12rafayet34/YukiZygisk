@@ -12,7 +12,7 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
-namespace vkcore::plt_lifecycle {
+namespace aegis::plt_lifecycle {
 namespace {
 static_assert(std::atomic<uint64_t>::is_always_lock_free);
 static_assert(std::atomic<uint32_t>::is_always_lock_free);
@@ -334,11 +334,11 @@ pid_t fork_process(pid_t (*original)()) noexcept {
   errno = saved_errno;
   return result;
 }
-} // namespace vkcore::plt_lifecycle
+} // namespace aegis::plt_lifecycle
 
 extern "C" pid_t __real_fork();
 // The SDK's module fork bridge reaches the same dispatcher as Zygote and HyOS.
 // Refused admission returns EBUSY before entering Bionic or cloning locks.
 extern "C" __attribute__((visibility("hidden"))) pid_t __wrap_fork() {
-  return vkcore::plt_lifecycle::fork_process(__real_fork);
+  return aegis::plt_lifecycle::fork_process(__real_fork);
 }

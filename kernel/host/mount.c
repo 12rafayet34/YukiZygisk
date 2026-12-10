@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - Host mount namespace cleanup adapter.
+ * Aegis - Host mount namespace cleanup adapter.
  *
  * Derived from YukiSU kernel_umount helpers.
  *
@@ -42,7 +42,7 @@
 #include "core/auth.h"
 #include "host/mount.h"
 #include "host/runtime.h"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #define YZ_PER_USER_RANGE 100000
 #define YZ_AID_WEBVIEW_ZYGOTE 1053
@@ -109,7 +109,7 @@ static int yz_mount_resolve_path_umount(void)
 
 	addr = yz_lookup_callable_quiet("path_umount");
 	if (!addr) {
-		pr_warn("vkcore: path_umount unavailable; mount cleanup disabled\n");
+		pr_warn("aegis: path_umount unavailable; mount cleanup disabled\n");
 		return -ENOENT;
 	}
 	yz_path_umount_ptr = (void *)addr;
@@ -140,7 +140,7 @@ static YZ_INDIRECT_CALL int yz_try_umount(const char *mnt, int flags)
 	/* path_umount() consumes the successful kern_path() reference itself. */
 	ret = yz_path_umount_ptr(&path, flags);
 	if (ret)
-		pr_info("vkcore: umount %s failed: %d\n", mnt, ret);
+		pr_info("aegis: umount %s failed: %d\n", mnt, ret);
 	return ret;
 }
 
@@ -148,7 +148,7 @@ static bool yz_mount_is_module(const char *root, const char *target,
 			       const char *source, const char *super,
 			       const char *ksu_loop_source)
 {
-	/* Standalone VKCore owns this cleanup path. Match KSU-style
+	/* Standalone Aegis owns this cleanup path. Match KSU-style
 	 * mount-source tags plus the wider ZN/YZ-style roots that point back
 	 * into /data/adb, then detach them here without depending on KSU's
 	 * kernel_umount feature switch. */
@@ -363,7 +363,7 @@ static int yz_umount_scan_mountinfo(void)
 		     yz_umount_target_cmp_desc, NULL);
 
 	for (i = 0; i < count; i++) {
-		pr_info("vkcore: detaching mount %s (mnt_id=%u)\n",
+		pr_info("aegis: detaching mount %s (mnt_id=%u)\n",
 			targets[i].target, targets[i].mnt_id);
 		yz_try_umount(targets[i].target, MNT_DETACH);
 	}
@@ -396,7 +396,7 @@ static void yz_umount_tw_func(struct callback_head *cb)
 	ret = yz_umount_scan_mountinfo();
 	yz_host_revert_creds(old_cred);
 	if (ret)
-		pr_info("vkcore: mount cleanup pid=%d failed: %d\n",
+		pr_info("aegis: mount cleanup pid=%d failed: %d\n",
 			current->pid, ret);
 	yz_auth_end();
 
@@ -429,7 +429,7 @@ int yz_host_umount_pid(pid_t pid)
 
 	uid = task_uid(task).val;
 	if (!yz_mount_is_appuid(uid)) {
-		pr_info("vkcore: umount_pid reject non-app pid=%d uid=%u\n",
+		pr_info("aegis: umount_pid reject non-app pid=%d uid=%u\n",
 			pid, uid);
 		put_task_struct(task);
 		return -EPERM;
@@ -469,7 +469,7 @@ int yz_host_umount_pid(pid_t pid)
 	}
 
 	put_task_struct(task);
-	pr_info("vkcore: umount_pid scheduled pid=%d uid=%u\n", pid, uid);
+	pr_info("aegis: umount_pid scheduled pid=%d uid=%u\n", pid, uid);
 	return 0;
 }
 
@@ -588,10 +588,10 @@ int yz_host_set_clean_mnt_ns(u8 abi, u32 generation, struct file *file)
 		fput(old_files[i]);
 
 	if (file)
-		pr_info("vkcore: clean mnt_ns cached abi=%u gen=%u\n",
+		pr_info("aegis: clean mnt_ns cached abi=%u gen=%u\n",
 			abi, generation);
 	else
-		pr_info("vkcore: clean mnt_ns cleared abi=%u gen=%u\n",
+		pr_info("aegis: clean mnt_ns cleared abi=%u gen=%u\n",
 			abi, generation);
 	return 0;
 }

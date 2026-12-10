@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Kernel exec identity boundary fixtures.
+ * Aegis - Kernel exec identity boundary fixtures.
  *
  * License: Apache-2.0
  *

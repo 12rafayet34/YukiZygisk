@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Daemon recovery state.
+ * Aegis - Daemon recovery state.
  *
  * License: Apache-2.0
  *
@@ -22,7 +22,7 @@
 #include <string>
 #include <string_view>
 
-namespace vkcore::health {
+namespace aegis::health {
 
 inline int open_recovery_directory(const char *path = kRecoveryDirectory) {
   if (mkdir(path, 0700) != 0 && errno != EEXIST)
@@ -112,4 +112,4 @@ inline uint64_t process_start_ticks(pid_t pid) {
   return 0;
 }
 
-} // namespace vkcore::health
+} // namespace aegis::health

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Portable host package verification with the production parser.
+ * Aegis - Portable host package verification with the production parser.
  *
  * License: Apache-2.0
  *

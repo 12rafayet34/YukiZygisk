@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * VKCore - WebUI translations.
+ * Aegis - WebUI translations.
  * Derived from Kagami's static WebUI localization structure.
  * License: MIT
  * Author: Rouyashiki Developers
@@ -19,7 +19,7 @@ export function getNavigatorLanguage() {
 export const translations = {
   en: {
     "settings.fixedPolicy": "Fixed SELinux policy",
-    "settings.fixedPolicyDesc": "Fallback when VKCore temporary kernel policy grants fail, using traditional one-shot sepolicy.rule grants instead. Not recommended if temporary grants work normally.",
+    "settings.fixedPolicyDesc": "Fallback when Aegis temporary kernel policy grants fail, using traditional one-shot sepolicy.rule grants instead. Not recommended if temporary grants work normally.",
     "settings.policyFixed": "Fixed",
     "settings.policyTemporary": "Temporary",
     "settings.policyRejected": "Fixed mode blocked",
@@ -183,7 +183,7 @@ export const translations = {
   },
   "zh-CN": {
     "settings.fixedPolicy": "固定 SELinux 策略",
-    "settings.fixedPolicyDesc": "当 VKCore 内核临时放行出现异常时的回退方案，使用传统的 sepolicy.rule 一次性放行，如内核临时放行工作正常则不建议开启。",
+    "settings.fixedPolicyDesc": "当 Aegis 内核临时放行出现异常时的回退方案，使用传统的 sepolicy.rule 一次性放行，如内核临时放行工作正常则不建议开启。",
     "settings.policyFixed": "固定",
     "settings.policyTemporary": "临时",
     "settings.policyRejected": "固定模式已拒绝",

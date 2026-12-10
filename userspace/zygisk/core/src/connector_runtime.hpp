@@ -10,7 +10,7 @@ extern "C" uint64_t g_yz_ret_ctx[];
 extern "C" uint32_t g_yz_ret_ctx[];
 #endif
 
-namespace vkcore::connector {
+namespace aegis::connector {
 
 bool ensure_initialized() noexcept;
 
@@ -52,4 +52,4 @@ bool single_threaded_process() noexcept;
 bool drain_and_check_idle(bool single_threaded) noexcept;
 #endif
 
-} // namespace vkcore::connector
+} // namespace aegis::connector

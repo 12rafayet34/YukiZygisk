@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - SELinux policy control base declarations.
+ * Aegis - SELinux policy control base declarations.
  *
  * Derived from KernelSU/YukiSU SELinux policy helpers.
  *
@@ -8,8 +8,8 @@
  *
  * Author: KernelSU contributors and Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_POLICY_BASE_H
-#define _VKCORE_HOST_POLICY_BASE_H
+#ifndef _AEGIS_HOST_POLICY_BASE_H
+#define _AEGIS_HOST_POLICY_BASE_H
 
 #include <linux/types.h>
 
@@ -65,4 +65,4 @@ int yz_policy_base_commit_restore_locked(
 	const struct yz_policy_key *tmpfs_key, u32 tmpfs_av,
 	const struct yz_policy_key *process_key, u32 process_av);
 
-#endif /* _VKCORE_HOST_POLICY_BASE_H */
+#endif /* _AEGIS_HOST_POLICY_BASE_H */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Independent linker and memory policy.
+ * Aegis - Independent linker and memory policy.
  *
  * License: Apache-2.0
  *
@@ -9,11 +9,11 @@
 
 #pragma once
 
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #include <cstddef>
 
-namespace vkcore::config {
+namespace aegis::config {
 
 inline constexpr yz_config defaults{1, 0, 0, YZ_MEMORY_ANONYMOUS};
 
@@ -43,4 +43,4 @@ static_assert(offsetof(yz_bootstrap_packet_header, count) == 12);
 static_assert(sizeof(yz_early_native_snapshot_header) == 72);
 static_assert(offsetof(yz_early_native_snapshot_header, flags) == 12);
 
-} // namespace vkcore::config
+} // namespace aegis::config

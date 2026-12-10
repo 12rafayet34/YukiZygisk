@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Stable module catalog.
+ * Aegis - Stable module catalog.
  *
  * License: Apache-2.0
  *
@@ -18,7 +18,7 @@
 #include <utility>
 #include <vector>
 
-namespace vkcore::catalog {
+namespace aegis::catalog {
 
 struct Entry {
   uint32_t kind = 0;
@@ -95,4 +95,4 @@ private:
   int last_error_ = 0;
 };
 
-} // namespace vkcore::catalog
+} // namespace aegis::catalog

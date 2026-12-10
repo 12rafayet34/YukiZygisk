@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Native process exit evidence.
+ * Aegis - Native process exit evidence.
  *
  * License: Apache-2.0
  *
@@ -13,7 +13,7 @@
 #include <charconv>
 #include <cmath>
 
-namespace vkcore::crash {
+namespace aegis::crash {
 
 inline bool native_exit_u64(const json::Value &value, uint64_t *result) {
   if (!value.is_string() || value.s.empty())
@@ -240,4 +240,4 @@ read_native_exit_journal_status(const std::string &directory) {
   return result;
 }
 
-} // namespace vkcore::crash
+} // namespace aegis::crash

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Root implementation detector.
+ * Aegis - Root implementation detector.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -29,7 +29,7 @@
 #include "host/host.h"
 #include "host/root_impl.h"
 #include "host/runtime.h"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #define YZ_KP_SYMBOL_NAME_LEN 32
 #define YZ_KP_SYMBOL_SIZE 48
@@ -238,7 +238,7 @@ int yz_host_install_policy_cache(struct file *file)
 	old = rcu_dereference_protected(
 		yz_policy_cache, lockdep_is_held(&yz_policy_cache_lock));
 	rcu_assign_pointer(yz_policy_cache, cache);
-	pr_info("vkcore: userspace policy cache owner=%u generation=%u entries=%u complete=%u default=%u\n",
+	pr_info("aegis: userspace policy cache owner=%u generation=%u entries=%u complete=%u default=%u\n",
 		cache->owner, cache->generation, cache->count,
 		cache->complete ? 1 : 0,
 		cache->default_should_umount ? 1 : 0);
@@ -381,7 +381,7 @@ static bool yz_kp_parse_table(unsigned long su_name_addr)
 	yz_ap_list_kstorage_ids =
 		(void *)yz_kp_lookup_near(anchor, "list_kstorage_ids");
 
-	pr_info("vkcore: APatch KP symbols detected: su_get_path=%px profile=%px exclude=%px\n",
+	pr_info("aegis: APatch KP symbols detected: su_get_path=%px profile=%px exclude=%px\n",
 		yz_ap_su_get_path, yz_ap_su_allow_uid_profile,
 		yz_ap_get_mod_exclude);
 	return true;
@@ -415,7 +415,7 @@ static bool yz_kp_scan_range(unsigned long start, unsigned long end,
 
 	if (!yz_valid_kernel_addr(start) || !yz_valid_kernel_addr(end) ||
 	    end <= start || end - start > YZ_KP_MAX_SCAN_RANGE) {
-		pr_warn("vkcore: skip KP %s scan, bad range [%lx, %lx)\n",
+		pr_warn("aegis: skip KP %s scan, bad range [%lx, %lx)\n",
 			tag, start, end);
 		return false;
 	}
@@ -433,7 +433,7 @@ static bool yz_kp_scan_range(unsigned long start, unsigned long end,
 			continue;
 		if (yz_kp_scan_chunk(pos, buf, len)) {
 			kfree(buf);
-			pr_info("vkcore: APatch KP symbol table found in %s range [%lx, %lx)\n",
+			pr_info("aegis: APatch KP symbol table found in %s range [%lx, %lx)\n",
 				tag, start, end);
 			return true;
 		}
@@ -487,7 +487,7 @@ static bool yz_kp_scan_vmap_list(unsigned long head_addr, const char *tag)
 						   sizeof(vm)) &&
 			    (unsigned long)vm.addr == va.va_start &&
 			    vm.size == size && vm.flags == YZ_KP_VM_FLAGS) {
-				pr_info("vkcore: scanning APatch-like vmap [%lx, %lx) caller=%px\n",
+				pr_info("aegis: scanning APatch-like vmap [%lx, %lx) caller=%px\n",
 					va.va_start, va.va_end, vm.caller);
 				if (yz_kp_scan_range(va.va_start, va.va_end,
 						     tag))
@@ -545,7 +545,7 @@ static bool yz_kp_scan_symbols(void)
 	if (yz_kp_scan_legacy_vmap_list())
 		return true;
 
-	pr_info("vkcore: APatch KP symbol table not found in scanned memory\n");
+	pr_info("aegis: APatch KP symbol table not found in scanned memory\n");
 	return false;
 }
 
@@ -562,12 +562,12 @@ static bool yz_apatch_detect(void)
 			(void *)yz_lookup_callable_quiet("su_allow_uid_profile");
 		yz_ap_get_mod_exclude =
 			(void *)yz_lookup_callable_quiet("get_ap_mod_exclude");
-		pr_info("vkcore: APatch sucompat detected via kallsyms\n");
+		pr_info("aegis: APatch sucompat detected via kallsyms\n");
 		return true;
 	}
 
 	if (yz_kp_scan_symbols()) {
-		pr_info("vkcore: APatch sucompat detected via KP symbol scan\n");
+		pr_info("aegis: APatch sucompat detected via KP symbol scan\n");
 		return true;
 	}
 
@@ -625,11 +625,11 @@ static bool yz_ksu_detect(bool *policy_available)
 	if (yz_ksu_module_present) {
 		yz_root_mask |= YZ_ROOT_KSU;
 		seen = true;
-		pr_info("vkcore: KernelSU module detected by userspace lsmod\n");
+		pr_info("aegis: KernelSU module detected by userspace lsmod\n");
 	}
 
 	if (seen)
-		pr_info("vkcore: KernelSU detected%s%s\n",
+		pr_info("aegis: KernelSU detected%s%s\n",
 			(yz_root_mask & YZ_ROOT_KSU_RDR) ? " (redirect)" : "",
 			has_policy ? "" : " (no policy source)");
 
@@ -654,7 +654,7 @@ static bool yz_magisk_detect(void)
 			continue;
 		yz_close_file(file);
 		yz_root_mask |= YZ_ROOT_MAGISK;
-		pr_info("vkcore: Magisk detected at %s\n",
+		pr_info("aegis: Magisk detected at %s\n",
 			magisk_paths[i]);
 		return true;
 	}
@@ -682,7 +682,7 @@ int yz_host_root_detect(void)
 
 	ksu_seen = yz_ksu_detect(&ksu_policy_available);
 	if (ksu_seen && !ksu_policy_available)
-		pr_warn("vkcore: KernelSU callable policy unavailable; userspace cache required\n");
+		pr_warn("aegis: KernelSU callable policy unavailable; userspace cache required\n");
 
 	if (yz_apatch_detect()) {
 		yz_root_mask |= YZ_ROOT_APATCH;
@@ -707,7 +707,7 @@ int yz_host_root_detect(void)
 
 	if (active_roots > 1) {
 		yz_root_mask |= YZ_ROOT_MULTI;
-		pr_err("vkcore: multi-root detected (mask=0x%x), refusing to load\n",
+		pr_err("aegis: multi-root detected (mask=0x%x), refusing to load\n",
 			yz_root_mask);
 		return -EBUSY;
 	}
@@ -716,7 +716,7 @@ int yz_host_root_detect(void)
 		yz_root_owner = YZ_ROOT_OWNER_KERNELSU;
 		yz_root_policy_allowed = true;
 		yz_root_policy_fallback = !ksu_policy_available;
-		pr_info("vkcore: root owner accepted: KernelSU%s policy=%s\n",
+		pr_info("aegis: root owner accepted: KernelSU%s policy=%s\n",
 			(yz_root_mask & YZ_ROOT_KSU_RDR) ? " (redirect)" : "",
 			yz_root_policy_fallback ? "userspace-fallback" :
 						  "kernel-callable");
@@ -727,19 +727,19 @@ int yz_host_root_detect(void)
 		yz_root_owner = YZ_ROOT_OWNER_KERNELPATCH;
 		yz_root_policy_allowed = true;
 		yz_root_policy_fallback = !yz_ap_get_mod_exclude;
-		pr_info("vkcore: root owner accepted: KernelPatch policy=%s\n",
+		pr_info("aegis: root owner accepted: KernelPatch policy=%s\n",
 			yz_root_policy_fallback ? "userspace-fallback" :
 						  "kernel-callable");
 		return 0;
 	}
 
 	if (magisk_seen) {
-		pr_err("vkcore: Magisk-only environment is unsupported, refusing to load\n");
+		pr_err("aegis: Magisk-only environment is unsupported, refusing to load\n");
 		return -EOPNOTSUPP;
 	}
 
 	yz_root_mask |= YZ_ROOT_NON_ROOT;
-	pr_err("vkcore: no supported root implementation found (mask=0x%x), refusing to load\n",
+	pr_err("aegis: no supported root implementation found (mask=0x%x), refusing to load\n",
 		yz_root_mask);
 	return -ENODEV;
 }

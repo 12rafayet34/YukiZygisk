@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore zygote lifecycle hooks.
+ * Aegis zygote lifecycle hooks.
  *
  * License: Apache-2.0
  *
@@ -263,7 +263,7 @@ int current_thread_count() {
 }
 
 void hook_art_post_fork_child(bool early) {
-  vkcore::plt_lifecycle::Operation operation;
+  aegis::plt_lifecycle::Operation operation;
   if (!operation || (g_art_state != ArtHookState::NotAttempted &&
                      (early || g_art_state != ArtHookState::Deferred)))
     return;
@@ -277,7 +277,7 @@ void hook_art_post_fork_child(bool early) {
       return;
     }
     g_art_image = std::move(art.value());
-    const auto captured = vkcore::plt_lifecycle::capture_maps();
+    const auto captured = aegis::plt_lifecycle::capture_maps();
     if (!captured.ok()) {
       g_art_state = early ? ArtHookState::Deferred : ArtHookState::Failed;
       ZLOGE("ART maps: %s errno=%d", yukiplt::error_name(captured.code),
@@ -289,13 +289,13 @@ void hook_art_post_fork_child(bool early) {
         g_art_post_fork_child.output_address()};
     yukiplt::SlotReport slot;
     auto result = yukiplt::hook_batch_nonnull_named_cached(
-        vkcore::plt_lifecycle::maps_cache(), g_art_image, &request, 1,
+        aegis::plt_lifecycle::maps_cache(), g_art_image, &request, 1,
         &slot, &g_art_diagnostic);
     const bool installed = result.ok();
     g_art_requires_callback =
         installed || g_art_diagnostic.stage >= yukiplt::OperationStage::kCommit;
     g_art_handle = std::move(result.handle);
-    vkcore::plt_lifecycle::set_recovery(g_art_recovery,
+    aegis::plt_lifecycle::set_recovery(g_art_recovery,
                                             !installed && g_art_handle.valid());
     g_art_state =
         installed        ? ArtHookState::Installed
@@ -340,8 +340,8 @@ void retire_child_plt(bool include_art) {
   if (g_zygote_pid == 0 || getpid() == g_zygote_pid)
     return;
   const int threads = current_thread_count();
-  vkcore::plt_lifecycle::Operation operation(
-      vkcore::plt_lifecycle::Access::Recover);
+  aegis::plt_lifecycle::Operation operation(
+      aegis::plt_lifecycle::Access::Recover);
   if (!operation)
     return;
   struct Owned {
@@ -362,9 +362,9 @@ void retire_child_plt(bool include_art) {
       continue;
     if (hook.handle->valid()) {
       yukiplt::SlotReport slot;
-      const auto error = vkcore::plt_lifecycle::unhook(*hook.handle, &slot,
+      const auto error = aegis::plt_lifecycle::unhook(*hook.handle, &slot,
                                                            1, hook.diagnostic);
-      vkcore::plt_lifecycle::set_recovery(*hook.recovery,
+      aegis::plt_lifecycle::set_recovery(*hook.recovery,
                                               hook.handle->valid());
       if (!error.ok())
         ZLOGE("child PLT retirement: %s errno=%d consumed=%d",
@@ -468,7 +468,7 @@ int new_fork() {
     return g_ctx->pid;
   }
   const int result =
-      vkcore::plt_lifecycle::fork_process(g_orig_fork.load());
+      aegis::plt_lifecycle::fork_process(g_orig_fork.load());
   if (result == 0)
     g_plt_callbacks.store(1, std::memory_order_release);
   return result;
@@ -504,7 +504,7 @@ void ctx_fork_pre(ZygiskContext *ctx, bool fifo_ui = false) {
   if (fifo_ui)
     set_fifo_ui_scheduler(SCHED_FIFO, 1);
   ctx->fork_attempted = true;
-  ctx->pid = vkcore::plt_lifecycle::fork_process(g_orig_fork.load());
+  ctx->pid = aegis::plt_lifecycle::fork_process(g_orig_fork.load());
   if (ctx->pid == 0)
     g_plt_callbacks.store(0, std::memory_order_release);
   ctx->fork_errno = ctx->pid < 0 ? errno : 0;
@@ -1224,7 +1224,7 @@ bool reflected_is_native(JNIEnv *env, jobject method) {
 void hook_jni_methods(JNIEnv *env, const char *clz, JNINativeMethod *methods,
                       int count, uint32_t mode, int owner,
                       size_t first_entry = 0) {
-  vkcore::plt_lifecycle::Operation operation;
+  aegis::plt_lifecycle::Operation operation;
   if (!operation) {
     for (int i = 0; i < count; ++i)
       methods[i].fnPtr = nullptr;
@@ -1301,7 +1301,7 @@ void hook_jni_methods(JNIEnv *env, const char *clz, JNINativeMethod *methods,
     record.original = orig;
     record.replacement = entry;
     void *tramp = prefer_register ? nullptr
-                                  : vkcore::connector::install_direct(
+                                  : aegis::connector::install_direct(
                                         orig, m.fnPtr, &record.hook);
     if (tramp != nullptr) {
       g_jni_hooks.push_back(std::move(record));
@@ -1336,8 +1336,8 @@ void hook_jni_methods(JNIEnv *env, const char *clz, JNINativeMethod *methods,
 }
 
 bool restore_jni_hooks(JNIEnv *env, int owner) {
-  vkcore::plt_lifecycle::Operation operation(
-      vkcore::plt_lifecycle::Access::Recover);
+  aegis::plt_lifecycle::Operation operation(
+      aegis::plt_lifecycle::Access::Recover);
   if (!operation)
     return false;
   bool restored = true;
@@ -1358,7 +1358,7 @@ bool restore_jni_hooks(JNIEnv *env, int owner) {
     }
     bool ok;
     if (record.clazz == nullptr) {
-      ok = vkcore::connector::uninstall_direct(&record.hook, record.mode);
+      ok = aegis::connector::uninstall_direct(&record.hook, record.mode);
     } else {
       void *current = yuki::art::native_entry(record.method);
       ok = env != nullptr &&
@@ -1391,7 +1391,7 @@ bool restore_jni_hooks(JNIEnv *env, int owner) {
 /* Drop the spent AT_ENTRY stub. */
 void yz_unmap_injection_stub() {
   zygisk_cleanup_tango_stub();
-  for (auto &m : vkcore::MapInfo::Scan()) {
+  for (auto &m : aegis::MapInfo::Scan()) {
     if ((m.perms & (PROT_READ | PROT_WRITE | PROT_EXEC)) !=
             (PROT_READ | PROT_WRITE | PROT_EXEC) ||
         !m.path.empty() || m.end - m.start != 0x1000)
@@ -1431,20 +1431,20 @@ void hook_zygote_jni() {
   // Fork early; specialize then runs in our child.
   bool fork_plt_hooked = false;
   {
-    vkcore::plt_lifecycle::Operation operation;
+    aegis::plt_lifecycle::Operation operation;
     if (operation && g_runtime_ready && !g_fork_handle.valid() &&
-        vkcore::plt_lifecycle::capture_maps().ok() &&
+        aegis::plt_lifecycle::capture_maps().ok() &&
         g_fork_diagnostic.stage < yukiplt::OperationStage::kCommit) {
       const yukiplt::HookRequest request{"fork",
                                          reinterpret_cast<void *>(new_fork),
                                          g_orig_fork.output_address()};
       yukiplt::SlotReport slot;
       auto result = yukiplt::hook_batch_nonnull_named_cached(
-          vkcore::plt_lifecycle::maps_cache(), g_runtime_image, &request, 1,
+          aegis::plt_lifecycle::maps_cache(), g_runtime_image, &request, 1,
           &slot, &g_fork_diagnostic);
       fork_plt_hooked = result.ok();
       g_fork_handle = std::move(result.handle);
-      vkcore::plt_lifecycle::set_recovery(
+      aegis::plt_lifecycle::set_recovery(
           g_fork_recovery, !result.ok() && g_fork_handle.valid());
       if (!result.ok())
         ZLOGE("fork hook: %s cause=%s errno=%d",
@@ -1530,7 +1530,7 @@ bool zygisk_hook_bootstrap(const char *self_path) {
   ZLOGI("hook bootstrap, self=%s", self_path ? self_path : "(null)");
   g_zygote_pid = getpid();
   {
-    vkcore::plt_lifecycle::Operation operation;
+    aegis::plt_lifecycle::Operation operation;
     if (!operation || g_strdup_handle.valid() ||
         g_strdup_diagnostic.stage >= yukiplt::OperationStage::kCommit)
       return false;
@@ -1542,7 +1542,7 @@ bool zygisk_hook_bootstrap(const char *self_path) {
       }
       g_runtime_image = std::move(image.value());
       g_runtime_ready = true;
-      const auto captured = vkcore::plt_lifecycle::capture_maps();
+      const auto captured = aegis::plt_lifecycle::capture_maps();
       if (!captured.ok()) {
         ZLOGE("bootstrap maps: %s errno=%d", yukiplt::error_name(captured.code),
               captured.sys_errno);
@@ -1553,10 +1553,10 @@ bool zygisk_hook_bootstrap(const char *self_path) {
                                          g_strdup.output_address()};
       yukiplt::SlotReport slot;
       auto result = yukiplt::hook_batch_nonnull_named_cached(
-          vkcore::plt_lifecycle::maps_cache(), g_runtime_image, &request, 1,
+          aegis::plt_lifecycle::maps_cache(), g_runtime_image, &request, 1,
           &slot, &g_strdup_diagnostic);
       g_strdup_handle = std::move(result.handle);
-      vkcore::plt_lifecycle::set_recovery(
+      aegis::plt_lifecycle::set_recovery(
           g_strdup_recovery, !result.ok() && g_strdup_handle.valid());
       if (!result.ok()) {
         ZLOGE("bootstrap hook: %s cause=%s errno=%d",
@@ -1630,8 +1630,8 @@ CoreCleanupResult zygisk_self_unhook(JNIEnv *env) {
 
 bool zygisk_inline_hooks_idle() {
   return g_jni_hooks.empty() &&
-         vkcore::connector::drain_and_check_idle(
-             vkcore::connector::single_threaded_process());
+         aegis::connector::drain_and_check_idle(
+             aegis::connector::single_threaded_process());
 }
 
 bool zygisk_release_hook_storage() {

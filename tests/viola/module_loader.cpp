@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Embedded loader regression fixture with no kernel mutations.
+ * Aegis - Embedded loader regression fixture with no kernel mutations.
  *
  * License: Apache-2.0
  *
@@ -56,7 +56,7 @@ static std::vector<uint8_t> image() {
   constexpr size_t sections = 5;
   const char strings[] = "\0viola_fixture_symbol\0module_only\0";
   const char names[] = "\0.symtab\0.strtab\0.shstrtab\0.modinfo\0";
-  const char modinfo[] = "vermagic=old SMP\0name=vkcore\0";
+  const char modinfo[] = "vermagic=old SMP\0name=aegis\0";
   const size_t symoff = sizeof(Elf64_Ehdr) + sections * sizeof(Elf64_Shdr);
   const size_t stroff = symoff + 3 * sizeof(Elf64_Sym);
   const size_t nameoff = stroff + sizeof(strings);
@@ -146,8 +146,8 @@ static long admission(long number, unsigned long a0, unsigned long a1,
   assert(sym[2].st_shndx == SHN_UNDEF && sym[2].st_value == 0);
   if (vermagic_retry && calls == 2) {
     const char *record = forged_kmsg
-      ? "14,1,1,-;vkcore: version magic 'old SMP' should be 'new SMP'\n"
-      : "6,1,1,-;vkcore: version magic 'old SMP' should be 'new SMP'\n";
+      ? "14,1,1,-;aegis: version magic 'old SMP' should be 'new SMP'\n"
+      : "6,1,1,-;aegis: version magic 'old SMP' should be 'new SMP'\n";
     assert(pwrite(kmsg_fd, record, std::strlen(record), 0) == (ssize_t)std::strlen(record));
     errno = ENOEXEC;
     return -1;

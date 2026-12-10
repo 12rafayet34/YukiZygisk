@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Module crash protection regression tests.
+ * Aegis - Module crash protection regression tests.
  *
  * License: Apache-2.0
  *
@@ -17,7 +17,7 @@
 #include <sys/wait.h>
 #include <time.h>
 
-using namespace vkcore::crash;
+using namespace aegis::crash;
 namespace fs = std::filesystem;
 
 static int config_lock_signal = -1;
@@ -198,16 +198,16 @@ static void configuration(const fs::path &base) {
   fs::create_directories(base);
   const auto path = (base / "yzconfig.json").string();
   json::Value config;
-  assert(vkcore::settings::read(path, &config));
+  assert(aegis::settings::read(path, &config));
   assert(config.at("crash_protection").as_bool());
-  assert(vkcore::settings::protection_enabled(path));
+  assert(aegis::settings::protection_enabled(path));
   put(path, "{\"custom\":\"preserved\",\"early_load\":true}");
-  assert(vkcore::settings::protection_enabled(path));
-  assert(vkcore::settings::update(path, {"crash_protection", "true"}));
-  assert(vkcore::settings::read(path, &config));
+  assert(aegis::settings::protection_enabled(path));
+  assert(aegis::settings::update(path, {"crash_protection", "true"}));
+  assert(aegis::settings::read(path, &config));
   assert(config.at("custom").string_or("") == "preserved");
   assert(config.at("early_load").as_bool());
-  assert(vkcore::settings::protection_enabled(path));
+  assert(aegis::settings::protection_enabled(path));
   const auto before = get(path);
   for (const auto &invalid : std::vector<std::vector<std::string>>{
            {},
@@ -216,17 +216,17 @@ static void configuration(const fs::path &base) {
            {"unknown", "true"},
            {"denylist_mode", "3"},
            {"crash_protection", "false", "denylist_mode", "-1"}}) {
-    assert(!vkcore::settings::update(path, invalid));
+    assert(!aegis::settings::update(path, invalid));
     assert(get(path) == before);
   }
-  assert(vkcore::settings::update(path, {"crash_protection", "false"}));
-  assert(!vkcore::settings::protection_enabled(path));
+  assert(aegis::settings::update(path, {"crash_protection", "false"}));
+  assert(!aegis::settings::protection_enabled(path));
   pid_t children[2]{};
   for (int i = 0; i < 2; ++i) {
     children[i] = fork();
     assert(children[i] >= 0);
     if (children[i] == 0)
-      _exit(vkcore::settings::update(
+      _exit(aegis::settings::update(
                 path, {i == 0 ? "crash_protection" : "dmesg_log", "true"})
                 ? 0
                 : 1);
@@ -235,34 +235,34 @@ static void configuration(const fs::path &base) {
     int status = -1;
     assert(waitpid(child, &status, 0) == child && status == 0);
   }
-  assert(vkcore::settings::read(path, &config));
+  assert(aegis::settings::read(path, &config));
   assert(config.at("crash_protection").as_bool() &&
          config.at("dmesg_log").as_bool());
   assert(config.at("custom").string_or("") == "preserved");
   put(path, "not json");
-  assert(vkcore::settings::update(path, {"crash_protection", "false"}));
-  assert(vkcore::settings::read(path, &config));
+  assert(aegis::settings::update(path, {"crash_protection", "false"}));
+  assert(aegis::settings::read(path, &config));
   assert(!config.at("crash_protection").as_bool());
   assert(config.at("anonymous_memory").as_bool());
   fs::remove(path);
   fs::create_symlink(base / "unrelated", path);
-  assert(!vkcore::settings::read(path, &config));
-  assert(!vkcore::settings::update(path, {"crash_protection", "true"}));
+  assert(!aegis::settings::read(path, &config));
+  assert(!aegis::settings::update(path, {"crash_protection", "true"}));
   assert(!fs::exists(base / "unrelated"));
 }
 
 static void configuration_recovery(const fs::path &base) {
   fs::create_directories(base);
   const auto path = (base / "yzconfig.json").string();
-  const auto defaults = json::dump(vkcore::settings::defaults());
+  const auto defaults = json::dump(aegis::settings::defaults());
   json::Value config;
   for (const auto &corrupt : std::vector<std::string>{
            std::string(56, '\0'), "", " \n\t", "{\"yukilinker\":", "not json",
            "{}trailing", "[]", "null", "false", "42", "\"string\""}) {
     put(path, corrupt);
-    assert(vkcore::settings::read(path, &config));
+    assert(aegis::settings::read(path, &config));
     assert(json::dump(config) == defaults && get(path) == defaults);
-    assert(vkcore::settings::protection_enabled(path));
+    assert(aegis::settings::protection_enabled(path));
     struct stat status{};
     assert(stat(path.c_str(), &status) == 0);
     assert(status.st_uid == 0 && (status.st_mode & 0777) == 0600);
@@ -271,13 +271,13 @@ static void configuration_recovery(const fs::path &base) {
   // Valid partial settings and unknown fields survive a read byte for byte.
   const std::string custom = "{ \"custom\": 7, \"yukilinker\": false }\n";
   put(path, custom);
-  assert(vkcore::settings::read(path, &config));
+  assert(aegis::settings::read(path, &config));
   assert(!config.at("yukilinker").as_bool());
   assert(config.at("custom").u32_or(0) == 7 && get(path) == custom);
 
   put(path, std::string(56, '\0'));
   fail_config_sync = true;
-  assert(!vkcore::settings::read(path, &config) && errno == EIO);
+  assert(!aegis::settings::read(path, &config) && errno == EIO);
   fail_config_sync = false;
   assert(get(path) == std::string(56, '\0'));
   for (const auto &entry : fs::directory_iterator(base))
@@ -295,7 +295,7 @@ static void configuration_recovery(const fs::path &base) {
     close(lock);
     close(signal_pipe[0]);
     config_lock_signal = signal_pipe[1];
-    assert(vkcore::settings::read(path, &config));
+    assert(aegis::settings::read(path, &config));
     assert(!config.at("yukilinker").as_bool());
     assert(config.at("custom").u32_or(0) == 7);
     _exit(0);
@@ -313,15 +313,15 @@ static void configuration_recovery(const fs::path &base) {
 
   // A read error or an unsupported file must not be mistaken for bad JSON.
   assert(chown(path.c_str(), 10000, 0) == 0);
-  assert(!vkcore::settings::read(path, &config));
+  assert(!aegis::settings::read(path, &config));
   assert(get(path) == custom);
   fs::remove(path);
   assert(mkfifo(path.c_str(), 0600) == 0);
-  assert(!vkcore::settings::read(path, &config));
+  assert(!aegis::settings::read(path, &config));
   assert(fs::is_fifo(path));
   fs::remove(path);
   fs::create_directory(path);
-  assert(!vkcore::settings::read(path, &config));
+  assert(!aegis::settings::read(path, &config));
   assert(fs::is_directory(path));
 }
 

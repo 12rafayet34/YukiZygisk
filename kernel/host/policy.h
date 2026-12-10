@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - SELinux host policy adapter declarations.
+ * Aegis - SELinux host policy adapter declarations.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_POLICY_H
-#define _VKCORE_HOST_POLICY_H
+#ifndef _AEGIS_HOST_POLICY_H
+#define _AEGIS_HOST_POLICY_H
 
 #include <linux/cred.h>
 
@@ -32,4 +32,4 @@ int yz_host_policy_allow_execmem_cred(const struct cred *cred,
 				      struct yz_file_load_policy *state);
 int yz_host_policy_restore(const struct yz_file_load_policy *state);
 
-#endif /* _VKCORE_HOST_POLICY_H */
+#endif /* _AEGIS_HOST_POLICY_H */

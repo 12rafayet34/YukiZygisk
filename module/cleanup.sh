@@ -1,14 +1,14 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore module description cleanup after disable or removal.
+# Aegis module description cleanup after disable or removal.
 #
 # License: Apache-2.0
 #
 # Author: Rouyashiki Developers
 
-MODULE_DIR="/data/adb/pmods/vkcore"
-UPDATE_DIR="/data/adb/pmods_update/vkcore"
+MODULE_DIR="/data/adb/pmods/aegis"
+UPDATE_DIR="/data/adb/pmods_update/aegis"
 HOOK_DIR="/data/adb/service.d"
 HOOK="$HOOK_DIR/.yz_cleanup.sh"
 
@@ -20,7 +20,7 @@ prop_field() {
 valid_prop() {
 	[ -f "$1" ] && [ ! -L "$1" ] &&
 		[ "$(grep -c '^id=' "$1")" -eq 1 ] &&
-		[ "$(prop_field "$1" id)" = vkcore ] &&
+		[ "$(prop_field "$1" id)" = aegis ] &&
 		[ "$(grep -c '^version=' "$1")" -eq 1 ] &&
 		[ "$(grep -c '^versionCode=' "$1")" -eq 1 ] &&
 		[ "$(grep -c '^description=' "$1")" -eq 1 ]

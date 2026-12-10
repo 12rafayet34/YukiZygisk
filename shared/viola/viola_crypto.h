@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Internal NIST P-521 verification interface for Viola
+ * Aegis - Internal NIST P-521 verification interface for Viola
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef VKCORE_VIOLA_CRYPTO_H
-#define VKCORE_VIOLA_CRYPTO_H
+#ifndef AEGIS_VIOLA_CRYPTO_H
+#define AEGIS_VIOLA_CRYPTO_H
 #include "viola_port.h"
 #ifdef __cplusplus
 extern "C" {

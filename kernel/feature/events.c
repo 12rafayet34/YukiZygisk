@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - kernel <-> zygiskd netlink channel (lifecycle event push).
+ * Aegis - kernel <-> zygiskd netlink channel (lifecycle event push).
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -111,9 +111,9 @@ void yz_events_init(void)
 	yz_events_sock =
 	    netlink_kernel_create(&init_net, YZ_NETLINK_PROTO, &cfg);
 	if (!yz_events_sock)
-		pr_err("vkcore: events: netlink_kernel_create failed\n");
+		pr_err("aegis: events: netlink_kernel_create failed\n");
 	else
-		pr_info("vkcore: events: channel up (proto=%d)\n",
+		pr_info("aegis: events: channel up (proto=%d)\n",
 			YZ_NETLINK_PROTO);
 }
 

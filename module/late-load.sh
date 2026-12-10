@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore late-load deferral; activation waits for a manual soft reboot.
+# Aegis late-load deferral; activation waits for a manual soft reboot.
 #
 # License: Apache-2.0
 #

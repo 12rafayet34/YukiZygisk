@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace vkcore::native_bionic {
+namespace aegis::native_bionic {
 
 struct Map {
   uintptr_t start = 0;
@@ -154,4 +154,4 @@ LoadResult load(const char *path, int flags, const android_dlextinfo &ext);
 const char *stage_name(Stage stage);
 const char *error_name(Error error);
 
-} // namespace vkcore::native_bionic
+} // namespace aegis::native_bionic

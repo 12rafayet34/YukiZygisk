@@ -1,5 +1,5 @@
-#ifndef VKCORE_FIXED_POLICY_H
-#define VKCORE_FIXED_POLICY_H
+#ifndef AEGIS_FIXED_POLICY_H
+#define AEGIS_FIXED_POLICY_H
 
 #include "uapi/fixed_policy.h"
 

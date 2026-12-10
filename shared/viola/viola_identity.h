@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Build identity note shared by Viola protected images
+ * Aegis - Build identity note shared by Viola protected images
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef VKCORE_VIOLA_IDENTITY_H
-#define VKCORE_VIOLA_IDENTITY_H
+#ifndef AEGIS_VIOLA_IDENTITY_H
+#define AEGIS_VIOLA_IDENTITY_H
 #include "viola.h"
 #include <viola_build.h>
 #ifndef __has_attribute

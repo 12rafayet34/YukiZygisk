@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore - runtime payload build targets.
+# Aegis - runtime payload build targets.
 #
 # License: Apache-2.0
 #
@@ -12,22 +12,22 @@ project(zygisk_core VERSION 1.0.0 LANGUAGES C CXX ASM)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(VKCORE_CXX_SLIM
+set(AEGIS_CXX_SLIM
     ${CMAKE_CURRENT_SOURCE_DIR}/../../common/cxx_slim.cpp)
 
 if(NOT CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a" AND
    NOT CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
     message(FATAL_ERROR
-        "VKCore supports Android arm64-v8a and armeabi-v7a only")
+        "Aegis supports Android arm64-v8a and armeabi-v7a only")
 endif()
 
-set(VKCORE_RUNTIME_LOG_SOURCES)
-set(VKCORE_ENTRY_SOURCES src/jni_entry.S)
+set(AEGIS_RUNTIME_LOG_SOURCES)
+set(AEGIS_ENTRY_SOURCES src/jni_entry.S)
 if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
-    set(VKCORE_ABI_SUFFIX 64)
-    list(APPEND VKCORE_RUNTIME_LOG_SOURCES src/runtime_log.cpp)
+    set(AEGIS_ABI_SUFFIX 64)
+    list(APPEND AEGIS_RUNTIME_LOG_SOURCES src/runtime_log.cpp)
 else()
-    set(VKCORE_ABI_SUFFIX 32)
+    set(AEGIS_ABI_SUFFIX 32)
 endif()
 
 # Remove outputs left by builds from before filenames became ABI-explicit.
@@ -62,7 +62,7 @@ set_source_files_properties(src/core.cpp src/hook.cpp src/hyos_runtime.cpp
 
 add_library(zygisk SHARED
     ../endpoint.cpp
-    ${VKCORE_CXX_SLIM}
+    ${AEGIS_CXX_SLIM}
     src/core.cpp
     src/exit_cleanup.cpp
     src/core_bindings.cpp
@@ -71,10 +71,10 @@ add_library(zygisk SHARED
     src/process_maps.cpp
     src/loader_handoff.cpp
     src/hook.cpp
-    ${VKCORE_RUNTIME_LOG_SOURCES}
+    ${AEGIS_RUNTIME_LOG_SOURCES}
     src/linker_runtime.cpp
     src/native_bionic.cpp
-    ${VKCORE_ENTRY_SOURCES}
+    ${AEGIS_ENTRY_SOURCES}
     # synchronous self-unmap tail-call stubs.
     src/self_unmap.S
     # solist unlink and maps hiding helpers.
@@ -83,12 +83,12 @@ add_library(zygisk SHARED
 # -> libzygisk64.so / libzygisk32.so
 set_target_properties(zygisk PROPERTIES
     PREFIX "lib"
-    OUTPUT_NAME "zygisk${VKCORE_ABI_SUFFIX}")
+    OUTPUT_NAME "zygisk${AEGIS_ABI_SUFFIX}")
 
 # The public ABI contract (zygisk.hpp) lives in ../include.
 target_include_directories(zygisk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../..)  # repo root for uapi/vkcore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../..)  # repo root for uapi/aegis.h
 
 target_compile_options(zygisk PRIVATE
     "$<$<NOT:$<CONFIG:Debug>>:-Oz>" -fno-exceptions -fno-rtti
@@ -103,8 +103,8 @@ target_compile_options(zygisk PRIVATE
     -fno-c++-static-destructors)
 if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
     target_compile_definitions(zygisk PRIVATE
-        VKCORE_RUNTIME_LOG=1
-        VKCORE_LOG_SOURCE=1)
+        AEGIS_RUNTIME_LOG=1
+        AEGIS_LOG_SOURCE=1)
 endif()
 target_link_libraries(zygisk PRIVATE dl YukiConnector::yukiconnector)
 add_dependencies(zygisk yukilinker_bootstrap)
@@ -119,7 +119,7 @@ target_link_options(zygisk PRIVATE "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/zygisk.
 
 add_library(yukizncore SHARED
     ../endpoint.cpp
-    ${VKCORE_CXX_SLIM}
+    ${AEGIS_CXX_SLIM}
     src/hyos_runtime.cpp
     src/loader_finalizer.S
     src/yukizncore.cpp
@@ -138,7 +138,7 @@ add_library(yukizncore SHARED
 )
 set_target_properties(yukizncore PROPERTIES
     PREFIX "lib"
-    OUTPUT_NAME "yukizncore${VKCORE_ABI_SUFFIX}")
+    OUTPUT_NAME "yukizncore${AEGIS_ABI_SUFFIX}")
 
 target_include_directories(yukizncore PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

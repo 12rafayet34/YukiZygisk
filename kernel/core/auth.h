@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Viola process-bound control and payload admission.
+ * Aegis - Viola process-bound control and payload admission.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef VKCORE_AUTH_H
-#define VKCORE_AUTH_H
+#ifndef AEGIS_AUTH_H
+#define AEGIS_AUTH_H
 
 #include <linux/types.h>
 

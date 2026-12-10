@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore reusable DDK kernel-module build workflow.
+# Aegis reusable DDK kernel-module build workflow.
 #
 # License: Apache-2.0
 #
 # Author: Rouyashiki Developers
 
-name: Build VKCore kernel module
+name: Build Aegis kernel module
 
 on:
   workflow_call:
@@ -100,7 +100,7 @@ jobs:
       - name: Upload standalone public build context
         uses: actions/upload-artifact@v6
         with:
-          name: vkcore-viola-context-${{ inputs.kmi }}
+          name: aegis-viola-context-${{ inputs.kmi }}
           path: |
             build/viola/context.json
             build/viola/publisher.pgp
@@ -111,12 +111,12 @@ jobs:
       - name: Upload corresponding Viola executable
         uses: actions/upload-artifact@v6
         with:
-          name: vkcore-viola-${{ inputs.kmi }}
+          name: aegis-viola-${{ inputs.kmi }}
           path: build/out/viola
           if-no-files-found: error
 
   build-lkm:
-    name: Build ${{ inputs.kmi }}_vkcore.ko
+    name: Build ${{ inputs.kmi }}_aegis.ko
     needs: [prepare-viola, verify-native-stub]
     if: >-
       !cancelled() &&
@@ -138,7 +138,7 @@ jobs:
       - name: Download public Viola build context
         uses: actions/download-artifact@v7
         with:
-          name: ${{ inputs.viola_context_artifact || format('vkcore-viola-context-{0}', inputs.kmi) }}
+          name: ${{ inputs.viola_context_artifact || format('aegis-viola-context-{0}', inputs.kmi) }}
           path: build/viola
 
       - name: Build kernel module
@@ -172,8 +172,8 @@ jobs:
           make "${make_args[@]}"
 
           mkdir -p build/out/lkm
-          output="build/out/lkm/${KMI}_vkcore.ko"
-          cp kernel/vkcore.ko "$output"
+          output="build/out/lkm/${KMI}_aegis.ko"
+          cp kernel/aegis.ko "$output"
           llvm-strip -d "$output"
           test -s "$output"
           ls -lh "$output"
@@ -181,6 +181,6 @@ jobs:
       - name: Upload kernel module
         uses: actions/upload-artifact@v6
         with:
-          name: vkcore-lkm-${{ inputs.kmi }}
-          path: build/out/lkm/${{ inputs.kmi }}_vkcore.ko
+          name: aegis-lkm-${{ inputs.kmi }}
+          path: build/out/lkm/${{ inputs.kmi }}_aegis.ko
           if-no-files-found: error

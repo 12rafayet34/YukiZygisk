@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Viola process-bound control and payload admission.
+ * Aegis - Viola process-bound control and payload admission.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -48,7 +48,7 @@
 #include "host/runtime.h"
 #include "uapi/viola.h"
 #include "uapi/viola_health.h"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #ifndef VIOLA_KMI_ID
 #error "VIOLA_KMI_ID must name this kernel build's authenticated KMI"
@@ -1007,7 +1007,7 @@ static int yz_auth_delegate(struct yz_auth_session *parent, void __user *arg)
 	put_task_struct(child);
 	/* Install in the parent; it sends this child-bound capability via
 	 * SCM_RIGHTS. Merely possessing it does not authorize the parent. */
-	fd = vkcore_control_install_session(s);
+	fd = aegis_control_install_session(s);
 	if (fd < 0) {
 		ret = fd;
 		goto fail_session;
@@ -1575,7 +1575,7 @@ int yz_auth_init(void)
 	yz_auth_is_subdir = (typeof(yz_auth_is_subdir))
 		yz_lookup_callable_quiet("is_subdir");
 	if (!yz_auth_is_subdir) {
-		pr_err("vkcore: is_subdir unavailable for Viola admission\n");
+		pr_err("aegis: is_subdir unavailable for Viola admission\n");
 		return -EOPNOTSUPP;
 	}
 #endif
@@ -1622,7 +1622,7 @@ int yz_auth_init(void)
 	ret = yz_auth_check_current(VIOLA_ROLE_VIOLA);
 	if (ret) {
 		yz_auth_error(YZ_VIOLA_STAGE_LOADER, VIOLA_ROLE_VIOLA, ret);
-		pr_err("vkcore: Viola loader authentication failed: %d\n", ret);
+		pr_err("aegis: Viola loader authentication failed: %d\n", ret);
 		goto fail;
 	}
 	yz_auth_loader_pid = get_task_pid(current, PIDTYPE_TGID);

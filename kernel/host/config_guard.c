@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Running-kernel IKCONFIG compatibility guard.
+ * Aegis - Running-kernel IKCONFIG compatibility guard.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -174,13 +174,13 @@ static int yz_check_config_data(void)
 
 	switch (yz_scan_kernel_config(config, config_size)) {
 	case YZ_KCONFIG_REJECT_HIDE_SYMBOLS:
-		pr_err("vkcore: refusing initialization: running kernel has %s "
+		pr_err("aegis: refusing initialization: running kernel has %s "
 		       "(required KernelSU symbols are stripped)\n",
 		       YZ_KCONFIG_HIDE_SYMBOLS_LINE);
 		ret = -EBUSY;
 		break;
 	case YZ_KCONFIG_WARN_SUSFS:
-		pr_warn("vkcore: running kernel has %s; continuing initialization\n",
+		pr_warn("aegis: running kernel has %s; continuing initialization\n",
 			YZ_KCONFIG_SUSFS_LINE);
 		ret = 0;
 		break;
@@ -200,7 +200,7 @@ int yz_host_config_guard_check(void)
 	int ret = yz_check_config_data();
 
 	if (ret && ret != -EBUSY) {
-		pr_warn("vkcore: running kernel config unavailable (%d); "
+		pr_warn("aegis: running kernel config unavailable (%d); "
 			"allowing initialization\n",
 			ret);
 		return 0;

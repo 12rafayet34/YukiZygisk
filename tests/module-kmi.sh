@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore module KMI detection fixtures.
+# Aegis module KMI detection fixtures.
 #
 # License: Apache-2.0
 #

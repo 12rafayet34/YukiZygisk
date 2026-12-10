@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Kernel/userspace UAPI.
+ * Aegis - Kernel/userspace UAPI.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _UAPI_VKCORE_H
-#define _UAPI_VKCORE_H
+#ifndef _UAPI_AEGIS_H
+#define _UAPI_AEGIS_H
 
 #include <linux/ioctl.h>
 #include <linux/types.h>
@@ -622,4 +622,4 @@ struct yz_config {
 
 #include "viola_health.h"
 
-#endif /* _UAPI_VKCORE_H */
+#endif /* _UAPI_AEGIS_H */

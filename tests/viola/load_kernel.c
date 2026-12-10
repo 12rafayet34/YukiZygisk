@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Verify the real kernel loading path before any loading syscall.
+ * Aegis - Verify the real kernel loading path before any loading syscall.
  *
  * License: Apache-2.0
  *

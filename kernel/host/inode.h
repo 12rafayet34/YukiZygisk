@@ -1,5 +1,5 @@
-#ifndef VKCORE_HOST_INODE_H
-#define VKCORE_HOST_INODE_H
+#ifndef AEGIS_HOST_INODE_H
+#define AEGIS_HOST_INODE_H
 
 struct inode;
 struct inode_security_struct;

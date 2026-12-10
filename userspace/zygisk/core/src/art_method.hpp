@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore ArtMethod helper.
+ * Aegis ArtMethod helper.
  *
  * License: Apache-2.0
  *

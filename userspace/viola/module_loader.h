@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Authenticated kernel image loading adapter.
+ * Aegis - Authenticated kernel image loading adapter.
  *
  * License: Apache-2.0
  *
  * Author: Rouyashiki Developers
  */
-#ifndef VKCORE_VIOLA_MODULE_LOADER_H
-#define VKCORE_VIOLA_MODULE_LOADER_H
+#ifndef AEGIS_VIOLA_MODULE_LOADER_H
+#define AEGIS_VIOLA_MODULE_LOADER_H
 
 #include <stddef.h>
 

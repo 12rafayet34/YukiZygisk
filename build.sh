@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore local build and module packager.
+# Aegis local build and module packager.
 #
 # License: Apache-2.0
 #
@@ -52,7 +52,7 @@ KMI_TARGETS=(
 
 usage() {
 	cat <<EOF
-VKCore local build and module packager.
+Aegis local build and module packager.
 
 Usage:
   ./build.sh [prepare|viola|package|kernel|daemon|ctl|payloads|webui|clean] [options]
@@ -266,9 +266,9 @@ stamp_module_prop() {
 	fi
 	if [[ "$VIOLA_PROFILE" == dev ]]; then
 		if [[ "$(uname -s)" == "Darwin" ]]; then
-			sed -i '' 's/^name=.*/name=VKCore (Development)/' "$prop"
+			sed -i '' 's/^name=.*/name=Aegis (Development)/' "$prop"
 		else
-			sed -i 's/^name=.*/name=VKCore (Development)/' "$prop"
+			sed -i 's/^name=.*/name=Aegis (Development)/' "$prop"
 		fi
 	fi
 }
@@ -302,7 +302,7 @@ validate_android_platform() {
 }
 
 lkm_output_path() {
-	printf '%s/%s_vkcore.ko\n' "$LKM_OUT_DIR" "$1"
+	printf '%s/%s_aegis.ko\n' "$LKM_OUT_DIR" "$1"
 }
 
 check_staged_kernels() {
@@ -320,7 +320,7 @@ build_one_kernel() {
 	validate_kmi "$target"
 	output="$(lkm_output_path "$target")"
 
-	info "Build vkcore.ko with DDK ($target)"
+	info "Build aegis.ko with DDK ($target)"
 	local kmi_id=0 index
 	for index in "${!KMI_TARGETS[@]}"; do
 		[[ "${KMI_TARGETS[$index]}" != "$target" ]] || kmi_id=$((index + 1))
@@ -334,11 +334,11 @@ build_one_kernel() {
 		ddk build --target "$target" -- VIOLA_KMI_ID="$kmi_id"
 		;;
 	esac
-	[[ -f "$PROJECT_ROOT/kernel/vkcore.ko" ]] ||
-		die "DDK build completed but kernel/vkcore.ko is missing"
+	[[ -f "$PROJECT_ROOT/kernel/aegis.ko" ]] ||
+		die "DDK build completed but kernel/aegis.ko is missing"
 
 	mkdir -p "$LKM_OUT_DIR"
-	cp "$PROJECT_ROOT/kernel/vkcore.ko" "$output"
+	cp "$PROJECT_ROOT/kernel/aegis.ko" "$output"
 	strip_kernel_file "$output"
 	info "Kernel: $output"
 }
@@ -609,7 +609,7 @@ package_module() {
 	local target source
 	while IFS= read -r target; do
 		source="$(lkm_output_path "$target")"
-		cp "$source" "$PACKAGE_DIR/lkm/${target}_vkcore.ko"
+		cp "$source" "$PACKAGE_DIR/lkm/${target}_aegis.ko"
 	done < <(kernel_targets)
 	mkdir -p "$PACKAGE_DIR/bin" "$PACKAGE_DIR/lib64" "$PACKAGE_DIR/lib"
 	cp "$OUT_DIR/viola" "$PACKAGE_DIR/bin/viola"
@@ -645,7 +645,7 @@ package_module() {
 	if [[ "$ALL_KMIS" == true ]]; then
 		package_target="all-kmi"
 	fi
-	local zip_name="VKCore-${VERSION_NAME}-${package_target}-${ABI}.zip"
+	local zip_name="Aegis-${VERSION_NAME}-${package_target}-${ABI}.zip"
 	local zip_path="$OUT_DIR/$zip_name"
 	rm -f "$zip_path"
 	info "Create module zip: $zip_path"

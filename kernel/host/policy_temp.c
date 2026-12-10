@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Temporary SELinux allowances for native injection.
+ * Aegis - Temporary SELinux allowances for native injection.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -344,7 +344,7 @@ static int yz_host_policy_allow_file(struct file *file, const struct cred *cred,
 
 	if (state->added_av || state->dir_added_av ||
 	    state->tmpfs_added_av)
-		pr_info("vkcore: policy allow src=%s tgt=%s file=0x%x dir=0x%x tmpfs=0x%x\n",
+		pr_info("aegis: policy allow src=%s tgt=%s file=0x%x dir=0x%x tmpfs=0x%x\n",
 			src_name, tgt_name, state->added_av,
 			state->dir_added_av,
 			state->tmpfs_added_av);
@@ -430,7 +430,7 @@ yz_host_policy_allow_execmem(const struct cred *cred,
 	yz_policy_temp_add_locked(&key, state->process_added_av);
 
 	if (state->process_added_av)
-		pr_info("vkcore: policy allow src=%s process=0x%x\n",
+		pr_info("aegis: policy allow src=%s process=0x%x\n",
 			src_name, state->process_added_av);
 
 out_unlock:
@@ -522,7 +522,7 @@ int yz_host_policy_restore(const struct yz_file_load_policy *state)
 		yz_policy_temp_release_locked(&process_key,
 					      state->process_added_av,
 					      state->process_lease_refs);
-		pr_info("vkcore: policy restore file=0x%x dir=0x%x tmpfs=0x%x process=0x%x\n",
+		pr_info("aegis: policy restore file=0x%x dir=0x%x tmpfs=0x%x process=0x%x\n",
 			file_clear_av, dir_clear_av, tmpfs_clear_av,
 			process_clear_av);
 	}

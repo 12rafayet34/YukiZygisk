@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - Host runtime symbol resolver.
+ * Aegis - Host runtime symbol resolver.
  *
  * Derived from KernelSU infra/symbol_resolver.c and Linux kernel/task_work.c.
  *
@@ -259,7 +259,7 @@ YZ_INDIRECT_CALL unsigned long yz_lookup_name(const char *name)
 	unsigned long addr = yz_find_kernel_symbol_exact(name);
 
 	if (!addr || IS_ERR_VALUE(addr)) {
-		pr_alert("vkcore: symbol %s unavailable\n", name);
+		pr_alert("aegis: symbol %s unavailable\n", name);
 		return 0;
 	}
 	return addr;
@@ -277,7 +277,7 @@ YZ_INDIRECT_CALL unsigned long yz_lookup_callable(const char *name)
 	unsigned long addr = yz_resolve_callable(name);
 
 	if (!addr || IS_ERR_VALUE(addr)) {
-		pr_alert("vkcore: callable %s unavailable\n", name);
+		pr_alert("aegis: callable %s unavailable\n", name);
 		return 0;
 	}
 	return addr;
@@ -295,7 +295,7 @@ static int yz_init_symbol_resolver(void)
 	unsigned long addr = yz_lookup_via_kprobe("kallsyms_lookup_name");
 
 	if (!addr) {
-		pr_err("vkcore: failed to bootstrap kallsyms_lookup_name\n");
+		pr_err("aegis: failed to bootstrap kallsyms_lookup_name\n");
 		return -ENOENT;
 	}
 	yz_kallsyms_lookup_name = (void *)addr;
@@ -493,7 +493,7 @@ static int yz_resolve_runtime_symbols(void)
 	    !yz_override_creds_fn || !yz_revert_creds_fn || !yz_filp_open ||
 	    !yz_kernel_read_fn || !yz_kernel_write_fn || !yz_kern_path_fn ||
 	    !yz_path_put_fn || !close_fd_available || !yz_task_work_add_fn) {
-		pr_err("vkcore: required runtime symbol missing: "
+		pr_err("aegis: required runtime symbol missing: "
 		       "prepare=%d abort=%d override=%d revert=%d open=%d "
 		       "read=%d write=%d kern_path=%d path_put=%d close=%d "
 		       "task_work=%d\n",
@@ -506,7 +506,7 @@ static int yz_resolve_runtime_symbols(void)
 		return -ENOENT;
 	}
 	if (!yz_filp_close)
-		pr_warn("vkcore: filp_close not found, falling back to fput\n");
+		pr_warn("aegis: filp_close not found, falling back to fput\n");
 
 	return 0;
 }

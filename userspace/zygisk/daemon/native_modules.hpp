@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Shared ZN native module manifest helpers.
+ * Aegis - Shared ZN native module manifest helpers.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #include <unistd.h>
 
@@ -18,7 +18,7 @@
 #include <string_view>
 #include <utility>
 
-namespace vkcore::native {
+namespace aegis::native {
 
 struct NativeModule {
   std::string module_id;
@@ -122,4 +122,4 @@ inline bool parse_native_module_line(const std::string &module_id,
   return true;
 }
 
-} // namespace vkcore::native
+} // namespace aegis::native

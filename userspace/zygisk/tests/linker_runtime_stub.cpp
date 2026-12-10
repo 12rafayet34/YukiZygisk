@@ -4,7 +4,7 @@
 #include "linker_runtime.hpp"
 #include <unistd.h>
 
-namespace vkcore::linker {
+namespace aegis::linker {
 void after_fork_child_local() noexcept {}
 Library::~Library() = default;
 Library::Library(Library &&other) noexcept : state_(other.state_) {
@@ -35,7 +35,7 @@ std::shared_ptr<PrivateImage> private_image(dev_t, ino_t, bool *ambiguous) {
 }
 std::vector<std::shared_ptr<PrivateImage>> private_images() { return {}; }
 #include "plt_batch.inc"
-} // namespace vkcore::linker
+} // namespace aegis::linker
 extern "C" pid_t __real_fork() { return fork(); }
 extern "C" int core_system_iterate_phdr(int (*callback)(dl_phdr_info *, size_t,
                                                         void *),

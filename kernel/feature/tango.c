@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Tango guest zygote bootstrap.
+ * Aegis - Tango guest zygote bootstrap.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -419,7 +419,7 @@ static void yz_tango_inject(struct callback_head *cb)
 		goto out;
 	fd = yz_tango_prepare(&generation, &core_fd);
 	if (fd < 0) {
-		pr_info("vkcore: Tango prepare failed pid=%d err=%d\n",
+		pr_info("aegis: Tango prepare failed pid=%d err=%d\n",
 			current->tgid, fd);
 		goto out;
 	}
@@ -435,7 +435,7 @@ static void yz_tango_inject(struct callback_head *cb)
 	    !yz_tango_range(&work->linker,
 			    (work->linker.bias + dlsym_off) & ~1UL, 2, PF_X)) {
 		pr_warn(
-		    "vkcore: Tango bootstrap unavailable pid=%d stub=%x\n",
+		    "aegis: Tango bootstrap unavailable pid=%d stub=%x\n",
 		    current->tgid, stub);
 		goto finish;
 	}
@@ -464,7 +464,7 @@ static void yz_tango_inject(struct callback_head *cb)
 	if (access_process_vm(current, got, &original, sizeof(original),
 			      FOLL_FORCE | FOLL_WRITE) != sizeof(original)) {
 		redirected = true;
-		pr_err("vkcore: Tango GOT rollback failed pid=%d\n",
+		pr_err("aegis: Tango GOT rollback failed pid=%d\n",
 		       current->tgid);
 		goto finish;
 	}
@@ -473,7 +473,7 @@ restore:
 	access_process_vm(current, stub, bytes, sizeof(bytes),
 			  FOLL_FORCE | FOLL_WRITE);
 finish:
-	pr_info("vkcore: Tango guest bootstrap pid=%d got=%x stub=%x "
+	pr_info("aegis: Tango guest bootstrap pid=%d got=%x stub=%x "
 		"redirected=%d\n",
 		current->tgid, got, stub, redirected);
 	if (!redirected)
@@ -481,7 +481,7 @@ finish:
 	yz_tango_finish(generation, fd, core_fd, redirected);
 	goto out;
 skipped:
-	pr_info("vkcore: Tango guest skipped pid=%d stage=%s maps=%u "
+	pr_info("aegis: Tango guest skipped pid=%d stage=%s maps=%u "
 		"app=%lx linker=%lx relro=%lx-%lx\n",
 		current->tgid, stage, count, app, linker, work->relro_start,
 		work->relro_end);
@@ -511,7 +511,7 @@ static int yz_tango_mprotect_impl(struct vm_area_struct *vma,
 	    !yz_tango_leaf(vma->vm_file, "app_process32") ||
 	    !yz_tango_is_process() || !yz_tango_active())
 		return ret;
-	pr_info("vkcore: Tango guest RELRO pid=%d range=%lx-%lx\n",
+	pr_info("aegis: Tango guest RELRO pid=%d range=%lx-%lx\n",
 		current->tgid, vma->vm_start, vma->vm_end);
 	work = kzalloc(sizeof(*work), GFP_KERNEL);
 	if (!work)

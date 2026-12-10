@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Crash backtrace diagnostics.
+ * Aegis - Crash backtrace diagnostics.
  *
  * License: Apache-2.0
  *
@@ -22,7 +22,7 @@
 #include <string_view>
 #include <vector>
 
-namespace vkcore::crash {
+namespace aegis::crash {
 
 inline constexpr size_t kMaxEvidence = 64;
 inline constexpr size_t kMaxDocument = size_t{512} * 1024;
@@ -330,4 +330,4 @@ inline json::Value read_evidence(const std::string &directory) {
   return result;
 }
 
-} // namespace vkcore::crash
+} // namespace aegis::crash

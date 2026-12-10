@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Runtime module description updates.
+ * Aegis - Runtime module description updates.
  *
  * License: Apache-2.0
  *
@@ -10,16 +10,16 @@
 #pragma once
 
 #include "kernel/uapi/viola.h"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #include <cstddef>
 #include <string>
 
-namespace vkcore::description {
+namespace aegis::description {
 
 std::string render(const yz_viola_status &viola,
                    const yz_runtime_query_cmd &runtime,
                    const yz_runtime_record *records, size_t count);
 bool update(const std::string &module_dir, const std::string &state);
 
-} // namespace vkcore::description
+} // namespace aegis::description

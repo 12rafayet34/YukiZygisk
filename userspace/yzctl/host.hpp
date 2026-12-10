@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Reusable standalone kernel control client.
+ * Aegis - Reusable standalone kernel control client.
  *
  * License: Apache-2.0
  *

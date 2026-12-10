@@ -12,7 +12,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-namespace vkcore::endpoint {
+namespace aegis::endpoint {
 namespace {
 Mapping runtime;
 
@@ -332,4 +332,4 @@ int listen(Random random) {
   }
   return -1;
 }
-} // namespace vkcore::endpoint
+} // namespace aegis::endpoint

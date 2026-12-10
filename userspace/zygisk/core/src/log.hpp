@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore logging.
+ * Aegis logging.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#if defined(VKCORE_RUNTIME_LOG)
+#if defined(AEGIS_RUNTIME_LOG)
 
 #include "userspace/zygisk/daemon/zygiskd.hpp"
 

@@ -13,7 +13,7 @@
 #include <limits>
 #include <vector>
 
-namespace vkcore::handoff {
+namespace aegis::handoff {
 namespace {
 
 struct Map {
@@ -445,7 +445,7 @@ Result verify_loaded(uintptr_t core_reference, uintptr_t loader,
                          capabilities, count, true);
 }
 
-} // namespace vkcore::handoff
+} // namespace aegis::handoff
 
 namespace {
 void **g_bootstrap_dependencies = nullptr;
@@ -459,7 +459,7 @@ void *g_system_loader_handle = nullptr;
 void core_identity_anchor() {}
 } // namespace
 
-bool vkcore::handoff::retirement_ready() { return g_retirement_ready; }
+bool aegis::handoff::retirement_ready() { return g_retirement_ready; }
 
 extern "C" [[gnu::visibility("default")]] bool
 zygisk_bootstrap_finish_handoff(bool dependencies_required) {
@@ -514,7 +514,7 @@ zygisk_adopt_bootstrap_handles(void *core, void *loader) {
   return true;
 }
 
-bool vkcore::handoff::adopt_anonymous_loader(uintptr_t base, size_t span,
+bool aegis::handoff::adopt_anonymous_loader(uintptr_t base, size_t span,
                                                  void *loader) {
   const uintptr_t anchor = reinterpret_cast<uintptr_t>(core_identity_anchor);
   if (base == 0 || span == 0 || span > UINTPTR_MAX - base || anchor < base ||
@@ -534,11 +534,11 @@ bool vkcore::handoff::adopt_anonymous_loader(uintptr_t base, size_t span,
   return true;
 }
 
-bool vkcore::handoff::anonymous_image_matches(uintptr_t base, size_t span) {
+bool aegis::handoff::anonymous_image_matches(uintptr_t base, size_t span) {
   return base != 0 && base == g_anonymous_base && span == g_anonymous_span;
 }
 
-bool vkcore::handoff::release_dependencies() {
+bool aegis::handoff::release_dependencies() {
   if (!g_dependencies_transferred)
     return false;
   for (size_t i = g_dependency_count; i != 0; --i) {
@@ -557,15 +557,15 @@ bool vkcore::handoff::release_dependencies() {
   return true;
 }
 
-bool vkcore::handoff::owns_core_reference() {
+bool aegis::handoff::owns_core_reference() {
   return g_system_core_handle != nullptr;
 }
-void *vkcore::handoff::take_core_reference() {
+void *aegis::handoff::take_core_reference() {
   void *handle = g_system_core_handle;
   g_system_core_handle = nullptr;
   return handle;
 }
-bool vkcore::handoff::close_loader_reference() {
+bool aegis::handoff::close_loader_reference() {
   if (g_system_loader_handle == nullptr)
     return false;
   if (dlclose(g_system_loader_handle) != 0)

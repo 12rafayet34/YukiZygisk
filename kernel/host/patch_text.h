@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - Kernel text and table patch helper.
+ * Aegis - Kernel text and table patch helper.
  *
  * Derived from KernelSU hook/patch_memory.h and Kasumi patch memory helpers.
  *
@@ -8,8 +8,8 @@
  *
  * Author: bmax121 and Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_PATCH_TEXT_H
-#define _VKCORE_HOST_PATCH_TEXT_H
+#ifndef _AEGIS_HOST_PATCH_TEXT_H
+#define _AEGIS_HOST_PATCH_TEXT_H
 
 #include <linux/types.h>
 
@@ -18,4 +18,4 @@
 
 int yz_patch_text(void *dst, void *src, size_t len, int flags);
 
-#endif /* _VKCORE_HOST_PATCH_TEXT_H */
+#endif /* _AEGIS_HOST_PATCH_TEXT_H */

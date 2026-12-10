@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - prctl bootstrap and root control sessions.
+ * Aegis - prctl bootstrap and root control sessions.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -24,7 +24,7 @@
 #include "core/control.h"
 #include "host/runtime.h"
 #include "uapi/viola.h"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 enum yz_prctl_abi {
 	YZ_PRCTL_ABI_ARM64_WRAPPER,
@@ -50,7 +50,7 @@ static void yz_bootstrap_task_work(struct callback_head *head)
 	int fd = -ECANCELED;
 
 	if (!(current->flags & PF_EXITING))
-		fd = vkcore_control_install_fd(session->launcher);
+		fd = aegis_control_install_fd(session->launcher);
 	if (copy_to_user(session->out_fd, &fd, sizeof(fd)) && fd >= 0)
 		yz_close_fd(fd);
 	module_put(THIS_MODULE);
@@ -63,7 +63,7 @@ static void yz_queue_control_session(void __user *out_fd, bool launcher)
 
 	if (!out_fd || !current->mm ||
 	    !uid_eq(current_euid(), GLOBAL_ROOT_UID) ||
-	    !vkcore_control_available() || !try_module_get(THIS_MODULE))
+	    !aegis_control_available() || !try_module_get(THIS_MODULE))
 		return;
 	session = kzalloc(sizeof(*session), GFP_ATOMIC);
 	if (!session) {
@@ -136,7 +136,7 @@ static int yz_bootstrap_register_prctl_hook(void)
 		ret = register_kprobe(&yz_bootstrap_kp);
 		if (!ret) {
 			yz_bootstrap_registered = true;
-			pr_info("vkcore: prctl control hook armed on %s\n",
+			pr_info("aegis: prctl control hook armed on %s\n",
 				candidates[i].symbol);
 			return 0;
 		}
@@ -148,12 +148,12 @@ static int yz_bootstrap_register_prctl_hook(void)
 #endif
 }
 
-int vkcore_bootstrap_init(void)
+int aegis_bootstrap_init(void)
 {
 	return yz_bootstrap_register_prctl_hook();
 }
 
-void vkcore_bootstrap_exit(void)
+void aegis_bootstrap_exit(void)
 {
 	if (yz_bootstrap_registered) {
 		unregister_kprobe(&yz_bootstrap_kp);

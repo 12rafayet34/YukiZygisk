@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore self-unmap helpers.
+ * Aegis self-unmap helpers.
  *
  * License: Apache-2.0
  *

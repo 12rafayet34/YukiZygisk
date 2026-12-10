@@ -27,7 +27,7 @@ globalThis.ksu = {
   },
 };
 const { api } = await import('../../webui/api.js');
-const error = 'cannot open VKCore kernel control session: No such device';
+const error = 'cannot open Aegis kernel control session: No such device';
 const policy = { supported: false, reboot_required: true };
 
 reply = [1, JSON.stringify({ kernel_alive: false, policy, error }), 'yzctl: ' + error];
@@ -91,7 +91,7 @@ for (const [locale, strings] of Object.entries(translations)) {
       policy: {
         ...fixed,
         missing_source: 'netd',
-        missing_target: 'vkcore_file',
+        missing_target: 'aegis_file',
         missing_class: 'file',
         missing_av: 0x44412,
       },
@@ -99,7 +99,7 @@ for (const [locale, strings] of Object.entries(translations)) {
     configReady: true,
     config: { fixed_sepolicy: true },
   }, t);
-  assert.ok(denied.includes('netd') && denied.includes('vkcore_file') && denied.includes('0x44412'), locale);
+  assert.ok(denied.includes('netd') && denied.includes('aegis_file') && denied.includes('0x44412'), locale);
   const deferred = policyModeText({
     status: { policy: { ...fixed, active: false, requested: false } },
     configReady: true, config: { fixed_sepolicy: true },

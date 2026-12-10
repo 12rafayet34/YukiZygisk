@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Userspace root-policy fallback.
+ * Aegis - Userspace root-policy fallback.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 
 #include "root_policy.hpp"
-#if defined(VKCORE_RUNTIME_LOG)
+#if defined(AEGIS_RUNTIME_LOG)
 #include "log.hpp"
 #endif
 
@@ -84,7 +84,7 @@ static_assert(sizeof(yz_policy_cache_entry) == 8);
 #endif
 
 void log_message(const char *fmt, ...) {
-#if defined(VKCORE_RUNTIME_LOG)
+#if defined(AEGIS_RUNTIME_LOG)
   char buf[zygiskd::kLogMessageMax + 1];
   const int prefix = snprintf(buf, sizeof(buf), "policy fallback: ");
   if (prefix < 0 || static_cast<size_t>(prefix) >= sizeof(buf))

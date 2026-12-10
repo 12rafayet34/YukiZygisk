@@ -9,8 +9,8 @@ def generate(source, native=False):
         line = line.split('#', 1)[0].strip()
         if not line:
             continue
-        if line in ('type vkcore_file file_type',
-                    'typeattribute vkcore_file mlstrustedobject'):
+        if line in ('type aegis_file file_type',
+                    'typeattribute aegis_file mlstrustedobject'):
             if native:
                 result.append(f'"{line}",')
             continue

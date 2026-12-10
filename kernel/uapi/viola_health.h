@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Authenticated daemon identity for health and recovery.
+ * Aegis - Authenticated daemon identity for health and recovery.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef VKCORE_VIOLA_HEALTH_UAPI_H
-#define VKCORE_VIOLA_HEALTH_UAPI_H
+#ifndef AEGIS_VIOLA_HEALTH_UAPI_H
+#define AEGIS_VIOLA_HEALTH_UAPI_H
 
 #include <linux/ioctl.h>
 #include <linux/types.h>

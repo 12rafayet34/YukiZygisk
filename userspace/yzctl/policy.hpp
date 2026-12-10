@@ -6,7 +6,7 @@
 
 namespace yzctl::policy {
 
-using vkcore::settings::kConfig;
+using aegis::settings::kConfig;
 
 class PreparedRules {
 public:

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore - Host regression test runner.
+# Aegis - Host regression test runner.
 #
 # License: Apache-2.0
 #
@@ -41,7 +41,7 @@ netlink = r'''
 #include <linux/netlink.h>
 #include <sys/socket.h>
 #include <vector>
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 #include "kernel/uapi/viola.h"
 #include <unistd.h>
 
@@ -133,7 +133,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     guard_header.parent.mkdir(parents=True)
     activation = build / 'late-load-state'
     guard_header.write_text((root / 'userspace/zygisk/late_load.hpp').read_text().replace(
-        '/dev/vkcore-late-load', str(activation)))
+        '/dev/aegis-late-load', str(activation)))
     config = build / 'config/yzconfig.json'
     policy_dir = config.parent / 'policy'
     boot = policy_dir / 'boot'
@@ -145,24 +145,24 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
         return f'00112233-4455-4677-8899-{boot_sequence:012x}'
 
     boot_id_file.write_text(current_boot_id() + '\n')
-    module = build / 'modules/vkcore'
+    module = build / 'modules/aegis'
     module.mkdir(parents=True)
-    incoming = build / 'modules_update/vkcore'
+    incoming = build / 'modules_update/aegis'
     settings = root / 'userspace/zygisk/settings.hpp'
     (guard_header.parent / settings.name).write_text(
-        settings.read_text().replace('/data/adb/dusk/vkcore', str(config.parent))
-        .replace('/data/adb/pmods/vkcore', str(module))
-        .replace('/data/adb/pmods_update/vkcore', str(incoming)))
+        settings.read_text().replace('/data/adb/dusk/aegis', str(config.parent))
+        .replace('/data/adb/pmods/aegis', str(module))
+        .replace('/data/adb/pmods_update/aegis', str(incoming)))
     fixed_policy = settings.with_name('fixed_policy.hpp')
     assert '/dev/' not in fixed_policy.read_text()
     (guard_header.parent / fixed_policy.name).write_text(
         fixed_policy.read_text()
-        .replace('/data/adb/dusk/vkcore', str(config.parent))
+        .replace('/data/adb/dusk/aegis', str(config.parent))
         .replace('/proc/sys/kernel/random/boot_id', str(boot_id_file)))
     cli_sources = build / 'yzctl-src'
     shutil.copytree(root / 'userspace/yzctl', cli_sources)
     for source in (*cli_sources.glob('*.cpp'), *cli_sources.glob('*.hpp')):
-        source.write_text(source.read_text().replace('/data/adb/dusk/vkcore', str(config.parent)))
+        source.write_text(source.read_text().replace('/data/adb/dusk/aegis', str(config.parent)))
     attr = build / 'proc/42/attr/current'
     attr.parent.mkdir(parents=True)
     attr.write_text('u:r:test_daemon:s0')
@@ -350,7 +350,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     legacy_rules.symlink_to(config)
     assert rules.read_text() == staged_rules.read_text() == approved_rules
     assert 'allow domain domain process execmem' in approved_rules
-    assert 'allow domain vkcore_file file { open read getattr map execute }' in approved_rules
+    assert 'allow domain aegis_file file { open read getattr map execute }' in approved_rules
     assert '$target' not in approved_rules and ' self ' not in approved_rules
     # Legacy fixed_zn_domains entries are retired on read and rejected on set.
     config.write_text('{"fixed_sepolicy":true,"fixed_zn_domains":["first"],"custom":5}')
@@ -372,7 +372,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     staged_rules.write_text('# stale staged rules\n')
     cli_run('config', 'set', 'fixed_sepolicy', 'true', 'denylist_mode', '1',
             control='policy-ready', stop_before_publish=True, code=75)
-    assert staged_rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+    assert staged_rules.read_text() == '# Aegis fixed policy pending revalidation\n'
     assert json.loads(cli_run('config', 'get').stdout)['denylist_mode'] == 0
     assert staged_rules.read_bytes() == rules.read_bytes()
     cli_run('config', 'set', 'fixed_sepolicy', 'true', 'denylist_mode', '1', control='policy-ready')
@@ -485,7 +485,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
         elif generation == 'aliased':
             os.link(staged_rules, build / 'backup-of-promoted-rules')
         elif generation == 'pending':
-            staged_rules.write_text('# VKCore fixed policy pending revalidation\n')
+            staged_rules.write_text('# Aegis fixed policy pending revalidation\n')
         saved = json.loads(config.read_text())
         shutil.rmtree(module)
         incoming.replace(module)
@@ -507,7 +507,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
         incoming.chmod(0o777)  # A failed mirror must leave the intent available for retry.
         cli_run('config', 'get', code=1)
         assert config.with_suffix('.json.commit.v2').exists()
-        assert staged_rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+        assert staged_rules.read_text() == '# Aegis fixed policy pending revalidation\n'
         incoming.chmod(0o755)
         assert json.loads(cli_run('config', 'get').stdout)['denylist_mode'] == (2 if switched else 0)
         assert rules.read_text() == approved_rules
@@ -515,7 +515,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
         assert not config.with_suffix('.json.commit.v2').exists()
         cli_run('config', 'set', 'denylist_mode', '0', control='available')
     cli_run('config', 'set', 'fixed_sepolicy', 'false', code=75, stop_before_publish=True)
-    assert staged_rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+    assert staged_rules.read_text() == '# Aegis fixed policy pending revalidation\n'
     assert json.loads(cli_run('config', 'get').stdout)['fixed_sepolicy']
     assert staged_rules.read_bytes() == rules.read_bytes()
     cli_run('config', 'set', 'fixed_sepolicy', 'false', stop_before_retire=True, code=75)
@@ -533,7 +533,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     staged_rules.symlink_to(legacy_rules)
     cli_run('policy-install', 'ksu', str(incoming))
     assert not rules.is_symlink() and not staged_rules.is_symlink()
-    assert rules.read_text() == staged_rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+    assert rules.read_text() == staged_rules.read_text() == '# Aegis fixed policy pending revalidation\n'
     # Even a failed reinstall must retire legacy links before the next scan.
     for published in (rules, staged_rules):
         published.unlink()
@@ -548,7 +548,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     os.link(legacy_rules, rules)
     os.link(legacy_rules, staged_rules)
     cli_run('policy-install', 'ksu', str(incoming))
-    assert rules.read_text() == staged_rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+    assert rules.read_text() == staged_rules.read_text() == '# Aegis fixed policy pending revalidation\n'
     assert legacy_rules.stat().st_nlink == 1 and legacy_rules.read_text() == approved_rules
     legacy_rules.unlink()
     cli_run('policy-refresh', control='policy-ready')
@@ -560,7 +560,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     previous.symlink_to(config)
     cli_run('policy-install', 'ksu', str(incoming))
     assert not os.path.lexists(previous) and json.loads(config.read_text())['fixed_sepolicy']
-    assert staged_rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+    assert staged_rules.read_text() == '# Aegis fixed policy pending revalidation\n'
     module.mkdir()
     cli_run('policy-install', 'ksu', str(incoming), control='policy-ready')
     assert rules.read_text() == staged_rules.read_text() == approved_rules
@@ -924,7 +924,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
                 lines[index], lines[index + 1] = lines[index + 1], lines[index]
             else:
                 independent = next(i for i, line in enumerate(lines) if line.startswith('allow ')
-                                   and ' vkcore_file ' not in line)
+                                   and ' aegis_file ' not in line)
                 lines.insert(index, lines.pop(independent))
             rules.write_text(''.join(lines))
         clean = restore == 'independent-first'
@@ -1005,7 +1005,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
         cli_run('policy-boot', reject_context=retired)
         assert boot_enabled() == 0 and reboot_required.exists()
         assert config.read_bytes() == preference and staged.read_bytes() == rules.read_bytes()
-        assert rules.read_text() == '# VKCore fixed policy pending revalidation\n'
+        assert rules.read_text() == '# Aegis fixed policy pending revalidation\n'
         full_reboot()
         staged.write_bytes(approved)
         cli_run('policy-boot', reject_context=retired)
@@ -1025,7 +1025,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     config.write_text('{')
     rules.write_text('rules loaded before deferred activation\n')
     cli_run('policy-boot')
-    for control, error in ((None, 'cannot open VKCore kernel control session'),
+    for control, error in ((None, 'cannot open Aegis kernel control session'),
                            ('denied', os.strerror(errno.EACCES)),
                            ('status-failed', 'cannot query kernel runtime state')):
         failed = cli_run('status', '--json', code=1, control=control)
@@ -1063,7 +1063,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     assert detail in output and 'soft-reboot' not in output and 'kernel control is unavailable' not in output
     shutil.copy(root / 'module/late-load.sh', late_module)
     (late_module / 'late-load-common.sh').write_text((root / 'module/late-load-common.sh').read_text()
-        .replace('/dev/vkcore-late-load', str(activation)))
+        .replace('/dev/aegis-late-load', str(activation)))
     for name in ('module.prop', 'module.prop.orig'):
         shutil.copyfile(root / 'module/module.prop', late_module / name)
     late_env = {**os.environ, 'KSU_LATE_LOAD': '1', 'YZ_TEST_SELINUX_CONTEXT': str(context_node)}
@@ -1110,7 +1110,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     for control in ('identity-busy-first', 'identity-busy-second', 'identity-replace-on-validate'):
         rules.unlink(missing_ok=True)
         cli_run('policy-install', 'ksu', control=control)
-        assert rules.read_text().splitlines()[0] == '# VKCore daemon ksu replacement_daemon'
+        assert rules.read_text().splitlines()[0] == '# Aegis daemon ksu replacement_daemon'
     # Even an approved offline copy must not override live contention or a changed identity.
     approved = rules.read_bytes()
     for control, error in (('identity-changed', errno.ESTALE), ('identity-busy', errno.EAGAIN)):
@@ -1133,7 +1133,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     cli_run('config', 'set', 'fixed_sepolicy', 'true', 'denylist_mode', '1',
             control='identity-replace-on-validate')
     assert json.loads(config.read_text())['denylist_mode'] == 1
-    assert rules.read_text().splitlines()[0] == '# VKCore daemon ksu replacement_daemon'
+    assert rules.read_text().splitlines()[0] == '# Aegis daemon ksu replacement_daemon'
     assert staged.read_bytes() == rules.read_bytes() and 'allow domain ' in rules.read_text()
     # The first installation publishes directly to the supplied directory.
     module.rename(old_module)
@@ -1349,7 +1349,7 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     assert not json.loads(cli_run('config', 'get').stdout)['anonymous_memory']
     denied = cli_run('config', 'set', 'anonymous_memory', 'true',
                      code=1, control='denied')
-    assert 'cannot open VKCore kernel control session' in denied.stderr
+    assert 'cannot open Aegis kernel control session' in denied.stderr
     pending.chmod(0o666)
     cli_run('status', '--json', code=1)
     cli_run('config', 'set', 'anonymous_memory', 'true', code=1)

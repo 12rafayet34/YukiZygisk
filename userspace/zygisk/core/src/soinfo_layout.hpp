@@ -14,7 +14,7 @@
 namespace yuki::solist::layout {
 
 struct Memory {
-  const std::vector<vkcore::MapInfo> &maps;
+  const std::vector<aegis::MapInfo> &maps;
 
   [[nodiscard]] bool covers(uintptr_t address, size_t size,
                             bool readable = true) const {

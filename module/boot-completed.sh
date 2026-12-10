@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore module boot-completed health check.
+# Aegis module boot-completed health check.
 #
 # License: Apache-2.0
 #
@@ -24,7 +24,7 @@ if [ -f "$LATE_LOAD_PENDING" ]; then
 	[ ! -f "$LATE_LOAD_PENDING" ] || late_load_notice
 	exit 0
 fi
-BASE_DIR="/data/adb/dusk/vkcore"
+BASE_DIR="/data/adb/dusk/aegis"
 LOG_FILE="$BASE_DIR/zygiskd.log"
 
 mkdir -p "$BASE_DIR"
@@ -39,21 +39,21 @@ if "$MODDIR/bin/yzctl" status --json >/dev/null 2>>"$LOG_FILE"; then
 	exit 0
 fi
 
-log "kernel control unavailable; unloading vkcore.ko"
+log "kernel control unavailable; unloading aegis.ko"
 "$MODDIR/bin/yzctl" description kernel-unavailable --module-dir "$MODDIR" \
 	>>"$LOG_FILE" 2>&1 || log "failed to update module description"
-if ! grep -q '^vkcore ' /proc/modules 2>/dev/null; then
-	log "vkcore.ko already absent"
+if ! grep -q '^aegis ' /proc/modules 2>/dev/null; then
+	log "aegis.ko already absent"
 	exit 0
 fi
 
 RMMOD="$(command -v rmmod 2>/dev/null || true)"
 [ -n "$RMMOD" ] || RMMOD="/system/bin/rmmod"
 
-if "$RMMOD" vkcore >>"$LOG_FILE" 2>&1; then
-	log "vkcore.ko unloaded"
+if "$RMMOD" aegis >>"$LOG_FILE" 2>&1; then
+	log "aegis.ko unloaded"
 else
-	log "vkcore.ko unload failed"
+	log "aegis.ko unload failed"
 fi
 
 exit 0

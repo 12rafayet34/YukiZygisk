@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Live kernel and authenticated daemon health diagnostics.
+ * Aegis - Live kernel and authenticated daemon health diagnostics.
  *
  * License: Apache-2.0
  *

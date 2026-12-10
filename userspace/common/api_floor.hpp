@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore Android API floor.
+ * Aegis Android API floor.
  *
  * License: Apache-2.0
  *
@@ -10,7 +10,7 @@
 #pragma once
 
 #if !defined(__ANDROID__)
-#error "VKCore userspace targets Android only"
+#error "Aegis userspace targets Android only"
 #elif !defined(__ANDROID_API__)
 #error \
     "__ANDROID_API__ is undefined: select a concrete Android API level with the NDK toolchain."
@@ -24,5 +24,5 @@
     "__ANDROID_API__ is __ANDROID_API_FUTURE__: select a concrete Android API level."
 #elif __ANDROID_API__ < 31
 #error \
-    "VKCore requires Android API 31 (Android 12) or newer. Do not lower this."
+    "Aegis requires Android API 31 (Android 12) or newer. Do not lower this."
 #endif

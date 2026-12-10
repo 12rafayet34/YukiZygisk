@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* VKCore - Bind late-load startup to one stopped Android runtime. */
-#ifndef VKCORE_RUNTIME_GUARD_H
-#define VKCORE_RUNTIME_GUARD_H
+/* Aegis - Bind late-load startup to one stopped Android runtime. */
+#ifndef AEGIS_RUNTIME_GUARD_H
+#define AEGIS_RUNTIME_GUARD_H
 
 #include <errno.h>
 #include <stdint.h>
@@ -12,7 +12,7 @@
 #include <sys/system_properties.h>
 #endif
 
-#define YZ_RUNTIME_GUARD_ENV "VKCORE_RUNTIME_GUARD"
+#define YZ_RUNTIME_GUARD_ENV "AEGIS_RUNTIME_GUARD"
 #define YZ_RUNTIME_GUARD_TEXT 64
 
 struct yz_runtime_guard {

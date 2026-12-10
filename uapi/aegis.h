@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Shared userspace include wrapper for the kernel UAPI.
+ * Aegis - Shared userspace include wrapper for the kernel UAPI.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -9,4 +9,4 @@
  */
 #pragma once
 
-#include "../kernel/uapi/vkcore.h"
+#include "../kernel/uapi/aegis.h"

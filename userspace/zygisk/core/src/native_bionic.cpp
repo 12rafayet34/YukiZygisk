@@ -13,7 +13,7 @@
 #include <string_view>
 #include <utility>
 
-namespace vkcore::native_bionic {
+namespace aegis::native_bionic {
 namespace {
 
 bool fail(Failure &failure, Error error, int system_error = 0) {
@@ -365,4 +365,4 @@ const char *error_name(Error error) {
   return "unknown";
 }
 
-} // namespace vkcore::native_bionic
+} // namespace aegis::native_bionic

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Root-policy parser fixture tests.
+ * Aegis - Root-policy parser fixture tests.
  *
  * License: Apache-2.0
  *

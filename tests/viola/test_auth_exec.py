@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# VKCore - Compile actual kernel execution predicates with boundary mocks.
+# Aegis - Compile actual kernel execution predicates with boundary mocks.
 # License: Apache-2.0
 # Author: Rouyashiki Developers
 import os

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Daemon protocol.
+ * Aegis - Daemon protocol.
  *
  * License: Apache-2.0
  *

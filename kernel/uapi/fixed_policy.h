@@ -1,5 +1,5 @@
-#ifndef VKCORE_FIXED_POLICY_UAPI_H
-#define VKCORE_FIXED_POLICY_UAPI_H
+#ifndef AEGIS_FIXED_POLICY_UAPI_H
+#define AEGIS_FIXED_POLICY_UAPI_H
 
 #include <linux/types.h>
 
@@ -8,7 +8,7 @@
 #define YZ_FIXED_NAME_MAX 64
 #define YZ_FIXED_BOOT_MAGIC 0x50425a59U /* YZBP */
 #define YZ_FIXED_BOOT_ID_MAX 64
-#define YZ_FIXED_FILE_TYPE "vkcore_file"
+#define YZ_FIXED_FILE_TYPE "aegis_file"
 #define YZ_FIXED_FILE_CONTEXT "u:object_r:" YZ_FIXED_FILE_TYPE ":s0"
 
 struct yz_fixed_policy_config {

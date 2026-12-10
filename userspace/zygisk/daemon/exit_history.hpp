@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Kernel process exit history reader.
+ * Aegis - Kernel process exit history reader.
  *
  * License: Apache-2.0
  *
@@ -11,7 +11,7 @@
 #include "../daemon_health.hpp"
 #include "crash_monitor.hpp"
 
-namespace vkcore::history {
+namespace aegis::history {
 
 struct RuntimeSnapshot {
   std::vector<yz_runtime_record> records;
@@ -65,4 +65,4 @@ private:
   uint64_t drains_ = 0;
 };
 
-} // namespace vkcore::history
+} // namespace aegis::history

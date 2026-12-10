@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Load configuration transport tests.
+ * Aegis - Load configuration transport tests.
  *
  * License: Apache-2.0
  *
@@ -20,7 +20,7 @@ namespace {
 
 void expect_config(const yz_config &config, bool linker, bool anonymous) {
   assert((config.yukilinker != 0) == linker);
-  assert(vkcore::config::anonymous(config) == anonymous);
+  assert(aegis::config::anonymous(config) == anonymous);
 }
 
 int make_packet(__u16 flags) {
@@ -40,39 +40,39 @@ int make_packet(__u16 flags) {
 }
 
 void early_packets() {
-  expect_config(vkcore::config::early_config(-1), true, true);
+  expect_config(aegis::config::early_config(-1), true, true);
   int legacy = make_packet(0);
-  expect_config(vkcore::config::early_config(legacy), true, true);
+  expect_config(aegis::config::early_config(legacy), true, true);
   close(legacy);
   for (bool linker : {false, true}) {
     for (bool anonymous : {false, true}) {
       yz_config expected{
           static_cast<__u8>(linker), 2, 1,
           static_cast<__u8>(anonymous ? YZ_MEMORY_ANONYMOUS : YZ_MEMORY_FILE)};
-      int fd = make_packet(vkcore::config::load_flags(expected));
+      int fd = make_packet(aegis::config::load_flags(expected));
       assert(lseek(fd, 3, SEEK_SET) == 3);
-      expect_config(vkcore::config::early_config(fd), linker, anonymous);
+      expect_config(aegis::config::early_config(fd), linker, anonymous);
       assert(lseek(fd, 0, SEEK_CUR) == 3);
       yz_bootstrap_packet_header header{};
       assert(pread(fd, &header, sizeof(header), 0) == sizeof(header));
       assert(header.count == 1);
       header.version++;
       assert(pwrite(fd, &header, sizeof(header), 0) == sizeof(header));
-      expect_config(vkcore::config::early_config(fd), true, true);
+      expect_config(aegis::config::early_config(fd), true, true);
       assert(ftruncate(fd, 7) == 0);
-      expect_config(vkcore::config::early_config(fd), true, true);
+      expect_config(aegis::config::early_config(fd), true, true);
       close(fd);
     }
   }
 }
 
 int listen_for_config() {
-  int fd = vkcore::endpoint::listen();
+  int fd = aegis::endpoint::listen();
   assert(fd >= 0);
   yz_endpoint_state state{};
   state.version = YZ_ENDPOINT_VERSION;
   state.size = sizeof(state);
-  state.abi = vkcore::endpoint::kAbi;
+  state.abi = aegis::endpoint::kAbi;
   state.available = 1;
   state.pid = static_cast<uint32_t>(getpid());
   state.generation = 1;
@@ -96,7 +96,7 @@ int listen_for_config() {
   header.endpoint_fd = readonly;
   header.count = 0;
   assert(pwrite(packet, &header, sizeof(header), 0) == sizeof(header));
-  assert(vkcore::endpoint::initialize(packet, true));
+  assert(aegis::endpoint::initialize(packet, true));
   close(packet);
   return fd;
 }
@@ -120,7 +120,7 @@ void runtime_packets() {
         close(client);
       });
       yz_config actual{};
-      assert(vkcore::config::read_runtime(&actual));
+      assert(aegis::config::read_runtime(&actual));
       expect_config(actual, linker, anonymous);
       assert(actual.denylist_mode == 2 && actual.dmesg_log == 1);
       server.join();
@@ -137,12 +137,12 @@ void runtime_packets() {
     close(client);
   });
   yz_config config{0, 2, 1, YZ_MEMORY_FILE};
-  assert(!vkcore::config::read_runtime(&config));
+  assert(!aegis::config::read_runtime(&config));
   expect_config(config, false, false);
   assert(config.denylist_mode == 2 && config.dmesg_log == 1);
   server.join();
   close(listener);
-  assert(!vkcore::config::read_runtime(&config));
+  assert(!aegis::config::read_runtime(&config));
   expect_config(config, false, false);
 }
 
@@ -151,7 +151,7 @@ void runtime_packets() {
 int main() {
   early_packets();
   runtime_packets();
-  vkcore::endpoint::release();
+  aegis::endpoint::release();
   puts("load configuration: four combinations, legacy packets, malformed "
        "packets, "
        "fragmented replies and unavailable daemon passed");

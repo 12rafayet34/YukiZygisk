@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - HyperOS Rust Runtime adapter.
+ * Aegis - HyperOS Rust Runtime adapter.
  *
  * License: Apache-2.0
  *
@@ -13,11 +13,11 @@
 
 #include <cstddef>
 
-namespace vkcore::linker {
+namespace aegis::linker {
 class Library;
 }
 
-namespace vkcore::hyos {
+namespace aegis::hyos {
 
 using OpenControlSessionFn = int (*)();
 using ReportCallbackFn = bool (*)(uint32_t module_index);
@@ -40,4 +40,4 @@ void begin_module_registration(const NativeModuleBinding *binding,
                                const linker::Library *library);
 void end_module_registration();
 
-} // namespace vkcore::hyos
+} // namespace aegis::hyos

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * VKCore - WebUI control and telemetry adapter.
+ * Aegis - WebUI control and telemetry adapter.
  * Derived from KOWX712/ksu-webui-demo and Kagami's static WebUI.
  * License: MIT
  * Authors: KOWX712 and Rouyashiki Developers
@@ -9,9 +9,9 @@
 import { exec, hasKernelSU } from "./assets/kernelsu.js";
 
 export const PATHS = {
-  MODULE: "/data/adb/pmods/vkcore",
-  CONTROL: "/data/adb/pmods/vkcore/bin/yzctl",
-  CONFIG: "/data/adb/dusk/vkcore/yzconfig.json",
+  MODULE: "/data/adb/pmods/aegis",
+  CONTROL: "/data/adb/pmods/aegis/bin/yzctl",
+  CONFIG: "/data/adb/dusk/aegis/yzconfig.json",
 };
 
 export const DEFAULT_CONFIG = {
@@ -114,8 +114,8 @@ function normalizeStatus(value = {}) {
 
 function parseModuleProp(text) {
   const meta = {
-    id: "vkcore",
-    name: "VKCore",
+    id: "aegis",
+    name: "Aegis",
     version: "dev",
     versionCode: "",
     author: "Rouyashiki Developers",
@@ -213,8 +213,8 @@ const mockApi = {
   },
   async getModuleMeta() {
     return {
-      id: "vkcore",
-      name: "VKCore",
+      id: "aegis",
+      name: "Aegis",
       version: "v0.6.0-10075",
       versionCode: "10075",
       author: "Rouyashiki Developers",

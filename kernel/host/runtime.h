@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Host runtime symbol resolver.
+ * Aegis - Host runtime symbol resolver.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_RUNTIME_H
-#define _VKCORE_HOST_RUNTIME_H
+#ifndef _AEGIS_HOST_RUNTIME_H
+#define _AEGIS_HOST_RUNTIME_H
 
 #include <linux/cred.h>
 #include <linux/fs.h>
@@ -81,4 +81,4 @@ yz_task_work_cancel_match(struct task_struct *task,
 			  bool (*match)(struct callback_head *, void *),
 			  void *data);
 
-#endif /* _VKCORE_HOST_RUNTIME_H */
+#endif /* _AEGIS_HOST_RUNTIME_H */

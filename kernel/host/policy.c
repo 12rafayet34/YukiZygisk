@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - SELinux policy control base.
+ * Aegis - SELinux policy control base.
  *
  * Derived from KernelSU/YukiSU SELinux policy helpers.
  *
@@ -574,7 +574,7 @@ int yz_host_policy_prepare_runtime_current(void)
 
 	sid = yz_policy_cred_sid(current_cred());
 	if (!sid) {
-		pr_err("vkcore: runtime SELinux policy: current credential "
+		pr_err("aegis: runtime SELinux policy: current credential "
 		       "has no SID\n");
 		ret = -EINVAL;
 		goto out_unlock;
@@ -620,7 +620,7 @@ int yz_host_policy_prepare_runtime_current(void)
 		goto out_cancel;
 
 	yz_policy_commit_edit_locked(&edit);
-	pr_info("vkcore: runtime SELinux communication allowed to daemon type=%s; system_server execmem allowed\n",
+	pr_info("aegis: runtime SELinux communication allowed to daemon type=%s; system_server execmem allowed\n",
 		target_name);
 	ret = 0;
 	goto out_unlock;
@@ -653,7 +653,7 @@ static struct selinux_policy *yz_policy_dup(struct selinux_policy *old_policy)
 	int ret;
 
 	if (!policydb_snapshot_capacity(&old_policy->policydb, &len)) {
-		pr_err("vkcore: SELinux policy buffer length overflow\n");
+		pr_err("aegis: SELinux policy buffer length overflow\n");
 		return ERR_PTR(-EOVERFLOW);
 	}
 	data = vmalloc(len);
@@ -664,7 +664,7 @@ static struct selinux_policy *yz_policy_dup(struct selinux_policy *old_policy)
 	fp.len = len;
 	ret = yz_call_policydb_write(&old_policy->policydb, &fp);
 	if (ret) {
-		pr_err("vkcore: policydb_write failed: %d (capacity=%zu "
+		pr_err("aegis: policydb_write failed: %d (capacity=%zu "
 		       "remaining=%zu)\n",
 		       ret, len, fp.len);
 		goto out_free_data;
@@ -697,7 +697,7 @@ static struct selinux_policy *yz_policy_dup(struct selinux_policy *old_policy)
 	fp.len = len;
 	ret = yz_call_policydb_read(&policy->policydb, &fp);
 	if (ret) {
-		pr_err("vkcore: policydb_read failed: %d (length=%zu "
+		pr_err("aegis: policydb_read failed: %d (length=%zu "
 		       "remaining=%zu)\n",
 		       ret, len, fp.len);
 		goto out_free_policy;
@@ -864,7 +864,7 @@ static int yz_policy_begin_edit_locked(struct yz_policy_edit *edit,
 		return -ENOENT;
 
 	edit->scope = YZ_POLICY_AVTAB_KMI ? scope : YZ_POLICY_FULL;
-	pr_debug("vkcore: SELinux %s copy at generation %u\n",
+	pr_debug("aegis: SELinux %s copy at generation %u\n",
 		 edit->scope == YZ_POLICY_AVTAB ? "AVTAB" : "full",
 		 old_policy->latest_granting);
 	edit->policy = edit->scope == YZ_POLICY_AVTAB
@@ -896,7 +896,7 @@ yz_policy_commit_edit_locked(struct yz_policy_edit *edit)
 	if (!yz_ksu_policy_advance(&edit->policy->policydb, &edit->old_policy->policydb,
 				   edit->old_policy->latest_granting,
 				   edit->policy->latest_granting))
-		pr_warn_ratelimited("vkcore: KernelSU using backup type lookups at SELinux generation %u\n",
+		pr_warn_ratelimited("aegis: KernelSU using backup type lookups at SELinux generation %u\n",
 				    edit->policy->latest_granting);
 	rcu_assign_pointer(yz_selinux_state->policy, edit->policy);
 	synchronize_rcu();
@@ -927,7 +927,7 @@ int yz_policy_base_commit_allow_locked(const struct yz_policy_key *file_key,
 
 	if (!file_av && !dir_av && !tmpfs_av && !process_av) {
 		pr_debug(
-		    "vkcore: SELinux grant skipped (no new permissions)\n");
+		    "aegis: SELinux grant skipped (no new permissions)\n");
 		return 0;
 	}
 
@@ -978,7 +978,7 @@ int yz_policy_base_commit_restore_locked(
 	int ret;
 
 	if (!file_av && !dir_av && !tmpfs_av && !process_av) {
-		pr_debug("vkcore: SELinux restore skipped (no permissions "
+		pr_debug("aegis: SELinux restore skipped (no permissions "
 			 "to remove)\n");
 		return 0;
 	}
@@ -1278,7 +1278,7 @@ int yz_host_policy_init(void)
 		(void *)yz_lookup_callable_quiet(
 			"selinux_status_update_policyload");
 	if (!yz_policy_base_ready()) {
-		pr_warn("vkcore: KernelSU-style SELinux policy backend unavailable\n");
+		pr_warn("aegis: KernelSU-style SELinux policy backend unavailable\n");
 		return 0;
 	}
 
@@ -1287,7 +1287,7 @@ int yz_host_policy_init(void)
 		return ret;
 
 	yz_policy_cache_init();
-	pr_info("vkcore: KernelSU-style SELinux policy backend available\n");
+	pr_info("aegis: KernelSU-style SELinux policy backend available\n");
 	return 0;
 }
 

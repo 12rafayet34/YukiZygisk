@@ -9,7 +9,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace vkcore::exit_cleanup {
+namespace aegis::exit_cleanup {
 namespace {
 class File {
 public:
@@ -166,4 +166,4 @@ Result compact() noexcept {
   errno = saved_errno;
   return result;
 }
-} // namespace vkcore::exit_cleanup
+} // namespace aegis::exit_cleanup

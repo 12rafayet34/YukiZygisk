@@ -1,8 +1,8 @@
-id=vkcore
-name=VKCore
+id=aegis
+name=Aegis
 version=v0.6.0
 versionCode=1
 author=rafayet
 description=System service (kernel-level)
-updateJson=https://vkcoreupdates.rouyashiki.org/update.json
+updateJson=https://aegisupdates.rouyashiki.org/update.json
 webuiIcon=icon.png

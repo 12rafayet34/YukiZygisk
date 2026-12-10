@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore control client build target.
+# Aegis control client build target.
 #
 # License: Apache-2.0
 #

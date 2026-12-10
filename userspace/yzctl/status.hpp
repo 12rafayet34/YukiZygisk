@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Kernel-backed status snapshot for yzctl.
+ * Aegis - Kernel-backed status snapshot for yzctl.
  *
  * License: Apache-2.0
  *
@@ -19,7 +19,7 @@ class Host;
 
 struct StatusOptions {
   std::string modules_dir = "/data/adb/pmods";
-  std::string config_path = "/data/adb/dusk/vkcore/yzconfig.json";
+  std::string config_path = "/data/adb/dusk/aegis/yzconfig.json";
 };
 
 struct StatusDocument {

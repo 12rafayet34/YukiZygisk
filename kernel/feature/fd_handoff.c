@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Authenticated module fd handoff.
+ * Aegis - Authenticated module fd handoff.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -32,7 +32,7 @@
 #include "core/auth.h"
 #include "host/runtime.h"
 #include "internal.h"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 #include "klog.h" // IWYU pragma: keep
 
 struct yz_fd_handoff {

@@ -12,15 +12,15 @@ class EndpointAuthTests(unittest.TestCase):
         begin = auth.index('static bool yz_auth_query_request(')
         auth = auth[begin:auth.index('\nbool yz_auth_endpoint_abi(', begin)]
         control = (root / 'kernel/core/control.c').read_text()
-        begin = control.index('static long vkcore_ioctl(struct file *file,')
-        control = control[begin:control.index('\nstatic int vkcore_release(', begin)]
+        begin = control.index('static long aegis_ioctl(struct file *file,')
+        control = control[begin:control.index('\nstatic int aegis_release(', begin)]
         fixture = r'''
 #include <assert.h>
 #include <errno.h>
 #include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "kernel/uapi/vkcore.h"
+#include "kernel/uapi/aegis.h"
 #include "kernel/uapi/viola.h"
 #include "kernel/uapi/viola_health.h"
 
@@ -49,7 +49,7 @@ static long yz_auth_ioctl(struct yz_auth_session *session, unsigned request, voi
     (void)arg;
     return -ENOTTY;
 }
-static long vkcore_ioctl_dispatch(struct file *file, unsigned request, unsigned long arg) {
+static long aegis_ioctl_dispatch(struct file *file, unsigned request, unsigned long arg) {
     assert(file->private_data && request == YZ_IOCTL_GET_ENDPOINT_STATE_FD && !arg);
     ++dispatched;
     return 0;
@@ -80,24 +80,24 @@ int main(void) {
         pthread_t holder;
         assert(pthread_create(&holder, NULL, hold_lock, &control) == 0);
         pthread_barrier_wait(&acquired);
-        assert(vkcore_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -EAGAIN);
+        assert(aegis_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -EAGAIN);
         assert(dispatched == i);
         pthread_barrier_wait(&release_lock);
         assert(pthread_join(holder, NULL) == 0);
-        assert(vkcore_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == 0);
+        assert(aegis_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == 0);
         assert(dispatched == i + 1);
     }
     session.owns_current_image = false;
-    assert(vkcore_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -EPERM);
+    assert(aegis_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -EPERM);
     session.owns_current_image = true;
     yz_auth_enabled = false;
-    assert(vkcore_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -EPERM);
+    assert(aegis_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -EPERM);
     yz_auth_enabled = true;
     yz_control_available = 0;
-    assert(vkcore_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -ENODEV);
+    assert(aegis_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == -ENODEV);
     yz_control_available = 1;
     assert(dispatched == 2);
-    assert(vkcore_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == 0);
+    assert(aegis_ioctl(&file, YZ_IOCTL_GET_ENDPOINT_STATE_FD, 0) == 0);
     assert(dispatched == 3);
     assert(pthread_barrier_destroy(&acquired) == 0);
     assert(pthread_barrier_destroy(&release_lock) == 0);
@@ -120,7 +120,7 @@ int main(void) {
 #include <cassert>
 #include <cerrno>
 #include <cstdarg>
-#include "kernel/uapi/vkcore.h"
+#include "kernel/uapi/aegis.h"
 #include "userspace/viola/recovery.h"
 
 static int query_error;
@@ -178,7 +178,7 @@ int main() {
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "kernel/uapi/vkcore.h"
+#include "kernel/uapi/aegis.h"
 #include "kernel/uapi/viola.h"
 typedef uint32_t u32;
 struct yz_auth_session { u32 role; bool owns_current_image; struct yz_auth_session *next; };

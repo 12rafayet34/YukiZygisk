@@ -13,7 +13,7 @@
 
 #include "bootstrap_fixture.hpp"
 
-namespace ep = vkcore::endpoint;
+namespace ep = aegis::endpoint;
 static int failure;
 static int loader_fd, core_fd;
 static bool use_loader, use_tango, called;

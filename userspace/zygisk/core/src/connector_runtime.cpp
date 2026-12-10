@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 #if YUKICONNECTOR_HAS_IHOOK
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 #include <dirent.h>
 
 extern "C" uint8_t yz_patch_text_checked(uintptr_t addr, const void *expected,
@@ -14,7 +14,7 @@ extern "C" uint8_t yz_patch_text_checked(uintptr_t addr, const void *expected,
                                          unsigned int len);
 #endif
 
-namespace vkcore::connector {
+namespace aegis::connector {
 namespace {
 
 std::atomic<yukiconnector_c_runtime *> g_runtime{nullptr};
@@ -268,4 +268,4 @@ bool drain_and_check_idle(bool single_threaded) noexcept {
 }
 #endif
 
-} // namespace vkcore::connector
+} // namespace aegis::connector

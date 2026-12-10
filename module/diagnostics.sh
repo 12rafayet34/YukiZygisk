@@ -1,13 +1,13 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore boot diagnostics and report helpers.
+# Aegis boot diagnostics and report helpers.
 #
 # License: Apache-2.0
 #
 # Author: Rouyashiki Developers
 
-YZ_STATE_DIR="${YZ_STATE_DIR:-/data/adb/dusk/vkcore}"
+YZ_STATE_DIR="${YZ_STATE_DIR:-/data/adb/dusk/aegis}"
 YZ_DIAGNOSTICS_DIR="$YZ_STATE_DIR/diagnostics"
 YZ_CURRENT_DIAGNOSTICS_DIR="$YZ_DIAGNOSTICS_DIR/current"
 YZ_OLD_DIAGNOSTICS_DIR="$YZ_DIAGNOSTICS_DIR/old"
@@ -461,7 +461,7 @@ yz_diagnostics_prepare_fallback() {
 
 yz_diag_prune_reports() {
 	reports_dir="$1"
-	set -- "$reports_dir"/VKCore_report_*.tar.gz
+	set -- "$reports_dir"/Aegis_report_*.tar.gz
 	[ -e "$1" ] || return 0
 	while [ "$#" -gt 3 ]; do
 		if yz_diag_safe_file "$1"; then
@@ -528,11 +528,11 @@ yz_diagnostics_export() {
 	chmod -R go-rwx "$staging" 2>/dev/null || true
 
 	timestamp="$(date +%Y-%m-%d_%H-%M-%S 2>/dev/null || echo unknown)"
-	name="VKCore_report_${timestamp}.tar.gz"
+	name="Aegis_report_${timestamp}.tar.gz"
 	archive="$reports_dir/$name"
 	temporary="$reports_dir/.${name}.tmp.$$"
 	if [ -e "$archive" ] || [ -L "$archive" ]; then
-		name="VKCore_report_${timestamp}_$$.tar.gz"
+		name="Aegis_report_${timestamp}_$$.tar.gz"
 		archive="$reports_dir/$name"
 		temporary="$reports_dir/.${name}.tmp.$$"
 	fi

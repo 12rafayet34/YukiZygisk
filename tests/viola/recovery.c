@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Host fixture for explicit compat recovery in the real launcher.
+ * Aegis - Host fixture for explicit compat recovery in the real launcher.
  *
  * License: Apache-2.0
  *

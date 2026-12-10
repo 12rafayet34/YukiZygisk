@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Bounded OpenPGP and core manifest verifier
+ * Aegis - Bounded OpenPGP and core manifest verifier
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -265,7 +265,7 @@ int viola_entry_at(const struct viola_manifest_view *view, unsigned index, struc
 int viola_manifest_parse(const void *data, size_t size, struct viola_manifest_view *out)
 {
 	static const uint8_t magic[8] = {'V', 'I', 'O', 'L', 'A', 0, 1, 0};
-	static const uint8_t project[16] = "VKCore";
+	static const uint8_t project[16] = "Aegis";
 	const uint8_t *p = data;
 	struct viola_manifest_view view;
 	struct viola_entry previous = {0}, entry;
@@ -434,7 +434,7 @@ int viola_entry_path(const struct viola_entry *entry, char *out, size_t capacity
 	case VIOLA_ROLE_KO:
 		prefix = "lkm/";
 		name = viola_kmi_name(entry->kmi);
-		suffix = "_vkcore.ko";
+		suffix = "_aegis.ko";
 		break;
 	case VIOLA_ROLE_DAEMON:
 		name = entry->abi == VIOLA_ABI_ARM64 ? "bin/zygiskd64" : "bin/zygiskd32";

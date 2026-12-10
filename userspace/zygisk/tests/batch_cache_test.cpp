@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Daemon memfd cache and batched SCM_RIGHTS transport tests.
+ * Aegis - Daemon memfd cache and batched SCM_RIGHTS transport tests.
  *
  * License: Apache-2.0
  *
@@ -50,8 +50,8 @@ void retire_companions_for_library(const std::string &path) {
   g_retired_companions.push_back(path);
 }
 
-vkcore::catalog::Catalog g_catalog;
-vkcore::crash::Monitor g_crash_monitor("/tmp/nonexistent-tombstones",
+aegis::catalog::Catalog g_catalog;
+aegis::crash::Monitor g_crash_monitor("/tmp/nonexistent-tombstones",
                                            [](const char *) {});
 
 bool send_fds(int sock, const int *fds, size_t count) {
@@ -194,7 +194,7 @@ int main() {
   const int lock_fd = open((base / "lock").c_str(),
                            O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
   assert(lock_fd >= 0);
-  std::vector<vkcore::catalog::Entry> entries = {
+  std::vector<aegis::catalog::Entry> entries = {
       {1, 0, false, "mod_a", "", mod_a_lib.string(), "", "", "", ""},
       {1, 0, false, "mod_b", "", mod_b_lib.string(), "", "", "", ""},
   };
@@ -281,7 +281,7 @@ int main() {
   // A reboot-required catalog must advertise cookie 0 to disable premap reuse.
   for (const auto &entry : fs::directory_iterator(state_dir))
     fs::remove(entry.path());
-  std::vector<vkcore::catalog::Entry> restart_entries = entries;
+  std::vector<aegis::catalog::Entry> restart_entries = entries;
   assert(!g_catalog.initialize(state_dir.string(), 2,
                                "22222222-3333-4444-8555-666666666666", lock_fd,
                                true, &restart_entries));

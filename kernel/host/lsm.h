@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * VKCore - Versioned LSM hook adapter declarations.
+ * Aegis - Versioned LSM hook adapter declarations.
  *
  * Derived from KernelSU hook/lsm_hook.h.
  *
@@ -8,8 +8,8 @@
  *
  * Author: KernelSU contributors and Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_LSM_H
-#define _VKCORE_HOST_LSM_H
+#ifndef _AEGIS_HOST_LSM_H
+#define _AEGIS_HOST_LSM_H
 
 #include <linux/lsm_hooks.h>
 #include <linux/stddef.h>
@@ -53,4 +53,4 @@ void yz_host_lsm_exit(void);
 int yz_host_register_lsm_hook(struct yz_host_lsm_hook *hook);
 void yz_host_unregister_lsm_hook(struct yz_host_lsm_hook *hook);
 
-#endif /* _VKCORE_HOST_LSM_H */
+#endif /* _AEGIS_HOST_LSM_H */

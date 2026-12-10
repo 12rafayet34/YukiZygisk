@@ -9,13 +9,13 @@
 #include <sys/file.h>
 #include <sys/random.h>
 
-namespace vkcore::fixed_policy {
+namespace aegis::fixed_policy {
 
-inline constexpr char kDirectory[] = "/data/adb/dusk/vkcore/policy";
-inline constexpr char kBoot[] = "/data/adb/dusk/vkcore/policy/boot";
-inline constexpr char kRuleScan[] = "/data/adb/dusk/vkcore/policy/scan";
+inline constexpr char kDirectory[] = "/data/adb/dusk/aegis/policy";
+inline constexpr char kBoot[] = "/data/adb/dusk/aegis/policy/boot";
+inline constexpr char kRuleScan[] = "/data/adb/dusk/aegis/policy/scan";
 inline constexpr char kRebootRequired[] =
-    "/data/adb/dusk/vkcore/policy/reboot-required";
+    "/data/adb/dusk/aegis/policy/reboot-required";
 inline constexpr char kBootIdPath[] = "/proc/sys/kernel/random/boot_id";
 
 static_assert(sizeof(yz_fixed_policy_boot_header) == 72);
@@ -416,4 +416,4 @@ inline json::Value status_json(const yz_fixed_policy_status &status,
   return value;
 }
 
-} // namespace vkcore::fixed_policy
+} // namespace aegis::fixed_policy

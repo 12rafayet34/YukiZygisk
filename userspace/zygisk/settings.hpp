@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Boot-scoped module crash protection and configuration.
+ * Aegis - Boot-scoped module crash protection and configuration.
  *
  * License: Apache-2.0
  *
  * Author: Rouyashiki Developers
  */
 #pragma once
-#ifndef VKCORE_SETTINGS_HPP
-#define VKCORE_SETTINGS_HPP
+#ifndef AEGIS_SETTINGS_HPP
+#define AEGIS_SETTINGS_HPP
 
 #include "policy_rules.hpp"
 
@@ -21,13 +21,13 @@
 #include <string_view>
 #include <sys/file.h>
 
-namespace vkcore::settings {
+namespace aegis::settings {
 
-inline constexpr char kConfig[] = "/data/adb/dusk/vkcore/yzconfig.json";
-inline constexpr char kRules[] = "/data/adb/pmods/vkcore/sepolicy.rule";
-inline constexpr char kStagedModule[] = "/data/adb/pmods_update/vkcore";
+inline constexpr char kConfig[] = "/data/adb/dusk/aegis/yzconfig.json";
+inline constexpr char kRules[] = "/data/adb/pmods/aegis/sepolicy.rule";
+inline constexpr char kStagedModule[] = "/data/adb/pmods_update/aegis";
 inline constexpr char kPendingRules[] =
-    "# VKCore fixed policy pending revalidation\n";
+    "# Aegis fixed policy pending revalidation\n";
 inline constexpr size_t kMaxRules = 128 * 1024;
 
 inline bool retired_option(const std::string &key) {
@@ -445,7 +445,7 @@ inline bool preserve_oversized_config(int dir) {
   }
   if (fsync(dir) != 0)
     return false;
-  fprintf(stderr, "VKCore: oversized configuration preserved in %s/%s\n",
+  fprintf(stderr, "Aegis: oversized configuration preserved in %s/%s\n",
           directory_of(kConfig).c_str(), name.c_str());
   return true;
 }
@@ -897,5 +897,5 @@ update(const std::string &path, const std::vector<std::string> &pairs,
   return !pending || (ftruncate(lock.get(), 0) == 0 && fsync(lock.get()) == 0);
 }
 
-} // namespace vkcore::settings
-#endif // VKCORE_SETTINGS_HPP
+} // namespace aegis::settings
+#endif // AEGIS_SETTINGS_HPP

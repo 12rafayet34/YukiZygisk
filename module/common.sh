@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore module helpers for selecting a KMI-specific kernel module.
+# Aegis module helpers for selecting a KMI-specific kernel module.
 #
 # License: Apache-2.0
 #
@@ -21,16 +21,16 @@ yz_detect_kmi() {
 yz_kmi_ko() {
 	yz_moddir="$1"
 	yz_kmi="$2"
-	printf '%s/lkm/%s_vkcore.ko\n' "$yz_moddir" "$yz_kmi"
+	printf '%s/lkm/%s_aegis.ko\n' "$yz_moddir" "$yz_kmi"
 }
 
 yz_list_supported_kmis() {
 	yz_moddir="$1"
 	yz_found=false
-	for yz_ko in "$yz_moddir"/lkm/*_vkcore.ko; do
+	for yz_ko in "$yz_moddir"/lkm/*_aegis.ko; do
 		[ -f "$yz_ko" ] || continue
 		yz_name="${yz_ko##*/}"
-		printf '%s\n' "${yz_name%_vkcore.ko}"
+		printf '%s\n' "${yz_name%_aegis.ko}"
 		yz_found=true
 	done
 	[ "$yz_found" = true ]
@@ -71,7 +71,7 @@ yz_select_kmi() {
 yz_prune_kmis() {
 	yz_keep="$(yz_kmi_ko "$1" "$2")"
 	[ -f "$yz_keep" ] && [ ! -L "$yz_keep" ] || return 1
-	for yz_candidate in "$1"/lkm/*_vkcore.ko; do
+	for yz_candidate in "$1"/lkm/*_aegis.ko; do
 		[ "$yz_candidate" = "$yz_keep" ] && continue
 		rm -f "$yz_candidate" "$yz_candidate.sha256" || return 1
 	done

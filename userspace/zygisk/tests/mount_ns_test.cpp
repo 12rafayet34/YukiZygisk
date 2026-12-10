@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Host unit tests for clean mount namespace target collection.
+ * Aegis - Host unit tests for clean mount namespace target collection.
  *
  * License: Apache-2.0
  *
@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-using vkcore::mount_ns::collect_module_mount_targets;
+using aegis::mount_ns::collect_module_mount_targets;
 
 int main() {
   // 1. Mixed system, KSU, Magisk, APatch, kpatch, loop,

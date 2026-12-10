@@ -154,11 +154,11 @@ int yz_selinux_inode_init(const struct lsm_blob_sizes *blob_sizes)
 		goto fail;
 	}
 	inode_blob_offset = blob_offset;
-	pr_info("vkcore: SELinux lbs_inode@%u, blob=%u\n", field_offset,
+	pr_info("aegis: SELinux lbs_inode@%u, blob=%u\n", field_offset,
 		inode_blob_offset);
 	return 0;
 fail:
-	pr_err("vkcore: SELinux inode layout unavailable (%d)\n", ret);
+	pr_err("aegis: SELinux inode layout unavailable (%d)\n", ret);
 	return ret;
 }
 

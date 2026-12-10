@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Standalone userspace logger.
+ * Aegis - Standalone userspace logger.
  *
  * License: Apache-2.0
  *

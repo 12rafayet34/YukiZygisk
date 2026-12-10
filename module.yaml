@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
 schemaVersion: 1
-id: vkcore
-name: VKCore
+id: aegis
+name: Aegis
 summary: System service (kernel-level)
 description: README.md
 license: Apache-2.0 OR GPL-2.0
-homepage: https://github.com/Rouyashiki/VKCore
-support: https://github.com/Rouyashiki/VKCore/issues
+homepage: https://github.com/Rouyashiki/Aegis
+support: https://github.com/Rouyashiki/Aegis/issues
 tags: [zygisk, system]
 icon: module/icon.png
 
@@ -19,4 +19,4 @@ compatibility:
   architectures: [arm64-v8a]
 
 release:
-  assetPattern: VKCore-*-all-kmi-arm64-v8a.zip
+  assetPattern: Aegis-*-all-kmi-arm64-v8a.zip

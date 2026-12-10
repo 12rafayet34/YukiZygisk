@@ -1,7 +1,7 @@
-# VKCore Kernel LKM
+# Aegis Kernel LKM
 
 This directory is the first standalone extraction point for the kernel-side
-VKCore code currently implemented inside YukiSU.
+Aegis code currently implemented inside YukiSU.
 
 Current state:
 
@@ -20,7 +20,7 @@ Current state:
   checks the signed core catalog, and owns process/mm/generation-bound roles.
   A frozen approved file is required for each daemon exec transition. The main
   daemon delegates a separate limited session for the existing 32-bit path.
-- `core/control.c` exposes the VKCore `YZ_IOCTL_*` UAPI through anonymous
+- `core/control.c` exposes the Aegis `YZ_IOCTL_*` UAPI through anonymous
   FDs. Root query/reload access cannot initialize a daemon or mutate runtime
   targets. Queued mutations carry the original authorization generation and
   target mm; owner exit/exec revokes authority independently of FD lifetime.
@@ -32,12 +32,12 @@ Current state:
   preserve source-level build boundaries while the remaining SELinux,
   root-backend, and daemon integrations are extracted.
 - `host/runtime.c` and `host/root_impl.c` reuse Kasumi's runtime symbol
-  resolver and root implementation detector under VKCore naming. Host init
+  resolver and root implementation detector under Aegis naming. Host init
   accepts one KernelSU or KernelPatch/APatch owner with a readable denylist and
   rejects Magisk-only, multi-root, and no-root environments.
 - `YZ_IOCTL_GET_ROOT_STATUS` exposes the accepted owner and KernelSU redirect
   state; `YZ_IOCTL_UID_SHOULD_UMOUNT` routes full-UID policy queries through the
-  VKCore host boundary.
+  Aegis host boundary.
 - `host/lsm.c` provides the versioned LSM hook backend for the AT_ENTRY
   interception point. It patches `static_calls_table` on 6.12+ and
   `security_hook_heads` on older kernels.
@@ -49,7 +49,7 @@ Current state:
   usable syscall tracepoints.
 - `host/mount.c` owns standalone `YZ_IOCTL_UMOUNT_PID` cleanup. It schedules
   target-context task work, scans the app's mount namespace, and detaches
-  KSU/Magisk/APatch/VKCore and `/data/adb` module mounts itself instead of
+  KSU/Magisk/APatch/Aegis and `/data/adb` module mounts itself instead of
   depending on KSU `kernel_umount`.
 
 This is not yet a complete replacement for the YukiSU-integrated module.
@@ -60,7 +60,7 @@ dependencies are documented in `docs/source-inventory.md`.
 The standalone ioctl ABI uses only `YZ_IOCTL_*` with magic `'Y'`, but the ioctl
 file is delivered through authenticated startup instead of a public device node. Do not
 add `KSU_IOCTL_YZ_*` or magic `'K'` here; that ABI remains with the integrated
-YukiSU/VKCore module.
+YukiSU/Aegis module.
 
 The standalone package delegates startup to `bin/viola`. Viola chooses the
 matching KMI, verifies the signed manifest and exact KO buffer, and calls

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - In-process lkmloader compatibility for verified kernel images.
+ * Aegis - In-process lkmloader compatibility for verified kernel images.
  *
  * License: Apache-2.0
  *

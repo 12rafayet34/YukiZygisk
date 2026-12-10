@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Userspace root-policy fallback.
+ * Aegis - Userspace root-policy fallback.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 
 #include <cstdint>
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Authenticated daemon health client.
+ * Aegis - Authenticated daemon health client.
  *
  * License: Apache-2.0
  *
@@ -29,7 +29,7 @@
 #include <chrono>
 #include <vector>
 
-namespace vkcore::health {
+namespace aegis::health {
 
 enum class Availability {
   Available,
@@ -450,4 +450,4 @@ inline QueryResult query(endpoint::Provider provider, void *provider_context,
                                    timeout_ms, verify, context)[abi - 1];
 }
 
-} // namespace vkcore::health
+} // namespace aegis::health

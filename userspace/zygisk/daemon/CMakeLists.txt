@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# VKCore daemon build target.
+# Aegis daemon build target.
 #
 # License: Apache-2.0
 #
@@ -12,7 +12,7 @@ elseif(CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
   set(ZYGISKD_TARGET zygiskd32)
 else()
   message(FATAL_ERROR
-    "VKCore daemon only supports arm64-v8a and armeabi-v7a")
+    "Aegis daemon only supports arm64-v8a and armeabi-v7a")
 endif()
 
 set(ZYGISKD_SOURCES
@@ -41,7 +41,7 @@ target_include_directories(
 )
 target_compile_definitions(${ZYGISKD_TARGET} PRIVATE _GNU_SOURCE)
 if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
-  target_compile_definitions(${ZYGISKD_TARGET} PRIVATE VKCORE_RUNTIME_LOG=1)
+  target_compile_definitions(${ZYGISKD_TARGET} PRIVATE AEGIS_RUNTIME_LOG=1)
 endif()
 
 if(ANDROID)

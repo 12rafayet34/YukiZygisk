@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <dlfcn.h>
 
-namespace vkcore::handoff {
+namespace aegis::handoff {
 
 struct Result {
   bool complete = false;
@@ -56,6 +56,6 @@ bool owns_core_reference();
 void *take_core_reference();
 bool close_loader_reference();
 
-} // namespace vkcore::handoff
+} // namespace aegis::handoff
 
 extern "C" bool zygisk_adopt_bootstrap_handles(void *core, void *loader);

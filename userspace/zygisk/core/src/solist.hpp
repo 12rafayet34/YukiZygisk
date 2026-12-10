@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore solist/maps helpers.
+ * Aegis solist/maps helpers.
  *
  * License: Apache-2.0
  *

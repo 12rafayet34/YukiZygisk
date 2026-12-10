@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Early-native snapshots and module handoff packets.
+ * Aegis - Early-native snapshots and module handoff packets.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -157,7 +157,7 @@ static void yz_load_early_native_locked(void)
 			if (!yz_early_native_missing_logged) {
 				yz_early_native_missing_logged = true;
 				pr_info(
-				    "vkcore: early_native: early native "
+				    "aegis: early_native: early native "
 				    "snapshot not "
 				    "found within retry window, disabled for "
 				    "this boot\n");
@@ -169,7 +169,7 @@ static void yz_load_early_native_locked(void)
 	yz_early_native_loaded = true;
 
 	if (!yz_read_exact_file(file, &hdr, sizeof(hdr), &pos)) {
-		pr_info("vkcore: early_native: early native snapshot "
+		pr_info("aegis: early_native: early native snapshot "
 			"header read failed "
 			"from %s\n",
 			path ?: "(unknown)");
@@ -202,7 +202,7 @@ static void yz_load_early_native_locked(void)
 		invalid = linker32_size_check == YZ_FILE_SIZE_MISMATCH;
 	}
 	if (invalid) {
-		pr_info("vkcore: early_native: early native snapshot "
+		pr_info("aegis: early_native: early native snapshot "
 			"invalid %s "
 			"magic=0x%x ver=%u h=%u/%zu e=%u/%zu flags=0x%x "
 			"count=%u dlopen=0x%llx dlsym=0x%llx "
@@ -220,13 +220,13 @@ static void yz_load_early_native_locked(void)
 		goto out;
 	}
 	if (linker_size_check == YZ_FILE_SIZE_UNAVAILABLE)
-		pr_info("vkcore: early_native: early native linker size "
+		pr_info("aegis: early_native: early native linker size "
 			"unavailable "
 			"%s want=%llu err=%ld, using snapshot\n",
 			YZ_SYSTEM_LINKER64, hdr.linker_size, linker_open_err);
 	if (linker32_size_check == YZ_FILE_SIZE_UNAVAILABLE)
 		pr_info(
-		    "vkcore: early_native: early native compat linker size "
+		    "aegis: early_native: early native compat linker size "
 		    "unavailable %s want=%llu err=%ld, using snapshot\n",
 		    YZ_SYSTEM_LINKER32, hdr.linker32_size, linker32_open_err);
 
@@ -249,7 +249,7 @@ static void yz_load_early_native_locked(void)
 	    path && !strcmp(path, YZ_EARLY_MANIFEST_LEGACY);
 	yz_early_native_enabled = yz_early_native_count > 0;
 	if (yz_early_native_enabled)
-		pr_info("vkcore: early_native: early native snapshot %s "
+		pr_info("aegis: early_native: early native snapshot %s "
 			"count=%u "
 			"dlopen=0x%llx dlsym=0x%llx dlopen32=0x%llx "
 			"dlsym32=0x%llx\n",
@@ -463,7 +463,7 @@ int yz_stage_bootstrap_packet(u8 target_type, const char *target, bool compat,
 		    yz_payload_stage_fd(matches[i].lib_path, YZ_VMA_NAME, NULL);
 
 		if (fd < 0) {
-			pr_info("vkcore: early_native: early native stage "
+			pr_info("aegis: early_native: early native stage "
 				"%s failed: %d\n",
 				matches[i].lib_path, fd);
 			continue;
@@ -492,7 +492,7 @@ int yz_stage_bootstrap_packet(u8 target_type, const char *target, bool compat,
 		goto out_free_matches;
 	}
 	state->packet_fd = ret;
-	pr_info("vkcore: early_native: early native packet target=%s "
+	pr_info("aegis: early_native: early native packet target=%s "
 		"modules=%u fd=%d\n",
 		target ?: "zygote", match_count, state->packet_fd);
 	ret = 0;

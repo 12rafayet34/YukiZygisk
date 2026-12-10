@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: MIT
 #
-# VKCore - Verified package extraction.
+# Aegis - Verified package extraction.
 # Adapted from RikkaApps/Riru-ModuleTemplate, template/magisk_module/verify.sh
 # at 98a1203492fe56258fa15e06d5239333f3b342d0.
 # Copyright (c) 2020 Rikka

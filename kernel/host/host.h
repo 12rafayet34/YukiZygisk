@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * VKCore - Host integration adapter declarations.
+ * Aegis - Host integration adapter declarations.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _VKCORE_HOST_H
-#define _VKCORE_HOST_H
+#ifndef _AEGIS_HOST_H
+#define _AEGIS_HOST_H
 
 #include <linux/cred.h>
 #include <linux/types.h>
@@ -74,4 +74,4 @@ int yz_host_install_clean_mnt_ns(u8 abi, pid_t pid, u32 generation,
 				 u64 user_status_ptr);
 void yz_host_mount_exit(void);
 
-#endif /* _VKCORE_HOST_H */
+#endif /* _AEGIS_HOST_H */

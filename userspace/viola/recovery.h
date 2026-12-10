@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Authenticated daemon health for explicit Viola recovery.
+ * Aegis - Authenticated daemon health for explicit Viola recovery.
  *
  * License: Apache-2.0
  *
  * Author: Rouyashiki Developers
  */
-#ifndef VKCORE_VIOLA_RECOVERY_H
-#define VKCORE_VIOLA_RECOVERY_H
+#ifndef AEGIS_VIOLA_RECOVERY_H
+#define AEGIS_VIOLA_RECOVERY_H
 
 #include <stdint.h>
 

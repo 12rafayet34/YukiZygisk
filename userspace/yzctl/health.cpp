@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Live kernel and authenticated daemon health diagnostics.
+ * Aegis - Live kernel and authenticated daemon health diagnostics.
  *
  * License: Apache-2.0
  *
@@ -9,12 +9,12 @@
 
 #include "health.hpp"
 #include "host.hpp"
-#include "uapi/vkcore.h"
+#include "uapi/aegis.h"
 #include "userspace/zygisk/daemon_health_client.hpp"
 
 namespace yzctl {
 namespace {
-namespace health = vkcore::health;
+namespace health = aegis::health;
 const char *availability_name(health::Availability value) {
   switch (value) {
   case health::Availability::Available:

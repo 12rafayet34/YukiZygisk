@@ -15,7 +15,7 @@
 #include <thread>
 #include <unistd.h>
 
-namespace ep = vkcore::endpoint;
+namespace ep = aegis::endpoint;
 
 static int blocked_signal = -1;
 static int resume_signal = -1;

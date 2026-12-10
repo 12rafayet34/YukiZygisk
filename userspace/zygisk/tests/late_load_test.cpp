@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * VKCore - Late-load activation and module description regression tests.
+ * Aegis - Late-load activation and module description regression tests.
  *
  * License: Apache-2.0
  *
@@ -24,7 +24,7 @@ mode_t pending_mode = S_IFREG | 0600;
 
 extern "C" int __real_lstat(const char *, struct stat *);
 extern "C" int __wrap_lstat(const char *path, struct stat *result) {
-  if (std::strcmp(path, vkcore::late_load::kPendingFile) == 0) {
+  if (std::strcmp(path, aegis::late_load::kPendingFile) == 0) {
     if (!late_load || !activation_waiting) {
       errno = ENOENT;
       return -1;
@@ -34,7 +34,7 @@ extern "C" int __wrap_lstat(const char *path, struct stat *result) {
     result->st_nlink = 1;
     return 0;
   }
-  if (std::strcmp(path, vkcore::late_load::kStateDirectory) != 0)
+  if (std::strcmp(path, aegis::late_load::kStateDirectory) != 0)
     return __real_lstat(path, result);
   if (!late_load) {
     errno = ENOENT;
@@ -47,8 +47,8 @@ extern "C" int __wrap_lstat(const char *path, struct stat *result) {
 }
 
 int main() {
-  namespace activation = vkcore::late_load;
-  namespace description = vkcore::description;
+  namespace activation = aegis::late_load;
+  namespace description = aegis::description;
   yz_viola_status viola{};
   viola.catalog_ready = 1;
   viola.daemon64 = YZ_VIOLA_READY;
