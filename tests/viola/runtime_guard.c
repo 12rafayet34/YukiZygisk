@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* YukiZygisk - Stopped-runtime generations and the kernel activation gate. */
+/* VKCore - Stopped-runtime generations and the kernel activation gate. */
 #include "userspace/common/runtime_guard.h"
 #include <assert.h>
 #include <stdatomic.h>

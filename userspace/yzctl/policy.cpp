@@ -1,6 +1,6 @@
 #include "policy.hpp"
 
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include "userspace/zygisk/late_load.hpp"
 
 #include <cstdio>
@@ -8,16 +8,16 @@
 namespace yzctl::policy {
 namespace {
 
-using yukizygisk::fixed_policy::domain_name;
-using yukizygisk::fixed_policy::kBoot;
-using yukizygisk::settings::detail::ScopedFd;
-using yukizygisk::settings::detail::directory_of;
-using yukizygisk::settings::detail::open_private_directory;
-using yukizygisk::settings::detail::write_module_rules;
-using yukizygisk::settings::kPendingRules;
-using yukizygisk::settings::kRules;
-using yukizygisk::settings::kStagedModule;
-namespace published = yukizygisk::policy_rules;
+using vkcore::fixed_policy::domain_name;
+using vkcore::fixed_policy::kBoot;
+using vkcore::settings::detail::ScopedFd;
+using vkcore::settings::detail::directory_of;
+using vkcore::settings::detail::open_private_directory;
+using vkcore::settings::detail::write_module_rules;
+using vkcore::settings::kPendingRules;
+using vkcore::settings::kRules;
+using vkcore::settings::kStagedModule;
+namespace published = vkcore::policy_rules;
 constexpr unsigned kMaxIdentityAttempts = 8;
 
 bool daemon_identity(const Host &host, yz_viola_daemon_identity_cmd *id) {
@@ -56,7 +56,7 @@ bool read_daemon_domain(const Host &host, std::string *domain,
   yz_viola_daemon_identity_cmd before{};
   std::string context;
   if (!daemon_identity(host, &before) ||
-      !yukizygisk::crash::read_bounded("/proc/" + std::to_string(before.pid) +
+      !vkcore::crash::read_bounded("/proc/" + std::to_string(before.pid) +
                                            "/attr/current",
                                        4096, &context) ||
       !same_daemon(host, before))
@@ -158,7 +158,7 @@ bool trusted_rule_file(const struct stat &st) {
 // Old installations exposed a symlink to the data directory. Detach unsafe
 // entries even when the restored configuration cannot be read.
 bool retire_unsafe_rule(int dir, bool installed) {
-  using namespace yukizygisk::settings::detail;
+  using namespace vkcore::settings::detail;
   struct stat st{};
   const auto state = stat_module_rule(dir, "sepolicy.rule", &st, installed);
   if (state != kUntrustedFile)
@@ -173,9 +173,9 @@ bool retire_unsafe_staged_rule() {
 }
 
 bool read_saved(std::string *saved,
-                size_t limit = yukizygisk::settings::kMaxRules,
+                size_t limit = vkcore::settings::kMaxRules,
                 const std::string &directory = directory_of(kRules)) {
-  namespace crash = yukizygisk::crash;
+  namespace crash = vkcore::crash;
   ScopedFd module(open_private_directory(directory));
   struct stat st{};
   if (module.get() < 0 ||
@@ -215,11 +215,11 @@ bool sync_staged_rules(const std::string &approved) {
 bool valid_boot_record(const std::string &boot_id, bool *stale_boot = nullptr) {
   if (stale_boot)
     *stale_boot = false;
-  ScopedFd dir(yukizygisk::fixed_policy::open_policy_directory(
+  ScopedFd dir(vkcore::fixed_policy::open_policy_directory(
       directory_of(kBoot), false));
   if (dir.get() < 0)
     return false;
-  const std::string leaf = yukizygisk::fixed_policy::leaf_name(kBoot);
+  const std::string leaf = vkcore::fixed_policy::leaf_name(kBoot);
   ScopedFd fd(openat(dir.get(), leaf.c_str(),
                      O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
   struct stat st{};
@@ -251,7 +251,7 @@ bool valid_boot_record(const std::string &boot_id, bool *stale_boot = nullptr) {
       after.st_size != sizeof(record) ||
       record.header.magic != YZ_FIXED_BOOT_MAGIC ||
       record.header.version != YZ_FIXED_POLICY_VERSION ||
-      !yukizygisk::fixed_policy::valid_header_boot_id(record.header.boot_id) ||
+      !vkcore::fixed_policy::valid_header_boot_id(record.header.boot_id) ||
       record.config.version != YZ_FIXED_POLICY_VERSION ||
       record.config.enabled > 1 || record.config.reserved ||
       record.config.count > YZ_FIXED_DOMAIN_MAX) {
@@ -275,10 +275,10 @@ bool valid_boot_record(const std::string &boot_id, bool *stale_boot = nullptr) {
 }
 
 bool retire_stale_boot_state(const std::string &boot_id) {
-  using yukizygisk::fixed_policy::leaf_name;
-  using yukizygisk::fixed_policy::open_policy_directory;
-  using yukizygisk::fixed_policy::retire_stale_reboot_required;
-  using yukizygisk::settings::detail::unlink_optional;
+  using vkcore::fixed_policy::leaf_name;
+  using vkcore::fixed_policy::open_policy_directory;
+  using vkcore::fixed_policy::retire_stale_reboot_required;
+  using vkcore::settings::detail::unlink_optional;
   if (!retire_stale_reboot_required(boot_id))
     return false;
   ScopedFd dir(open_policy_directory(directory_of(kBoot), false));
@@ -295,10 +295,10 @@ bool retire_stale_boot_state(const std::string &boot_id) {
 
 bool reconcile_published_rules(json::Value *settings, const std::string &original,
                                bool *pending) {
-  using namespace yukizygisk::settings::detail;
+  using namespace vkcore::settings::detail;
   *pending = false;
   yz_fixed_policy_config config{};
-  if (!yukizygisk::fixed_policy::encode(*settings, &config))
+  if (!vkcore::fixed_policy::encode(*settings, &config))
     return false;
   if (!config.enabled)
     return withdraw_fixed_policy();
@@ -343,9 +343,9 @@ bool reconcile_published_rules(json::Value *settings, const std::string &origina
 }
 
 bool prepare_boot_locked() {
-  using namespace yukizygisk::settings::detail;
+  using namespace vkcore::settings::detail;
   std::string boot_id;
-  if (!yukizygisk::fixed_policy::current_boot_id(&boot_id) ||
+  if (!vkcore::fixed_policy::current_boot_id(&boot_id) ||
       !retire_stale_boot_state(boot_id))
     return false;
   json::Value config;
@@ -378,15 +378,15 @@ bool prepare_boot_locked() {
     return false;
   if (pending)
     config["fixed_sepolicy"] = false;
-  return yukizygisk::fixed_policy::write_boot_once(kBoot, config, boot_id) ||
+  return vkcore::fixed_policy::write_boot_once(kBoot, config, boot_id) ||
          (errno == EEXIST && valid_boot_record(boot_id));
 }
 
 } // namespace
 
 bool prepare_boot() {
-  using namespace yukizygisk::settings::detail;
-  namespace late_load = yukizygisk::late_load;
+  using namespace vkcore::settings::detail;
+  namespace late_load = vkcore::late_load;
   ScopedFd lock(lock_config(kConfig));
   const bool prepared = lock.get() >= 0 && prepare_boot_locked();
   const int error = errno;
@@ -404,7 +404,7 @@ bool prepare_boot() {
 }
 
 bool record_launch_policy_error() {
-  namespace late_load = yukizygisk::late_load;
+  namespace late_load = vkcore::late_load;
   if (!late_load::activation_pending())
     return true;
   Host host;
@@ -416,15 +416,15 @@ bool record_launch_policy_error() {
     return true;
   if (!status.error)
     return unlink(late_load::kLaunchPolicyErrorFile) == 0 || errno == ENOENT;
-  return yukizygisk::settings::detail::write_text_atomic(
+  return vkcore::settings::detail::write_text_atomic(
       late_load::kLaunchPolicyErrorFile,
-      yukizygisk::fixed_policy::error_message(status));
+      vkcore::fixed_policy::error_message(status));
 }
 
 bool PreparedRules::prepare(const json::Value &settings,
                             const char *install_provider) {
   yz_fixed_policy_config config{};
-  if (!yukizygisk::fixed_policy::encode(settings, &config))
+  if (!vkcore::fixed_policy::encode(settings, &config))
     return false;
   rules_.clear();
   identity_ = {};
@@ -514,11 +514,11 @@ bool PreparedRules::daemon_current() const {
 
 bool PreparedRules::save(const std::string &original,
                          const std::string *updated_config) const {
-  using namespace yukizygisk::settings::detail;
+  using namespace vkcore::settings::detail;
   std::string current;
-  if (!yukizygisk::crash::read_bounded(
-          kConfig, yukizygisk::crash::kMaxDocument, &current,
-          yukizygisk::crash::FileSource::RootPrivate))
+  if (!vkcore::crash::read_bounded(
+          kConfig, vkcore::crash::kMaxDocument, &current,
+          vkcore::crash::FileSource::RootPrivate))
     return false;
   if (current != original) {
     errno = EAGAIN;
@@ -554,7 +554,7 @@ bool PreparedRules::install(const char *directory) const {
 }
 
 int publish(const char *install_provider, const char *install_dir) {
-  using namespace yukizygisk::settings::detail;
+  using namespace vkcore::settings::detail;
   if (install_provider && strcmp(install_provider, "ksu") &&
       strcmp(install_provider, "apatch"))
     return 2;

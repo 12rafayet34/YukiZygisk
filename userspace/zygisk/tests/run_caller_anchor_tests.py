@@ -24,7 +24,7 @@ def generate_linker(core, build):
         'bool resolve_loader(', 'bool checked_resolve(', 1)
     (build / 'caller_linker_under_test.inc').write_text(
         'namespace yuki::solist { namespace {\n' + helpers + '\n' + reader +
-        '\n}}\nnamespace yukizygisk::native_bionic {\n' + resolver + '\n}\n')
+        '\n}}\nnamespace vkcore::native_bionic {\n' + resolver + '\n}\n')
 
 
 def run(command, **kwargs):

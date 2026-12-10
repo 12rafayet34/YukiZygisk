@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Userspace root-policy fallback.
+ * VKCore - Userspace root-policy fallback.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <cstdint>
 

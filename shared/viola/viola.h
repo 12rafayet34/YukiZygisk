@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Bounded shared Viola signature and manifest verification
+ * VKCore - Bounded shared Viola signature and manifest verification
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef YUKIZYGISK_VIOLA_H
-#define YUKIZYGISK_VIOLA_H
+#ifndef VKCORE_VIOLA_H
+#define VKCORE_VIOLA_H
 #include "viola_port.h"
 #ifdef __cplusplus
 extern "C" {

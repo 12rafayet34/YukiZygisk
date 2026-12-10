@@ -11,12 +11,12 @@
 #include <climits>
 #include <cstring>
 
-using namespace yukizygisk::native_bionic;
+using namespace vkcore::native_bionic;
 
 #include "caller_linker_under_test.inc"
 #include "caller_maps_under_test.inc"
 
-bool yukizygisk::native_bionic::resolve_loader(const Maps &maps, LoaderApi &api,
+bool vkcore::native_bionic::resolve_loader(const Maps &maps, LoaderApi &api,
                                                Failure &failure) {
   return checked_resolve(maps, api, failure);
 }

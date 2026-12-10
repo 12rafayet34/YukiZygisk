@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk module boot-completed health check.
+# VKCore module boot-completed health check.
 #
 # License: Apache-2.0
 #
@@ -24,7 +24,7 @@ if [ -f "$LATE_LOAD_PENDING" ]; then
 	[ ! -f "$LATE_LOAD_PENDING" ] || late_load_notice
 	exit 0
 fi
-BASE_DIR="/data/adb/yukizygisk"
+BASE_DIR="/data/adb/dusk/vkcore"
 LOG_FILE="$BASE_DIR/zygiskd.log"
 
 mkdir -p "$BASE_DIR"
@@ -39,21 +39,21 @@ if "$MODDIR/bin/yzctl" status --json >/dev/null 2>>"$LOG_FILE"; then
 	exit 0
 fi
 
-log "kernel control unavailable; unloading yukizygisk.ko"
+log "kernel control unavailable; unloading vkcore.ko"
 "$MODDIR/bin/yzctl" description kernel-unavailable --module-dir "$MODDIR" \
 	>>"$LOG_FILE" 2>&1 || log "failed to update module description"
-if ! grep -q '^yukizygisk ' /proc/modules 2>/dev/null; then
-	log "yukizygisk.ko already absent"
+if ! grep -q '^vkcore ' /proc/modules 2>/dev/null; then
+	log "vkcore.ko already absent"
 	exit 0
 fi
 
 RMMOD="$(command -v rmmod 2>/dev/null || true)"
 [ -n "$RMMOD" ] || RMMOD="/system/bin/rmmod"
 
-if "$RMMOD" yukizygisk >>"$LOG_FILE" 2>&1; then
-	log "yukizygisk.ko unloaded"
+if "$RMMOD" vkcore >>"$LOG_FILE" 2>&1; then
+	log "vkcore.ko unloaded"
 else
-	log "yukizygisk.ko unload failed"
+	log "vkcore.ko unload failed"
 fi
 
 exit 0

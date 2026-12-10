@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Authenticated kernel image loading adapter.
+ * VKCore - Authenticated kernel image loading adapter.
  *
  * License: Apache-2.0
  *
  * Author: Rouyashiki Developers
  */
-#ifndef YUKIZYGISK_VIOLA_MODULE_LOADER_H
-#define YUKIZYGISK_VIOLA_MODULE_LOADER_H
+#ifndef VKCORE_VIOLA_MODULE_LOADER_H
+#define VKCORE_VIOLA_MODULE_LOADER_H
 
 #include <stddef.h>
 

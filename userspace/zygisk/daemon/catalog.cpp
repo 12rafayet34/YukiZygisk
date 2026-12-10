@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Stable module catalog.
+ * VKCore - Stable module catalog.
  *
  * License: Apache-2.0
  *
@@ -17,7 +17,7 @@
 #include <map>
 #include <utility>
 
-namespace yukizygisk::catalog {
+namespace vkcore::catalog {
 namespace {
 
 bool write_all(int fd, const std::string &text) {
@@ -724,4 +724,4 @@ bool Catalog::failure(int error, bool reboot) {
   return false;
 }
 
-} // namespace yukizygisk::catalog
+} // namespace vkcore::catalog

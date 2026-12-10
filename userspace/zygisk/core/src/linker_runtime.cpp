@@ -5,7 +5,7 @@
 #include "log.hpp"
 #include "native_bionic.hpp"
 #include "plt_lifecycle.hpp"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <android/dlext.h>
 #include <atomic>
@@ -77,7 +77,7 @@ CHECK_MODULE_FIELD(lib_path);
 #undef CHECK_MODULE_FIELD
 #undef CHECK_PACKET_FIELD
 
-namespace yukizygisk::linker {
+namespace vkcore::linker {
 struct LibraryState {
   LibraryState *next = nullptr;
   yukilinker_c_handle handle{};
@@ -1183,4 +1183,4 @@ yukiplt::HookResult hook_batch(yukiplt::MapsCache &cache,
                                                selected.data(), selected.size(),
                                                reports, diagnostic);
 }
-} // namespace yukizygisk::linker
+} // namespace vkcore::linker

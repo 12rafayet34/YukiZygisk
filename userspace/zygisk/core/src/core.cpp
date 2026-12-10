@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - runtime core.
+ * VKCore - runtime core.
  *
  * License: Apache-2.0
  *
@@ -25,7 +25,7 @@
 #include "zygisk.hpp"
 
 #include "uapi/fixed_policy.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <android/dlext.h>
 #include <dlfcn.h>
@@ -76,14 +76,14 @@ struct CoreApiTable {
 
 struct ModulePltRequest {
   yukiplt::NamedImage image;
-  std::shared_ptr<yukizygisk::linker::PrivateImage> pin;
+  std::shared_ptr<vkcore::linker::PrivateImage> pin;
   std::string symbol;
   void *replacement = nullptr;
   void **original = nullptr;
 };
 struct ModulePltGroup {
   yukiplt::NamedImage image;
-  std::shared_ptr<yukizygisk::linker::PrivateImage> pin;
+  std::shared_ptr<vkcore::linker::PrivateImage> pin;
   std::vector<ModulePltRequest> requests;
   std::vector<yukiplt::HookRequest> native;
   std::vector<yukiplt::SlotReport> slots;
@@ -98,7 +98,7 @@ struct Module {
   module_abi *abi = nullptr;
   int id = -1; // zygiskd module index
   long version = 0;
-  yukizygisk::linker::Library library;
+  vkcore::linker::Library library;
   std::vector<ModulePltRequest> plt_pending;
   std::vector<std::unique_ptr<ModulePltGroup>> plt_groups;
   bool plt_registration_failed = false;
@@ -145,9 +145,9 @@ Module *plt_module() {
 
 yukiplt::Result<yukiplt::NamedImage> module_plt_image(
     dev_t dev, ino_t inode,
-    std::shared_ptr<yukizygisk::linker::PrivateImage> &pin,
-    const std::vector<yukizygisk::MapInfo> *snapshot = nullptr,
-    const std::vector<std::shared_ptr<yukizygisk::linker::PrivateImage>>
+    std::shared_ptr<vkcore::linker::PrivateImage> &pin,
+    const std::vector<vkcore::MapInfo> *snapshot = nullptr,
+    const std::vector<std::shared_ptr<vkcore::linker::PrivateImage>>
         *private_snapshot = nullptr) {
   bool ambiguous = false;
   if (private_snapshot) {
@@ -162,16 +162,16 @@ yukiplt::Result<yukiplt::NamedImage> module_plt_image(
       pin = image;
     }
   } else {
-    pin = yukizygisk::linker::private_image(dev, inode, &ambiguous);
+    pin = vkcore::linker::private_image(dev, inode, &ambiguous);
   }
   if (ambiguous)
     return yukiplt::Error::Make(yukiplt::ErrorCode::kAmbiguousImage);
   if (pin)
     return pin->named;
-  std::vector<yukizygisk::MapInfo> captured;
+  std::vector<vkcore::MapInfo> captured;
   if (snapshot == nullptr) {
     int map_error = 0;
-    captured = yukizygisk::MapInfo::Scan(&map_error);
+    captured = vkcore::MapInfo::Scan(&map_error);
     if (map_error != 0)
       return yukiplt::Error::Sys(yukiplt::ErrorCode::kVmaUnavailable,
                                  map_error);
@@ -203,7 +203,7 @@ void api_plt_hook_register(dev_t dev, ino_t inode, const char *symbol,
   Module *module = plt_module();
   if (module == nullptr)
     return;
-  yukizygisk::plt_lifecycle::Operation operation;
+  vkcore::plt_lifecycle::Operation operation;
   if (!operation || inode == 0 || symbol == nullptr || *symbol == '\0' ||
       new_func == nullptr ||
       (old_func != nullptr &&
@@ -212,7 +212,7 @@ void api_plt_hook_register(dev_t dev, ino_t inode, const char *symbol,
     return;
   }
   try {
-    std::shared_ptr<yukizygisk::linker::PrivateImage> pin;
+    std::shared_ptr<vkcore::linker::PrivateImage> pin;
     auto image = module_plt_image(dev, inode, pin);
     if (!image) {
       module->plt_registration_failed = true;
@@ -243,25 +243,25 @@ void api_plt_hook_register_byname(const char *path_regex, const char *symbol,
     return;
   }
   const size_t first_request = module->plt_pending.size();
-  yukizygisk::plt_lifecycle::Operation operation;
+  vkcore::plt_lifecycle::Operation operation;
   if (!operation) {
     module->plt_registration_failed = true;
     regfree(&expression);
     return;
   }
   try {
-    const auto private_images = yukizygisk::linker::private_images();
+    const auto private_images = vkcore::linker::private_images();
     auto resolve_maps = [&]() noexcept {
       try {
         struct Resolved {
           dev_t dev;
           ino_t inode;
           yukiplt::NamedImage image;
-          std::shared_ptr<yukizygisk::linker::PrivateImage> pin;
+          std::shared_ptr<vkcore::linker::PrivateImage> pin;
         };
         std::vector<Resolved> resolved;
         int error = 0;
-        const auto maps = yukizygisk::MapInfo::Scan(&error);
+        const auto maps = vkcore::MapInfo::Scan(&error);
         if (error != 0)
           module->plt_registration_failed = true;
         for (const auto &map : maps) {
@@ -273,7 +273,7 @@ void api_plt_hook_register_byname(const char *path_regex, const char *symbol,
                 return entry.dev == map.dev && entry.inode == map.inode;
               });
           if (found == resolved.end()) {
-            std::shared_ptr<yukizygisk::linker::PrivateImage> pin;
+            std::shared_ptr<vkcore::linker::PrivateImage> pin;
             auto image = module_plt_image(map.dev, map.inode, pin, &maps,
                                           &private_images);
             if (!image) {
@@ -332,7 +332,7 @@ bool api_plt_hook_commit() noexcept {
   Module *module = plt_module();
   if (module == nullptr)
     return false;
-  yukizygisk::plt_lifecycle::Operation operation;
+  vkcore::plt_lifecycle::Operation operation;
   if (!operation)
     return false;
   if (module->plt_registration_failed) {
@@ -388,7 +388,7 @@ bool api_plt_hook_commit() noexcept {
         group->native.push_back(
             {request.symbol.c_str(), request.replacement, request.original});
     }
-    const auto captured = yukizygisk::plt_lifecycle::capture_maps();
+    const auto captured = vkcore::plt_lifecycle::capture_maps();
     if (!captured.ok()) {
       LOGE("module %d PLT maps: %s errno=%d", module->id,
            yukiplt::error_name(captured.code), captured.sys_errno);
@@ -401,13 +401,13 @@ bool api_plt_hook_commit() noexcept {
     bool success = true;
     for (size_t i = first; i < module->plt_groups.size(); ++i) {
       auto &group = *module->plt_groups[i];
-      auto result = yukizygisk::linker::hook_batch(
-          yukizygisk::plt_lifecycle::maps_cache(), group.image,
+      auto result = vkcore::linker::hook_batch(
+          vkcore::plt_lifecycle::maps_cache(), group.image,
           group.native.data(), group.native.size(), group.slots.data(),
           &group.install);
       group.handle = std::move(result.handle);
       group.published = group.install.stage >= yukiplt::OperationStage::kCommit;
-      yukizygisk::plt_lifecycle::set_recovery(
+      vkcore::plt_lifecycle::set_recovery(
           group.recovery, !result.ok() && group.handle.valid());
       success &= result.ok();
       LOGI("module %d PLT: path=%s result=%s cause=%s errno=%d recovery=%d",
@@ -426,17 +426,17 @@ bool api_plt_hook_commit() noexcept {
 }
 
 void recover_module_plt(Module &module) {
-  yukizygisk::plt_lifecycle::Operation operation(
-      yukizygisk::plt_lifecycle::Access::Recover);
+  vkcore::plt_lifecycle::Operation operation(
+      vkcore::plt_lifecycle::Access::Recover);
   if (!operation)
     return;
   for (auto &group : module.plt_groups) {
     if (!group->recovery)
       continue;
     const auto error =
-        yukizygisk::plt_lifecycle::unhook(group->handle, group->slots.data(),
+        vkcore::plt_lifecycle::unhook(group->handle, group->slots.data(),
                                           group->slots.size(), &group->restore);
-    yukizygisk::plt_lifecycle::set_recovery(group->recovery,
+    vkcore::plt_lifecycle::set_recovery(group->recovery,
                                             group->handle.valid());
     LOGI("module %d PLT recovery: %s errno=%d consumed=%d", module.id,
          yukiplt::error_name(error.code), error.sys_errno,
@@ -445,8 +445,8 @@ void recover_module_plt(Module &module) {
 }
 
 bool module_plt_can_unload(Module &module) {
-  yukizygisk::plt_lifecycle::Operation operation(
-      yukizygisk::plt_lifecycle::Access::Recover);
+  vkcore::plt_lifecycle::Operation operation(
+      vkcore::plt_lifecycle::Access::Recover);
   if (!operation)
     return false;
   module.plt_pending.clear();
@@ -490,8 +490,8 @@ public:
 
 private:
   Module &module_;
-  yukizygisk::plt_lifecycle::ExternalScope external_;
-  yukizygisk::linker::Execution execution_;
+  vkcore::plt_lifecycle::ExternalScope external_;
+  vkcore::linker::Execution execution_;
 };
 
 bool api_exempt_fd(int fd) { return zygisk_exempt_fd(fd); }
@@ -702,7 +702,7 @@ bool recv_fds(int sock, int *out_fds, size_t expected) {
 }
 
 int connect_zygiskd() {
-  const int fd = yukizygisk::endpoint::connect();
+  const int fd = vkcore::endpoint::connect();
   if (fd < 0)
     return -1;
   timeval timeout{5, 0};
@@ -815,9 +815,9 @@ bool verify_sealed_ro_image(int src_fd, bool *is_fixed_context) {
 }
 
 /* Runtime config from zygiskd. */
-yz_config g_yz_config = yukizygisk::config::defaults;
+yz_config g_yz_config = vkcore::config::defaults;
 
-void zd_load_config() { (void)yukizygisk::config::read_runtime(&g_yz_config); }
+void zd_load_config() { (void)vkcore::config::read_runtime(&g_yz_config); }
 
 uint32_t zd_get_runtime_generation(uint8_t kind) {
   int s = connect_zygiskd();
@@ -936,7 +936,7 @@ bool arm_module_load_policy(int id) {
   return true;
 }
 
-#if !defined(YUKIZYGISK_RUNTIME_LOG)
+#if !defined(VKCORE_RUNTIME_LOG)
 extern "C" void yz_klog(const char *fmt, ...) {
   if (g_yz_config.dmesg_log == 0)
     return;
@@ -1200,7 +1200,7 @@ struct PremapSlot {
   PremapSlotKind kind = PremapSlotKind::DeferredToChild;
   bool has_private_deps = false;
   char module_id[zygiskd::kNativeModuleNameMax]{};
-  yukizygisk::linker::Library library;
+  vkcore::linker::Library library;
 };
 
 bool g_premap_initialized = false;
@@ -1211,7 +1211,7 @@ std::vector<PremapSlot> g_premap_slots;
 void format_module_origin(char *origin, size_t size, const char *module_id,
                           uint32_t index) {
   if (module_id != nullptr && module_id[0] != '\0')
-    (void)snprintf(origin, size, "/data/adb/modules/%s/zygisk/%s.so", module_id,
+    (void)snprintf(origin, size, "/data/adb/pmods/%s/zygisk/%s.so", module_id,
                    abi_so_name());
   else
     (void)snprintf(origin, size, "libzygiskmodule-%u.so", index);
@@ -1220,7 +1220,7 @@ void format_module_origin(char *origin, size_t size, const char *module_id,
 void premap_zygote_modules() {
   static_assert(sizeof(yz_config) ==
                 sizeof(zygiskd::ModuleBatchHeader::config_bytes));
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external) {
     LOGE("zygote premap barrier: errno=%d", external.error());
     return;
@@ -1236,7 +1236,7 @@ void premap_zygote_modules() {
       batch.items.empty())
     return;
 
-  const bool file_backed = !yukizygisk::config::anonymous(g_yz_config);
+  const bool file_backed = !vkcore::config::anonymous(g_yz_config);
   try {
     g_premap_slots.reserve(batch.items.size());
   } catch (...) {
@@ -1287,15 +1287,15 @@ void premap_zygote_modules() {
     item.close_fds();
 
     switch (outcome) {
-    case yukizygisk::linker::PremapOutcome::Premapped:
+    case vkcore::linker::PremapOutcome::Premapped:
       slot.kind = PremapSlotKind::Premapped;
       ++premapped_count;
       break;
-    case yukizygisk::linker::PremapOutcome::DeferredToChild:
+    case vkcore::linker::PremapOutcome::DeferredToChild:
       slot.kind = PremapSlotKind::DeferredToChild;
       ++deferred_count;
       break;
-    case yukizygisk::linker::PremapOutcome::Failed:
+    case vkcore::linker::PremapOutcome::Failed:
       slot.kind = PremapSlotKind::FailedAtBoot;
       ++failed_count;
       break;
@@ -1329,7 +1329,7 @@ void record_module_outcome(uint32_t id, const char *module_id, uint8_t state) {
 bool register_loaded_module(Module &m, uint32_t index, const char *module_id,
                             JNIEnv *env) {
   module_entry_fn entry = nullptr;
-  if (yukizygisk::plt_lifecycle::dispatch_allowed())
+  if (vkcore::plt_lifecycle::dispatch_allowed())
     entry = reinterpret_cast<module_entry_fn>(
         m.library.symbol("zygisk_module_entry"));
   if (entry == nullptr) {
@@ -1340,7 +1340,7 @@ bool register_loaded_module(Module &m, uint32_t index, const char *module_id,
     record_module_outcome(index, module_id, YZ_RUNTIME_STATE_FAILED);
     return true;
   }
-  if (!m.library.is_private() && yukizygisk::config::anonymous(g_yz_config))
+  if (!m.library.is_private() && vkcore::config::anonymous(g_yz_config))
     (void)yuki::solist::spoof_loaded_object_maps(
         reinterpret_cast<uintptr_t>(entry));
   m.api.impl = nullptr;
@@ -1355,7 +1355,7 @@ bool register_loaded_module(Module &m, uint32_t index, const char *module_id,
   g_plt_callback_tid.store(0, std::memory_order_release);
   g_cur = nullptr;
   g_loading = nullptr;
-  if (!yukizygisk::plt_lifecycle::dispatch_allowed()) {
+  if (!vkcore::plt_lifecycle::dispatch_allowed()) {
     record_module_outcome(index, module_id, YZ_RUNTIME_STATE_FAILED);
     return false;
   }
@@ -1395,7 +1395,7 @@ void load_modules_legacy(JNIEnv *env) {
     (void)arm_module_load_policy(0);
 
   for (uint32_t i = 0; i < count; ++i) {
-    if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+    if (!vkcore::plt_lifecycle::dispatch_allowed())
       break;
     if (zd_module_suspended(i))
       continue;
@@ -1435,7 +1435,7 @@ void load_modules_legacy(JNIEnv *env) {
     format_module_origin(origin, sizeof(origin), module_id, i);
     const bool loaded = m.library.open(
         lib_fd, origin, libraries, g_yz_config.yukilinker != 0,
-        !yukizygisk::config::anonymous(g_yz_config), true, !verified_fixed);
+        !vkcore::config::anonymous(g_yz_config), true, !verified_fixed);
     close(lib_fd);
     if (libraries >= 0)
       close(libraries);
@@ -1455,7 +1455,7 @@ uintptr_t g_self_base = 0;
 size_t g_self_size = 0;
 
 void load_modules_impl(JNIEnv *env) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external) {
     LOGE("module load barrier: errno=%d", external.error());
     return;
@@ -1467,7 +1467,7 @@ void load_modules_impl(JNIEnv *env) {
     (void)zd_get_flags(static_cast<int>(getuid()), nullptr);
 
   if (g_premap_initialized) {
-    const bool file_backed_now = !yukizygisk::config::anonymous(g_yz_config);
+    const bool file_backed_now = !vkcore::config::anonymous(g_yz_config);
     const bool premap_valid =
         g_yz_config.yukilinker != 0 &&
         file_backed_now == g_premap_file_backed && g_child_decision.valid &&
@@ -1542,7 +1542,7 @@ void load_modules_impl(JNIEnv *env) {
         }
 
         for (size_t i = 0; i < count; ++i) {
-          if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+          if (!vkcore::plt_lifecycle::dispatch_allowed())
             break;
           if (!active_slot[i])
             continue;
@@ -1628,9 +1628,9 @@ void load_modules_impl(JNIEnv *env) {
     return;
   }
 
-  const bool file_backed = !yukizygisk::config::anonymous(g_yz_config);
+  const bool file_backed = !vkcore::config::anonymous(g_yz_config);
   for (size_t i = 0; i < count; ++i) {
-    if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+    if (!vkcore::plt_lifecycle::dispatch_allowed())
       break;
     auto &item = batch.items[i];
     const uint32_t idx = item.entry.id;
@@ -1713,14 +1713,14 @@ void *app_args_for(const Module &m, zygisk::AppSpecializeArgs *v5,
 
 // Resident modules retain their linker registration for TLS and live callbacks.
 void unload_requested_modules(JNIEnv *env) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external) {
     LOGE("module unload barrier: errno=%d", external.error());
     return;
   }
   size_t unloaded = 0;
   for (auto it = g_modules.rbegin(); it != g_modules.rend(); ++it) {
-    if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+    if (!vkcore::plt_lifecycle::dispatch_allowed())
       return;
     auto &m = *it;
     if (!m.library.retained() ||
@@ -1738,12 +1738,12 @@ void unload_requested_modules(JNIEnv *env) {
     ++unloaded;
     LOGI("module %d DLCLOSE'd after post-specialize", m.id);
   }
-  if (unloaded && yukizygisk::plt_lifecycle::dispatch_allowed()) {
-    const auto result = yukizygisk::exit_cleanup::compact();
+  if (unloaded && vkcore::plt_lifecycle::dispatch_allowed()) {
+    const auto result = vkcore::exit_cleanup::compact();
     const char *status = "registration-failed";
-    if (result.status == yukizygisk::exit_cleanup::Status::Complete)
+    if (result.status == vkcore::exit_cleanup::Status::Complete)
       status = "completed";
-    else if (result.status == yukizygisk::exit_cleanup::Status::Unavailable)
+    else if (result.status == vkcore::exit_cleanup::Status::Unavailable)
       status = "skipped";
     LOGI("exit cleanup: modules=%zu registered=%zu/%zu status=%s errno=%d "
          "duration_us=%llu",
@@ -1759,13 +1759,13 @@ struct PreSpecializeCleanup {
   PreSpecializeCleanup(PreSpecializeCleanup &&) = delete;
   PreSpecializeCleanup &operator=(PreSpecializeCleanup &&) = delete;
   ~PreSpecializeCleanup() {
-    yukizygisk::linker::close_dependency_directories();
+    vkcore::linker::close_dependency_directories();
     flush_module_load_session();
   }
 };
 
 void run_app_pre_impl(zygisk::AppSpecializeArgs *args) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   const PreSpecializeCleanup cleanup;
   if (!external) {
     LOGE("app pre-specialize barrier: errno=%d", external.error());
@@ -1805,7 +1805,7 @@ static void yz_revert_self_mounts() {
 }
 
 void run_app_post_impl(JNIEnv *env, const zygisk::AppSpecializeArgs *args) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external) {
     LOGE("app post-specialize barrier: errno=%d", external.error());
     return;
@@ -1823,7 +1823,7 @@ void run_app_post_impl(JNIEnv *env, const zygisk::AppSpecializeArgs *args) {
     }
   g_plt_callback_tid.store(0, std::memory_order_release);
   g_cur = nullptr;
-  if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+  if (!vkcore::plt_lifecycle::dispatch_allowed())
     return;
   // Managers check their own libc environment. A boot-script export cannot
   // reach them. Publish only in the specialized manager child, never zygote.
@@ -1832,12 +1832,12 @@ void run_app_post_impl(JNIEnv *env, const zygisk::AppSpecializeArgs *args) {
       setenv("ZYGISK_ENABLED", "1", 1) != 0)
     LOGE("failed to publish ZYGISK_ENABLED for manager uid=%d", g_manager_uid);
   unload_requested_modules(env);
-  if (yukizygisk::plt_lifecycle::dispatch_allowed())
+  if (vkcore::plt_lifecycle::dispatch_allowed())
     yz_drop_runtime_header_pages();
 }
 
 void run_server_pre_impl(zygisk::ServerSpecializeArgs *args) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   const PreSpecializeCleanup cleanup;
   if (!external) {
     LOGE("server pre-specialize barrier: errno=%d", external.error());
@@ -1865,7 +1865,7 @@ void run_server_pre_impl(zygisk::ServerSpecializeArgs *args) {
 
 void run_server_post_impl(JNIEnv *env,
                           const zygisk::ServerSpecializeArgs *args) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external) {
     LOGE("server post-specialize barrier: errno=%d", external.error());
     return;
@@ -1881,7 +1881,7 @@ void run_server_post_impl(JNIEnv *env,
     }
   g_plt_callback_tid.store(0, std::memory_order_release);
   g_cur = nullptr;
-  if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+  if (!vkcore::plt_lifecycle::dispatch_allowed())
     return;
   unload_requested_modules(env);
 }
@@ -1944,7 +1944,7 @@ static void core_start(const char *self_path) {
       if (*p)
         (*p)();
   }
-  if (!yukizygisk::linker::initialize()) {
+  if (!vkcore::linker::initialize()) {
     LOGE("Core linker runtime initialization failed");
     zd_restore_load_policy();
     return;
@@ -1969,16 +1969,16 @@ uintptr_t g_loader_base = 0;
 extern "C" void __cxa_finalize(void *);
 
 static bool first_stage_handoff_complete() {
-  if (!yukizygisk::handoff::anonymous_image_matches(g_self_base, g_self_size) ||
+  if (!vkcore::handoff::anonymous_image_matches(g_self_base, g_self_size) ||
       !core_runtime_profile_ready(g_self_base, g_self_size))
     return false;
-  if (!yukizygisk::linker::handoff_ready(g_self_base, g_self_size))
+  if (!vkcore::linker::handoff_ready(g_self_base, g_self_size))
     return false;
   const auto result =
       g_self_base == 0
-          ? yukizygisk::handoff::verify_loaded(
+          ? vkcore::handoff::verify_loaded(
                 reinterpret_cast<uintptr_t>(core_start), g_loader_base)
-          : yukizygisk::handoff::verify(g_self_base, g_self_size,
+          : vkcore::handoff::verify(g_self_base, g_self_size,
                                         g_loader_base);
   LOGI("loader handoff: %s; slot=%p target=%p", result.reason,
        reinterpret_cast<void *>(result.slot),
@@ -2001,9 +2001,9 @@ zygisk_core_entry(const char *self_path, void *loader_self, void *core_base,
                   void *core_size, int early_packet_fd_plus1) {
   const int packet_fd =
       early_packet_fd_plus1 > 0 ? early_packet_fd_plus1 - 1 : -1;
-  g_yz_config = yukizygisk::config::early_config(packet_fd);
-  const bool endpoint_ready = yukizygisk::endpoint::initialize(packet_fd, true);
-  yukizygisk::endpoint::close_packet(packet_fd, false);
+  g_yz_config = vkcore::config::early_config(packet_fd);
+  const bool endpoint_ready = vkcore::endpoint::initialize(packet_fd, true);
+  vkcore::endpoint::close_packet(packet_fd, false);
   if (!endpoint_ready)
     return;
   g_loader_base = reinterpret_cast<uintptr_t>(loader_self);
@@ -2022,13 +2022,13 @@ zygisk_core_entry(const char *self_path, void *loader_self, void *core_base,
 
 extern "C" [[gnu::visibility("default")]] bool
 zygisk_bootstrap_handoff_ready() {
-  return yukizygisk::plt_lifecycle::dispatch_allowed() && g_loader_unmap_safe;
+  return vkcore::plt_lifecycle::dispatch_allowed() && g_loader_unmap_safe;
 }
 
 extern "C" [[gnu::visibility("default")]] bool
 zygisk_bootstrap_handoff_complete() {
-  return yukizygisk::plt_lifecycle::dispatch_allowed() && g_loader_unmap_safe &&
-         yukizygisk::handoff::retirement_ready();
+  return vkcore::plt_lifecycle::dispatch_allowed() && g_loader_unmap_safe &&
+         vkcore::handoff::retirement_ready();
 }
 
 namespace {
@@ -2069,7 +2069,7 @@ void zygisk_cleanup_tango_stub() {
 /* Retire the first stage only after both references and ownership moved. */
 extern "C" [[gnu::visibility("default")]] void zygisk_finalize_loader(int,
                                                                       int) {
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external) {
     LOGE("loader retirement barrier: errno=%d", external.error());
     return;
@@ -2082,7 +2082,7 @@ extern "C" [[gnu::visibility("default")]] void zygisk_finalize_loader(int,
   zd_load_config();
   LOGI("finalize_loader: finalizing loader at base=%p munmap=%d",
        reinterpret_cast<void *>(g_loader_base), g_loader_unmap_safe);
-  const bool released = yukizygisk::handoff::close_loader_reference();
+  const bool released = vkcore::handoff::close_loader_reference();
   LOGI("finalize_loader: bootstrap reference released=%d", released);
   if (released)
     g_loader_base = 0;
@@ -2197,7 +2197,7 @@ void zygisk_discard_preloaded_modules() {
     g_premap_catalog_cookie = 0;
     return;
   }
-  yukizygisk::plt_lifecycle::ExternalScope external;
+  vkcore::plt_lifecycle::ExternalScope external;
   if (!external)
     return;
   size_t remaining = 0;
@@ -2218,7 +2218,7 @@ void zygisk_discard_preloaded_modules() {
 }
 
 void zygisk_self_destruct(JNIEnv *env, bool /*isolated*/) {
-  if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+  if (!vkcore::plt_lifecycle::dispatch_allowed())
     return;
   zygisk_discard_preloaded_modules();
   if (core_runtime_closed()) {
@@ -2238,12 +2238,12 @@ void zygisk_self_destruct(JNIEnv *env, bool /*isolated*/) {
       return;
     }
     if (!zygisk_app_core_unload_safe() ||
-        !yukizygisk::handoff::anonymous_image_matches(g_self_base,
+        !vkcore::handoff::anonymous_image_matches(g_self_base,
                                                       g_self_size) ||
         !core_runtime_profile_ready(g_self_base, g_self_size))
       return;
   }
-  if (!yukizygisk::plt_lifecycle::retirement_window_ready(false) ||
+  if (!vkcore::plt_lifecycle::retirement_window_ready(false) ||
       g_loader_base != 0 || !yz_capture_ready() ||
       !yz_capture_outside(g_self_base, g_self_size) || gettid() != getpid())
     return;
@@ -2252,18 +2252,18 @@ void zygisk_self_destruct(JNIEnv *env, bool /*isolated*/) {
     return;
   if (!core_runtime_closed()) {
     {
-      yukizygisk::plt_lifecycle::Operation operation(
-          yukizygisk::plt_lifecycle::Access::Retire);
-      if (!operation || yukizygisk::plt_lifecycle::recovery_pending() ||
-          !zygisk_inline_hooks_idle() || !yukizygisk::plt_lifecycle::shutdown())
+      vkcore::plt_lifecycle::Operation operation(
+          vkcore::plt_lifecycle::Access::Retire);
+      if (!operation || vkcore::plt_lifecycle::recovery_pending() ||
+          !zygisk_inline_hooks_idle() || !vkcore::plt_lifecycle::shutdown())
         return;
       operation.seal();
       g_core_retiring = true;
       // SDK shutdown drains its participants and removes its keys. Only keys
       // remaining afterwards require the conservative Core thread check.
-      if (!yukizygisk::linker::shutdown())
+      if (!vkcore::linker::shutdown())
         return;
-      if (!yukizygisk::plt_lifecycle::retirement_window_ready(
+      if (!vkcore::plt_lifecycle::retirement_window_ready(
               core_private_tsd_used())) {
         LOGI("core retirement deferred by remaining thread state");
         return;
@@ -2271,14 +2271,14 @@ void zygisk_self_destruct(JNIEnv *env, bool /*isolated*/) {
       if (!zygisk_release_hook_storage())
         return;
       std::vector<Module>().swap(g_modules);
-      if (!yukizygisk::connector::trim_idle_storage())
+      if (!vkcore::connector::trim_idle_storage())
         return;
     }
     g_cur = nullptr;
     g_loading = nullptr;
     g_plt_callback_tid.store(0, std::memory_order_release);
     LOGI("core retirement prepared; leaving private runtime");
-    yukizygisk::endpoint::release();
+    vkcore::endpoint::release();
   }
   // No owning C++ locals or runtime-using calls may follow this boundary.
   const int status = core_finish_runtime_retirement();
@@ -2289,7 +2289,7 @@ void zygisk_self_destruct(JNIEnv *env, bool /*isolated*/) {
 }
 
 bool zygisk_app_core_unload_safe() {
-  if (!yukizygisk::plt_lifecycle::dispatch_allowed())
+  if (!vkcore::plt_lifecycle::dispatch_allowed())
     return false;
   size_t retained = 0;
   for (const auto &m : g_modules)

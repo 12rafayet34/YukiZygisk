@@ -1,16 +1,16 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk module action: print current health and recent startup messages.
+# VKCore module action: print current health and recent startup messages.
 #
 # License: Apache-2.0
 #
 # Author: Rouyashiki Developers
 
 MODDIR="${0%/*}"
-LOG_FILE="/data/adb/yukizygisk/zygiskd.log"
+LOG_FILE="/data/adb/dusk/vkcore/zygiskd.log"
 
-echo "YukiZygisk status"
+echo "VKCore status"
 echo
 if ! "$MODDIR/bin/yzctl" status 2>/dev/null; then
 	echo "kernel control is unavailable"

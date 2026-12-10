@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk control client build target.
+# VKCore control client build target.
 #
 # License: Apache-2.0
 #

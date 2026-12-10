@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Clean mount namespace builder.
+ * VKCore - Clean mount namespace builder.
  *
  * License: Apache-2.0
  *
@@ -27,7 +27,7 @@
 #include <unistd.h>
 #endif
 
-namespace yukizygisk::mount_ns {
+namespace vkcore::mount_ns {
 
 namespace {
 
@@ -232,7 +232,7 @@ collect_module_mount_targets(std::string_view mountinfo) {
     ParsedMountEntry entry{};
     if (!parse_mountinfo_line(line, &entry))
       continue;
-    if (ksu_loop_source.empty() && entry.target == "/data/adb/modules" &&
+    if (ksu_loop_source.empty() && entry.target == "/data/adb/pmods" &&
         starts_with(entry.source, "/dev/block/loop")) {
       ksu_loop_source = entry.source;
     }
@@ -363,4 +363,4 @@ int build_clean_mount_ns_fd(pid_t zygote_pid) {
 }
 #endif
 
-} // namespace yukizygisk::mount_ns
+} // namespace vkcore::mount_ns

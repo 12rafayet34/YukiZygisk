@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Runtime and early load policy transport.
+ * VKCore - Runtime and early load policy transport.
  *
  * License: Apache-2.0
  *
@@ -20,7 +20,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-namespace yukizygisk::config {
+namespace vkcore::config {
 
 inline yz_config early_config(int packet_fd) {
   yz_bootstrap_packet_header header{};
@@ -36,7 +36,7 @@ inline yz_config early_config(int packet_fd) {
 }
 
 inline bool read_runtime(yz_config *config) {
-  int fd = yukizygisk::endpoint::connect();
+  int fd = vkcore::endpoint::connect();
   if (fd < 0)
     return false;
   timeval timeout{2, 0};
@@ -67,4 +67,4 @@ inline bool read_runtime(yz_config *config) {
   return ok;
 }
 
-} // namespace yukizygisk::config
+} // namespace vkcore::config

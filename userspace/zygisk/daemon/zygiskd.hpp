@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Daemon protocol.
+ * VKCore - Daemon protocol.
  *
  * License: Apache-2.0
  *

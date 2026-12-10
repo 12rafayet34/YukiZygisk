@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - App process lifecycle and specialization events.
+ * VKCore - App process lifecycle and specialization events.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -208,14 +208,14 @@ static void yz_lifecycle_specialize_work_fn(struct work_struct *work)
 	for (;;) {
 		dropped = 0;
 		if (yz_lifecycle_pop_specialize_event(&event, &dropped)) {
-			pr_info("yukizygisk: lifecycle: [specialize] pid=%d "
+			pr_info("vkcore: lifecycle: [specialize] pid=%d "
 				"uid=%u appid=%u\n",
 				event.pid, event.uid, event.appid);
 			yz_events_emit_specialize(event.pid, event.appid);
 			continue;
 		}
 		if (dropped) {
-			pr_warn("yukizygisk: lifecycle: dropped %u specialize "
+			pr_warn("vkcore: lifecycle: dropped %u specialize "
 				"event(s)\n",
 				dropped);
 			continue;
@@ -323,7 +323,7 @@ static int yz_lifecycle_tracepoint_init(void)
 	if (ret)
 		return ret;
 	yz_lifecycle_trace_sys_exit_registered = true;
-	pr_info("yukizygisk: lifecycle: setresuid sys_exit monitor armed\n");
+	pr_info("vkcore: lifecycle: setresuid sys_exit monitor armed\n");
 	return 0;
 }
 
@@ -356,11 +356,11 @@ static void yz_lifecycle_setresuid_monitor_init(void)
 	if (!ret)
 		return;
 
-	pr_warn("yukizygisk: lifecycle: sys_exit monitor unavailable: %d; "
+	pr_warn("vkcore: lifecycle: sys_exit monitor unavailable: %d; "
 		"setresuid specialize events disabled\n",
 		ret);
 #else
-	pr_warn("yukizygisk: lifecycle: __NR_setresuid unavailable; specialize "
+	pr_warn("vkcore: lifecycle: __NR_setresuid unavailable; specialize "
 		"events disabled\n");
 #endif
 }
@@ -391,7 +391,7 @@ static void yz_lifecycle_on_fork(void *data, struct task_struct *parent,
 
 	yz_lifecycle_track(child);
 	pr_info(
-	    "yukizygisk: lifecycle: [fork] app pid=%d born from zygote %d\n",
+	    "vkcore: lifecycle: [fork] app pid=%d born from zygote %d\n",
 	    child->pid, parent->pid);
 }
 
@@ -419,7 +419,7 @@ static void yz_lifecycle_on_free(void *data, struct task_struct *p)
 	spin_unlock_irqrestore(&yz_lifecycle_lock, flags);
 
 	if (tracked) {
-		pr_info("yukizygisk: lifecycle: [gone] app pid=%d uid=%u\n",
+		pr_info("vkcore: lifecycle: [gone] app pid=%d uid=%u\n",
 			p->pid, uid);
 		yz_fd_handoff_release(p);
 	}
@@ -433,7 +433,7 @@ void yz_lifecycle_init(void)
 
 	if (ret) {
 		pr_err(
-		    "yukizygisk: lifecycle: register fork probe failed: %d\n",
+		    "vkcore: lifecycle: register fork probe failed: %d\n",
 		    ret);
 		return;
 	}
@@ -443,7 +443,7 @@ void yz_lifecycle_init(void)
 					       (void *)yz_lifecycle_on_free);
 	if (ret) {
 		pr_err(
-		    "yukizygisk: lifecycle: register free probe failed: %d\n",
+		    "vkcore: lifecycle: register free probe failed: %d\n",
 		    ret);
 		yz_lifecycle_unregister_tracepoint(
 		    &yz_lifecycle_trace_fork_tp, (void *)yz_lifecycle_on_fork);
@@ -452,7 +452,7 @@ void yz_lifecycle_init(void)
 	}
 
 	yz_lifecycle_setresuid_monitor_init();
-	pr_info("yukizygisk: lifecycle: lifecycle state machine armed\n");
+	pr_info("vkcore: lifecycle: lifecycle state machine armed\n");
 }
 
 void yz_lifecycle_exit(void)
@@ -472,7 +472,7 @@ void yz_lifecycle_exit(void)
 
 void yz_lifecycle_init(void)
 {
-	pr_warn("yukizygisk: lifecycle: CONFIG_TRACEPOINTS off; lifecycle "
+	pr_warn("vkcore: lifecycle: CONFIG_TRACEPOINTS off; lifecycle "
 		"monitor disabled\n");
 }
 

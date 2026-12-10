@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Non-blocking runtime log transport.
+ * VKCore - Non-blocking runtime log transport.
  *
  * License: Apache-2.0
  *
@@ -22,14 +22,14 @@
 #include <cstdio>
 #include <cstring>
 
-#ifndef YUKIZYGISK_LOG_SOURCE
-#error "YUKIZYGISK_LOG_SOURCE must identify the runtime component"
+#ifndef VKCORE_LOG_SOURCE
+#error "VKCORE_LOG_SOURCE must identify the runtime component"
 #endif
 
 namespace {
 
 constexpr auto kLogSource =
-    static_cast<zygiskd::LogSource>(YUKIZYGISK_LOG_SOURCE);
+    static_cast<zygiskd::LogSource>(VKCORE_LOG_SOURCE);
 
 struct ErrnoGuard {
   ErrnoGuard() : value(errno) {}
@@ -43,7 +43,7 @@ struct ErrnoGuard {
 };
 
 int connect_zygiskd() {
-  return yukizygisk::endpoint::connect(yukizygisk::endpoint::Clock::now(),
+  return vkcore::endpoint::connect(vkcore::endpoint::Clock::now(),
                                        true);
 }
 

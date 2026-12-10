@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* YukiZygisk - Bind late-load startup to one stopped Android runtime. */
-#ifndef YUKIZYGISK_RUNTIME_GUARD_H
-#define YUKIZYGISK_RUNTIME_GUARD_H
+/* VKCore - Bind late-load startup to one stopped Android runtime. */
+#ifndef VKCORE_RUNTIME_GUARD_H
+#define VKCORE_RUNTIME_GUARD_H
 
 #include <errno.h>
 #include <stdint.h>
@@ -12,7 +12,7 @@
 #include <sys/system_properties.h>
 #endif
 
-#define YZ_RUNTIME_GUARD_ENV "YUKIZYGISK_RUNTIME_GUARD"
+#define YZ_RUNTIME_GUARD_ENV "VKCORE_RUNTIME_GUARD"
 #define YZ_RUNTIME_GUARD_TEXT 64
 
 struct yz_runtime_guard {

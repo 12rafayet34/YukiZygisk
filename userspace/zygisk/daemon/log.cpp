@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Standalone userspace log storage.
+ * VKCore - Standalone userspace log storage.
  *
  * License: Apache-2.0
  *
@@ -27,7 +27,7 @@
 namespace zygiskd::logging {
 namespace {
 
-constexpr char kDefaultLogDir[] = "/data/adb/yukizygisk/log";
+constexpr char kDefaultLogDir[] = "/data/adb/dusk/vkcore/log";
 constexpr off_t kMaxLogSize = static_cast<off_t>(1024) * 1024;
 constexpr uint64_t kRateTickMilliseconds = 250;
 constexpr uint16_t kRateBurst = 256;
@@ -45,7 +45,7 @@ struct LogPaths {
 const LogPaths &log_paths() {
   static const LogPaths paths = [] {
     LogPaths value;
-    const char *directory = getenv("YUKIZYGISK_LOG_DIR");
+    const char *directory = getenv("VKCORE_LOG_DIR");
     if (directory == nullptr || *directory == '\0')
       directory = kDefaultLogDir;
     (void)snprintf(value.current.data(), value.current.size(),
@@ -245,7 +245,7 @@ void write_kernel(LogLevel level, LogSource source, pid_t pid, uid_t uid,
 
   std::array<char, kKernelRecordSize> record{};
   const int length =
-      snprintf(record.data(), record.size(), "<%d>yukizygisk: %s %s[%d:%u]: %s",
+      snprintf(record.data(), record.size(), "<%d>vkcore: %s %s[%d:%u]: %s",
                kernel_priority(level), kDaemonLabel, source_name(source), pid,
                static_cast<unsigned int>(uid), message);
   if (length <= 0)

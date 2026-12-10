@@ -6,7 +6,7 @@
 
 namespace yzctl::policy {
 
-using yukizygisk::settings::kConfig;
+using vkcore::settings::kConfig;
 
 class PreparedRules {
 public:

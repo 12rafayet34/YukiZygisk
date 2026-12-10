@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Zygote restart guards and safe-mode status.
+ * VKCore - Zygote restart guards and safe-mode status.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -103,13 +103,13 @@ bool yz_safemode_should_skip(const char *name)
 	spin_unlock_irqrestore(&yz_safemode_lock, flags);
 
 	if (activate) {
-		pr_warn("yukizygisk: safemode: safemode enabled after %u %s "
+		pr_warn("vkcore: safemode: safemode enabled after %u %s "
 			"restart(s); skip pid=%d\n",
 			crashes, zygote, pid);
 		yz_events_emit_safemode((u32)pid, crashes);
 	} else if (skip) {
 		pr_info(
-		    "yukizygisk: safemode: safemode active, skip zygote pid=%d "
+		    "vkcore: safemode: safemode active, skip zygote pid=%d "
 		    "name=%s crashes=%u\n",
 		    pid, zygote, crashes);
 	}

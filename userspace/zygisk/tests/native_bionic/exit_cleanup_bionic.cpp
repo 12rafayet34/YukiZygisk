@@ -21,7 +21,7 @@ extern "C" void __cxa_finalize(void *);
 extern "C" pid_t __real_fork();
 
 namespace {
-namespace cleanup = yukizygisk::exit_cleanup;
+namespace cleanup = vkcore::exit_cleanup;
 using cleanup::detail::Services;
 const Services libc_services{__cxa_atexit, __cxa_finalize, free};
 
@@ -44,7 +44,7 @@ struct Snapshot {
 class Observer {
 public:
   Observer() {
-    using namespace yukizygisk::native_bionic;
+    using namespace vkcore::native_bionic;
     CallerContext context;
     Failure failure;
     assert(prepare_caller(context, failure));
@@ -132,13 +132,13 @@ void completed() {
   std::array<std::array<unsigned char, 16>, 3> bytes;
   for (size_t i = 0; i != bytes.size(); ++i) {
     entries[i] =
-        reinterpret_cast<const void *>(yukizygisk::native_bionic::code_address(
+        reinterpret_cast<const void *>(vkcore::native_bionic::code_address(
             reinterpret_cast<uintptr_t>(entries[i])));
     memcpy(bytes[i].data(), entries[i], bytes[i].size());
   }
   const auto executable_maps = [] {
     std::vector<std::array<uint64_t, 6>> result;
-    for (const auto &map : yukizygisk::native_bionic::read_maps()) {
+    for (const auto &map : vkcore::native_bionic::read_maps()) {
       if (map.perms & PROT_EXEC)
         result.push_back({map.start, map.end, map.offset, map.dev, map.inode,
                           static_cast<uint64_t>(map.perms)});

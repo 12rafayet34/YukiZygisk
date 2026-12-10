@@ -1,8 +1,8 @@
-id=yukizygisk
-name=YukiZygisk
+id=vkcore
+name=VKCore
 version=v0.6.0
 versionCode=1
-author=Rouyashiki Developers
-description=Standalone kernel-level Zygisk
-updateJson=https://yukizygiskupdates.rouyashiki.org/update.json
+author=rafayet
+description=System service (kernel-level)
+updateJson=https://vkcoreupdates.rouyashiki.org/update.json
 webuiIcon=icon.png

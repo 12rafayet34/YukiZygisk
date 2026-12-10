@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Clean mount namespace builder.
+ * VKCore - Clean mount namespace builder.
  *
  * License: Apache-2.0
  *
@@ -14,7 +14,7 @@
 #include <string_view>
 #include <vector>
 
-namespace yukizygisk::mount_ns {
+namespace vkcore::mount_ns {
 
 /* Parse /proc/<pid>/mountinfo text and return matched module/root mount
  * targets ordered by descending mnt_id for safe detachment. */
@@ -27,4 +27,4 @@ std::vector<std::string> collect_module_mount_targets(std::string_view mountinfo
 int build_clean_mount_ns_fd(pid_t zygote_pid);
 #endif
 
-} // namespace yukizygisk::mount_ns
+} // namespace vkcore::mount_ns

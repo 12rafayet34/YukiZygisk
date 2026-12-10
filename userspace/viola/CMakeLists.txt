@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk - Viola verifier and launcher.
+# VKCore - Viola verifier and launcher.
 # License: Apache-2.0
 # Author: Rouyashiki Developers
 

@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk module post-fs-data entry point.
+# VKCore module post-fs-data entry point.
 #
 # License: Apache-2.0
 #
@@ -25,7 +25,7 @@ if late_load_mode; then
 		exit 0
 	fi
 fi
-BASE_DIR="/data/adb/yukizygisk"
+BASE_DIR="/data/adb/dusk/vkcore"
 LIB_DIR="$BASE_DIR/lib"
 RUN_DIR="$BASE_DIR/run"
 RUNTIME_LOG_DIR="$BASE_DIR/log"
@@ -146,7 +146,7 @@ if ! YZ_STATE_DIR="$BASE_DIR" sh "$MODDIR/diagnostics.sh" prepare-startup \
 	log "could not prepare crash diagnostics"
 fi
 
-log "starting authenticated YukiZygisk core"
+log "starting authenticated VKCore core"
 set -- launch --module-dir "$MODDIR"
 if $LATE_LOAD; then
 	# Keep the stop condition through hashing, LKM relocation and daemon ready.

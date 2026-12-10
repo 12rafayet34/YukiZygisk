@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk - Host tests for checked module ZIP extraction.
+# VKCore - Host tests for checked module ZIP extraction.
 #
 # License: Apache-2.0
 #
@@ -92,7 +92,7 @@ class ModuleIntegrityTests(unittest.TestCase):
             "bin/zygiskd64": b"host fixture, never execute daemon64\n",
             "bin/zygiskd32": b"host fixture, never execute daemon32\n",
             "bin/yzctl": b"host fixture, never execute yzctl\n",
-            "lkm/android16-6.12_yukizygisk.ko": b"kernel fixture\x00\x01\xff",
+            "lkm/android16-6.12_vkcore.ko": b"kernel fixture\x00\x01\xff",
             "lib64/libzygisk.so": b"arm64 core fixture\x00",
             "lib64/libyloader.so": b"arm64 loader fixture\x00",
             "lib64/libyukizncore.so": b"arm64 native fixture\x00",
@@ -237,7 +237,7 @@ class ModuleIntegrityTests(unittest.TestCase):
 
     def test_corrupted_payloads_stop_before_viola(self) -> None:
         for name in (
-            "bin/viola", "lkm/android16-6.12_yukizygisk.ko", "lib64/libzygisk.so",
+            "bin/viola", "lkm/android16-6.12_vkcore.ko", "lib64/libzygisk.so",
             "lib/libyukizncore.so", "webroot/index.html", "action.sh", "module.prop",
             "customize.sh", "late-load.sh", "late-load-common.sh", "viola.manifest", "viola.sig",
         ):

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Root-policy parser fixture tests.
+ * VKCore - Root-policy parser fixture tests.
  *
  * License: Apache-2.0
  *
@@ -39,7 +39,7 @@ void test_ksu_version(uint32_t version, size_t record_size) {
   size_t second = first + record_size;
   memcpy(data.data() + second + 4, "$", 2);
   put_u32(&data, second + 260, 9999);
-  write_bytes("/data/adb/ksu/.allowlist", data);
+  write_bytes("/data/adb/dusk/.allowlist", data);
 
   std::set<uint32_t> uids;
   assert(yzpolicy::parse_ksu_uids(&uids));
@@ -48,13 +48,13 @@ void test_ksu_version(uint32_t version, size_t record_size) {
   assert(uids.count(9999) == 1);
 
   data[0] ^= 0xff;
-  write_bytes("/data/adb/ksu/.allowlist", data);
+  write_bytes("/data/adb/dusk/.allowlist", data);
   uids.clear();
   assert(!yzpolicy::parse_ksu_uids(&uids));
 }
 
 void test_apatch_csv() {
-  std::ofstream file("/data/adb/ap/package_config", std::ios::trunc);
+  std::ofstream file("/data/adb/dusk/package_config", std::ios::trunc);
   assert(file.is_open());
   file << "pkg,exclude,allow,uid,to_uid,sctx\n";
   file << "\"com.example,quoted\",1,0,10411,0,u:r:untrusted_app:s0\n";
@@ -68,7 +68,7 @@ void test_apatch_csv() {
   assert(decisions.at(10411));
   assert(!decisions.at(10420));
 
-  std::ofstream broken("/data/adb/ap/package_config",
+  std::ofstream broken("/data/adb/dusk/package_config",
                        std::ios::app);
   broken << "broken,row\n";
   broken.close();
@@ -80,8 +80,8 @@ void test_apatch_csv() {
 } // namespace
 
 int main() {
-  std::filesystem::create_directories("/data/adb/ksu");
-  std::filesystem::create_directories("/data/adb/ap");
+  std::filesystem::create_directories("/data/adb/dusk");
+  std::filesystem::create_directories("/data/adb/dusk");
   test_ksu_version(2, 776);
   test_ksu_version(4, 784);
   test_apatch_csv();

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Late-load activation status shared by the daemon and yzctl.
+ * VKCore - Late-load activation status shared by the daemon and yzctl.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include "userspace/zygisk/crash_evidence.hpp"
 
 #include <cstddef>
@@ -19,15 +19,15 @@
 #include <sys/system_properties.h>
 #endif
 
-namespace yukizygisk::late_load {
+namespace vkcore::late_load {
 
 // Created by late-load.sh without starting the core; survives a soft reboot.
-inline constexpr char kStateDirectory[] = "/dev/yukizygisk-late-load";
-inline constexpr char kPendingFile[] = "/dev/yukizygisk-late-load/pending";
+inline constexpr char kStateDirectory[] = "/dev/vkcore-late-load";
+inline constexpr char kPendingFile[] = "/dev/vkcore-late-load/pending";
 inline constexpr char kPolicyErrorFile[] =
-    "/dev/yukizygisk-late-load/policy-error";
+    "/dev/vkcore-late-load/policy-error";
 inline constexpr char kLaunchPolicyErrorFile[] =
-    "/dev/yukizygisk-late-load/launch-policy-error";
+    "/dev/vkcore-late-load/launch-policy-error";
 
 struct Status {
   bool active = false;
@@ -101,4 +101,4 @@ inline Status query(bool safe_mode, const yz_runtime_record *records,
           policy_error()};
 }
 
-} // namespace yukizygisk::late_load
+} // namespace vkcore::late_load

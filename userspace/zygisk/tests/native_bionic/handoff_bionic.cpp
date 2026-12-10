@@ -1,6 +1,6 @@
 #include "handoff_control.hpp"
 #include "kernel/feature/native_stub.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include <android/dlext.h>
 #include <cassert>
 #include <cstdio>

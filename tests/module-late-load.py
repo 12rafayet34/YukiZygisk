@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk - Host regression tests for late-load stage ordering and failures.
+# VKCore - Host regression tests for late-load stage ordering and failures.
 #
 # License: Apache-2.0
 #
@@ -43,11 +43,11 @@ class LateLoadTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.module = self.root / "module"
-        self.base = self.root / "data/adb/yukizygisk"
+        self.base = self.root / "data/adb/vkcore"
         self.diagnostics = self.base / "diagnostics"
         self.boot_id = self.root / "kernel-boot-id"
         self.boot_id.write_text("00112233-4455-4677-8899-aabbccddeeff\n")
-        self.state = self.root / "dev/yukizygisk-late-load"
+        self.state = self.root / "dev/vkcore-late-load"
         self.commands = self.root / "commands"
         self.events = self.root / "events"
         self.events.touch()
@@ -64,7 +64,7 @@ class LateLoadTests(unittest.TestCase):
             # Redirect fixed Android locations only; leave control flow intact.
             text = text.replace("/data/adb", str(self.root / "data/adb"))
             text = text.replace(str(cleanup), shlex.quote(str(cleanup)))
-            text = text.replace("/dev/yukizygisk-late-load", str(self.state))
+            text = text.replace("/dev/vkcore-late-load", str(self.state))
             text = text.replace("/proc/modules", str(self.root / "proc-modules"))
             text = text.replace("/system/bin/env", shutil.which("env"))
             (self.module / name).write_text(text)
@@ -79,7 +79,7 @@ case "${4:-}:${5:-}" in
     :) ;;
     *) exit 82 ;;
 esac
-[ ! -f "$fixture/dev/yukizygisk-late-load/pending" ] || $guarded || exit 83
+[ ! -f "$fixture/dev/vkcore-late-load/pending" ] || $guarded || exit 83
 printf 'viola %s\n' "$1" >> "$fixture/events"
 [ ! -e "$fixture/$1.fail" ] || exit 1
 pause_launch() {
@@ -89,7 +89,7 @@ pause_launch() {
 }
 if [ "$1" = launch ]; then
     if [ ! -f "$fixture/allow-diagnostics-failure" ]; then
-        boot="$fixture/data/adb/yukizygisk/diagnostics/current/boot_id"
+        boot="$fixture/data/adb/dusk/vkcore/diagnostics/current/boot_id"
         [ -s "$boot" ] &&
             [ "$(/bin/cat "$boot")" = "$(/bin/cat "$fixture/kernel-boot-id")" ] || {
             echo "Viola started without the current diagnostics boot ID" >&2
@@ -115,7 +115,7 @@ exit 0
         self.write_command(self.module / "bin/yzctl", r'''
 [ "$1" != policy-launch-failed ] || {
     [ ! -f "$fixture/kernel-policy-error" ] ||
-        cp "$fixture/kernel-policy-error" "$fixture/dev/yukizygisk-late-load/launch-policy-error"
+        cp "$fixture/kernel-policy-error" "$fixture/dev/vkcore-late-load/launch-policy-error"
     exit $?
 }
 [ "$1" != policy-refresh ] || {
@@ -126,7 +126,7 @@ exit 0
 [ "$1" != policy-boot ] || {
     echo scan >> "$fixture/policy-scans"
     [ ! -e "$fixture/policy-boot.fail" ] || exit 1
-    config="$fixture/data/adb/yukizygisk/yzconfig.json"
+    config="$fixture/data/adb/dusk/vkcore/yzconfig.json"
     mkdir -p "${config%/*}"
     [ -e "$config" ] || (umask 077 && echo '{}' > "$config")
     exit 0
@@ -137,7 +137,7 @@ exit 0
 }
 [ "$1" != status ] || {
     printf 'query\n' >> "$fixture/status-queries"
-    if [ -f "$fixture/dev/yukizygisk-late-load/pending" ]; then
+    if [ -f "$fixture/dev/vkcore-late-load/pending" ]; then
         echo 'After late-load finishes, manually soft-reboot from KernelSU to activate injection.'
         exit 0
     fi
@@ -154,9 +154,9 @@ cat "$fixture/properties/$1" 2>/dev/null || true
         self.write_command(self.commands / "stat", r'''
 [ "$#" -eq 3 ] && [ "$1" = -c ] && [ "$2" = %u ] || exit 84
 case "$3" in
-    "$fixture/dev/yukizygisk-late-load") cat "$fixture/state-owner" ;;
-    "$fixture/data/adb/yukizygisk"|"$fixture/data/adb/yukizygisk/diagnostics"|\
-    "$fixture/data/adb/yukizygisk/diagnostics/"*) printf '0\n' ;;
+    "$fixture/dev/vkcore-late-load") cat "$fixture/state-owner" ;;
+    "$fixture/data/adb/dusk/vkcore"|"$fixture/data/adb/dusk/vkcore/diagnostics"|\
+    "$fixture/data/adb/dusk/vkcore/diagnostics/"*) printf '0\n' ;;
     *) exit 84 ;;
 esac
 ''')
@@ -406,7 +406,7 @@ exit 99
 
     def test_pending_health_check_never_unloads(self) -> None:
         self.run_stage("late-load.sh")
-        (self.root / "proc-modules").write_text("yukizygisk 123 0 - Live 0\n")
+        (self.root / "proc-modules").write_text("vkcore 123 0 - Live 0\n")
         (self.root / "status.fail").touch()
         self.run_stage("boot-completed.sh")
         lock = self.state / "startup.lock"

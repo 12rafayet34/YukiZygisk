@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Daemon health protocol.
+ * VKCore - Daemon health protocol.
  *
  * License: Apache-2.0
  *
@@ -11,18 +11,18 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace yukizygisk::health {
+namespace vkcore::health {
 
 inline constexpr uint8_t kRequest = 28;
 inline constexpr uint32_t kVersion = 1;
 inline constexpr int kQueryTimeoutMs = 1000;
-inline constexpr char kRecoveryDirectory[] = "/data/adb/yukizygisk/recovery";
+inline constexpr char kRecoveryDirectory[] = "/data/adb/dusk/vkcore/recovery";
 inline constexpr char kEnsureLock[] =
-    "/data/adb/yukizygisk/recovery/ensure.lock";
+    "/data/adb/dusk/vkcore/recovery/ensure.lock";
 
 inline const char *lock_path(uint32_t abi) {
-  return abi == 1 ? "/data/adb/yukizygisk/recovery/daemon32.lock"
-                  : "/data/adb/yukizygisk/recovery/daemon64.lock";
+  return abi == 1 ? "/data/adb/dusk/vkcore/recovery/daemon32.lock"
+                  : "/data/adb/dusk/vkcore/recovery/daemon64.lock";
 }
 
 inline const char *catalog_name(uint32_t abi) {
@@ -84,4 +84,4 @@ inline constexpr char kReady = '1';
 inline constexpr char kFailed = '0';
 inline constexpr char kRebootRequired = 'R';
 
-} // namespace yukizygisk::health
+} // namespace vkcore::health

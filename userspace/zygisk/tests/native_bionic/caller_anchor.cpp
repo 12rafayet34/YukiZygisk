@@ -16,7 +16,7 @@
 #include <string_view>
 #include <utility>
 
-using namespace yukizygisk::native_bionic;
+using namespace vkcore::native_bionic;
 
 static_assert(sizeof(Map{}.inode) >=
               sizeof(std::declval<struct stat>().st_ino));
@@ -266,7 +266,7 @@ LoaderApi mock_api() {
 }
 } // namespace
 
-bool yukizygisk::native_bionic::resolve_loader(const Maps &, LoaderApi &api,
+bool vkcore::native_bionic::resolve_loader(const Maps &, LoaderApi &api,
                                                Failure &failure) {
   if (resolver_error) {
     failure = {Stage::Linker, Error::SymbolUnavailable, 0};

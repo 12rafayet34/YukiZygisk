@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Kernel control boundary for configuration reload regressions.
+ * VKCore - Kernel control boundary for configuration reload regressions.
  *
  * License: Apache-2.0
  *
@@ -9,7 +9,7 @@
 
 #include "kernel/uapi/viola.h"
 #include "kernel/uapi/viola_health.h"
-#include "kernel/uapi/yukizygisk.h"
+#include "kernel/uapi/vkcore.h"
 
 #include <cassert>
 #include <cerrno>
@@ -65,7 +65,7 @@ extern "C" int __wrap_unlinkat(int dir, const char *name, int flags) {
 // A selinuxfs transaction leaves the file offset at zero for the response.
 extern "C" ssize_t __wrap_write(int fd, const void *data, size_t size) {
   const char *mode = std::getenv("YZ_TEST_CONTROL");
-  constexpr char header[] = "# YukiZygisk daemon ";
+  constexpr char header[] = "# VKCore daemon ";
   if (mode && std::strcmp(mode, "identity-installer-write") == 0 &&
       size >= sizeof(header) - 1 && memcmp(data, header, sizeof(header) - 1) == 0)
     ++daemon_generation;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Verify the real kernel loading path before any loading syscall.
+ * VKCore - Verify the real kernel loading path before any loading syscall.
  *
  * License: Apache-2.0
  *

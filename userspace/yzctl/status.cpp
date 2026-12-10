@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Kernel-backed status snapshot for yzctl.
+ * VKCore - Kernel-backed status snapshot for yzctl.
  *
  * License: Apache-2.0
  *
@@ -20,7 +20,7 @@
 
 #include "json.hpp"
 #include "shared/viola/viola.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -42,7 +42,7 @@
 namespace yzctl {
 namespace {
 
-using NativeModule = yukizygisk::native::NativeModule;
+using NativeModule = vkcore::native::NativeModule;
 
 struct RuntimeSnapshot {
   uint32_t capabilities = 0;
@@ -234,7 +234,7 @@ yz_config read_config(const std::string &path) {
   yz_config config{1, 0, 0, 0};
   try {
     json::Value root;
-    if (!yukizygisk::settings::read(path, &root))
+    if (!vkcore::settings::read(path, &root))
       return config;
     const json::Value &yukilinker = root.at("yukilinker");
     if (yukilinker.type == json::Type::Bool)
@@ -330,7 +330,7 @@ scan_native_modules(const std::string &modules_dir) {
     std::string line;
     while (std::getline(manifest, line)) {
       NativeModule module;
-      if (!yukizygisk::native::parse_native_module_line(module_id, base, line,
+      if (!vkcore::native::parse_native_module_line(module_id, base, line,
                                                         &module))
         continue;
       const uint8_t abi = native_module_abi(module.lib_path);
@@ -735,7 +735,7 @@ bool query_status(Host &host, const StatusOptions &options,
   document->root_impl = root_impl_name(root_status);
   document->safe_mode = runtime.safe_mode;
   document->native_modules_disabled = native_modules_disabled;
-  const auto late_load = yukizygisk::late_load::query(
+  const auto late_load = vkcore::late_load::query(
       runtime.safe_mode, runtime.records.data(), runtime.records.size());
   document->late_load = late_load.active;
   document->late_load_pending = late_load.pending;
@@ -755,7 +755,7 @@ bool query_status(Host &host, const StatusOptions &options,
       host.call(YZ_IOCTL_GET_FIXED_POLICY, &document->policy) == 0 &&
       document->policy.version == YZ_FIXED_POLICY_VERSION;
   std::string output = "{\"policy\":" +
-                       json::dump(yukizygisk::fixed_policy::status_json(
+                       json::dump(vkcore::fixed_policy::status_json(
                            document->policy, document->policy_supported)) +
                        ",\"kernel_alive\":true,\"abi\":";
   append_json_string(&output, document->abi);
@@ -889,19 +889,19 @@ bool query_status(Host &host, const StatusOptions &options,
     output += '}';
   }
   output += "],\"crash_evidence\":" +
-            json::dump(yukizygisk::crash::read_evidence(
-                "/data/adb/yukizygisk/diagnostics/current"));
+            json::dump(vkcore::crash::read_evidence(
+                "/data/adb/dusk/vkcore/diagnostics/current"));
   json::Value native_exits = json::Value::array();
   json::Value journals = json::Value::array();
   if (!native_modules_disabled) {
     for (const uint8_t abi : {uint8_t{1}, uint8_t{2}}) {
-      const auto evidence = yukizygisk::crash::read_native_exit_document(
-          "/data/adb/yukizygisk/diagnostics/current", abi);
+      const auto evidence = vkcore::crash::read_native_exit_document(
+          "/data/adb/dusk/vkcore/diagnostics/current", abi);
       for (const auto &item : evidence.exits.a)
         native_exits.push_back(item);
       if (evidence.journal_valid) {
         auto journal =
-            yukizygisk::crash::native_exit_journal_json(evidence.journal);
+            vkcore::crash::native_exit_journal_json(evidence.journal);
         journal["abi_id"] = json::Value(static_cast<double>(abi));
         journal["abi"] = abi_name(abi);
         journals.push_back(journal);
@@ -918,13 +918,13 @@ bool query_status(Host &host, const StatusOptions &options,
             json::dump(kernel_health(host, runtime.capabilities));
   output += ",\"daemon_health\":" + json::dump(daemon_health(host));
   const bool protection =
-      yukizygisk::settings::protection_enabled(options.config_path);
+      vkcore::settings::protection_enabled(options.config_path);
   output += ",\"crash_protection\":";
   output += protection ? "true" : "false";
   output += ",\"suspended_modules\":";
   output +=
-      json::dump(protection ? yukizygisk::crash::suspended_modules(
-                                  "/data/adb/yukizygisk/diagnostics/current")
+      json::dump(protection ? vkcore::crash::suspended_modules(
+                                  "/data/adb/dusk/vkcore/diagnostics/current")
                             : json::Value::array());
   output += '}';
   document->json = std::move(output);

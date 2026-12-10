@@ -9,7 +9,7 @@
 #include <sys/mman.h>
 #include <sys/sysmacros.h>
 
-namespace yukizygisk {
+namespace vkcore {
 namespace {
 bool space(char value) noexcept {
   return value == ' ' || value == '\t' || value == '\n' || value == '\r' ||
@@ -129,4 +129,4 @@ std::vector<MapInfo> MapInfo::Scan(int *error) noexcept {
   return maps;
 }
 
-} // namespace yukizygisk
+} // namespace vkcore

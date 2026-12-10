@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Runtime configuration and native target matching.
+ * VKCore - Runtime configuration and native target matching.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -27,7 +27,7 @@ void yz_config_set_linker_offsets(u64 dlopen_off, u64 dlsym_off)
 {
 	yz_dlopen_off = dlopen_off;
 	yz_dlsym_off = dlsym_off;
-	pr_info("yukizygisk: config: dlopen=0x%llx dlsym=0x%llx set\n",
+	pr_info("vkcore: config: dlopen=0x%llx dlsym=0x%llx set\n",
 		dlopen_off, dlsym_off);
 }
 
@@ -35,7 +35,7 @@ void yz_config_set_compat_linker_offsets(u64 dlopen_off, u64 dlsym_off)
 {
 	yz_dlopen32_off = dlopen_off;
 	yz_dlsym32_off = dlsym_off;
-	pr_info("yukizygisk: config: compat dlopen=0x%llx dlsym=0x%llx set\n",
+	pr_info("vkcore: config: compat dlopen=0x%llx dlsym=0x%llx set\n",
 		dlopen_off, dlsym_off);
 }
 
@@ -52,7 +52,7 @@ static u32 yz_native_target_count;
 void yz_config_set_first_stage_loader(bool enabled)
 {
 	yz_yukilinker_enabled = enabled;
-	pr_info("yukizygisk: config: yukilinker first-stage = %d\n", enabled);
+	pr_info("vkcore: config: yukilinker first-stage = %d\n", enabled);
 }
 
 bool yz_config_native_modules_disabled(void)
@@ -75,7 +75,7 @@ int yz_config_set_native_mode(struct yz_native_mode_cmd *cmd)
 			mutex_unlock(&yz_native_targets_lock);
 			yz_early_native_disable();
 		}
-		pr_info("yukizygisk: config: native modules latched "
+		pr_info("vkcore: config: native modules latched "
 			"disabled=%d\n",
 			yz_native_disabled);
 	}
@@ -135,7 +135,7 @@ int yz_config_set_native_targets(const struct yz_native_targets_cmd *cmd)
 	mutex_unlock(&yz_native_targets_lock);
 	mutex_unlock(&yz_native_mode_lock);
 
-	pr_info("yukizygisk: config: native target count=%u\n",
+	pr_info("vkcore: config: native target count=%u\n",
 		yz_native_target_count);
 	return 0;
 }

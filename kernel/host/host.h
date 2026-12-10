@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Host integration adapter declarations.
+ * VKCore - Host integration adapter declarations.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _YUKIZYGISK_HOST_H
-#define _YUKIZYGISK_HOST_H
+#ifndef _VKCORE_HOST_H
+#define _VKCORE_HOST_H
 
 #include <linux/cred.h>
 #include <linux/types.h>
@@ -74,4 +74,4 @@ int yz_host_install_clean_mnt_ns(u8 abi, pid_t pid, u32 generation,
 				 u64 user_status_ptr);
 void yz_host_mount_exit(void);
 
-#endif /* _YUKIZYGISK_HOST_H */
+#endif /* _VKCORE_HOST_H */

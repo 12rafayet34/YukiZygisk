@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Crash backtrace diagnostics.
+ * VKCore - Crash backtrace diagnostics.
  *
  * License: Apache-2.0
  *
@@ -22,7 +22,7 @@
 #include <string_view>
 #include <vector>
 
-namespace yukizygisk::crash {
+namespace vkcore::crash {
 
 inline constexpr size_t kMaxEvidence = 64;
 inline constexpr size_t kMaxDocument = size_t{512} * 1024;
@@ -101,7 +101,7 @@ inline bool frame_line(std::string_view line, Frame *frame) {
       (line[count] != ' ' && line[count] != '\t'))
     return false;
   line = trim(line.substr(count));
-  constexpr std::string_view prefix = "/data/adb/modules/";
+  constexpr std::string_view prefix = "/data/adb/pmods/";
   if (line.substr(0, prefix.size()) != prefix)
     return false;
   const auto path = line.substr(0, line.find_first_of(" \t("));
@@ -330,4 +330,4 @@ inline json::Value read_evidence(const std::string &directory) {
   return result;
 }
 
-} // namespace yukizygisk::crash
+} // namespace vkcore::crash

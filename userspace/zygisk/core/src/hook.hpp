@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk zygote hook glue.
+ * VKCore zygote hook glue.
  *
  * License: Apache-2.0
  *

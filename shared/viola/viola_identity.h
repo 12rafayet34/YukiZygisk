@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Build identity note shared by Viola protected images
+ * VKCore - Build identity note shared by Viola protected images
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef YUKIZYGISK_VIOLA_IDENTITY_H
-#define YUKIZYGISK_VIOLA_IDENTITY_H
+#ifndef VKCORE_VIOLA_IDENTITY_H
+#define VKCORE_VIOLA_IDENTITY_H
 #include "viola.h"
 #include <viola_build.h>
 #ifndef __has_attribute

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Reproducible offline WebUI dependency assets.
+ * VKCore - Reproducible offline WebUI dependency assets.
  *
  * License: Apache-2.0
  *

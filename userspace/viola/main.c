@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Self-contained core verifier and authenticated launcher.
+ * VKCore - Self-contained core verifier and authenticated launcher.
  *
  * License: Apache-2.0
  *
@@ -9,7 +9,7 @@
 #define _GNU_SOURCE
 #include "kernel/uapi/viola.h"
 #include "kernel/uapi/viola_health.h"
-#include "kernel/uapi/yukizygisk.h"
+#include "kernel/uapi/vkcore.h"
 #include "kernel_config_guard.h"
 #include "module_loader.h"
 #include "recovery.h"
@@ -45,7 +45,7 @@
 #define VIOLA_BOOT_TIMEOUT_MS 30000
 #define VIOLA_ENSURE_TIMEOUT_MS 15000
 #define VIOLA_ENSURE_START_TIMEOUT_MS 5000
-#define VIOLA_BASE "/data/adb/yukizygisk"
+#define VIOLA_BASE "/data/adb/dusk/vkcore"
 
 struct package {
   int dirfd;
@@ -846,19 +846,19 @@ static int execute_daemon(struct package *package, int control, int ready,
     close(fd);
     return -ENAMETOOLONG;
   }
-  snprintf(module_env, sizeof(module_env), "YUKIZYGISK_MODULE_DIR=%s",
+  snprintf(module_env, sizeof(module_env), "VKCORE_MODULE_DIR=%s",
            package->directory);
-  snprintf(control_env, sizeof(control_env), "YUKIZYGISK_CONTROL_FD=%d",
+  snprintf(control_env, sizeof(control_env), "VKCORE_CONTROL_FD=%d",
            control);
-  snprintf(ready_env, sizeof(ready_env), "YUKIZYGISK_READY_FD=%d", ready);
-  snprintf(image_env, sizeof(image_env), "YUKIZYGISK_IMAGE_FD=%d", fd);
+  snprintf(ready_env, sizeof(ready_env), "VKCORE_READY_FD=%d", ready);
+  snprintf(image_env, sizeof(image_env), "VKCORE_IMAGE_FD=%d", fd);
   char *environment[11] = {"PATH=/system/bin:/system/xbin",
                          control_env,
                          ready_env,
                          module_env,
-                         "YUKIZYGISK_CONFIG=" VIOLA_BASE "/yzconfig.json",
-                         "YUKIZYGISK_LOG_DIR=" VIOLA_BASE "/log",
-                         "YUKIZYGISK_MODULES_DIR=/data/adb/modules",
+                         "VKCORE_CONFIG=" VIOLA_BASE "/yzconfig.json",
+                         "VKCORE_LOG_DIR=" VIOLA_BASE "/log",
+                         "VKCORE_MODULES_DIR=/data/adb/pmods",
                          NULL};
   size_t environment_count = 7;
   if (startup_guard.enabled) {
@@ -1008,7 +1008,7 @@ static int launch(struct package *package, int64_t deadline) {
     return runtime;
   struct yz_viola_status status;
   int query = control_open(YZ_PRCTL_CONTROL_OPTION, YZ_PRCTL_CONTROL_MAGIC);
-  int loaded = module_present("yukizygisk");
+  int loaded = module_present("vkcore");
   int result = 0;
   if (loaded < 0) {
     if (query >= 0)

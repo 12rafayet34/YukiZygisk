@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Shared ZN native module manifest helpers.
+ * VKCore - Shared ZN native module manifest helpers.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <unistd.h>
 
@@ -18,7 +18,7 @@
 #include <string_view>
 #include <utility>
 
-namespace yukizygisk::native {
+namespace vkcore::native {
 
 struct NativeModule {
   std::string module_id;
@@ -122,4 +122,4 @@ inline bool parse_native_module_line(const std::string &module_id,
   return true;
 }
 
-} // namespace yukizygisk::native
+} // namespace vkcore::native

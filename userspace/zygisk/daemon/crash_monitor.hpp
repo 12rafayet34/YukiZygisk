@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Crash backtrace diagnostics.
+ * VKCore - Crash backtrace diagnostics.
  *
  * License: Apache-2.0
  *
@@ -12,11 +12,11 @@
 #include "../crash_protection.hpp"
 #include "../daemon_health.hpp"
 #include "../native_exit_evidence.hpp"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <map>
 
-namespace yukizygisk::crash {
+namespace vkcore::crash {
 
 struct Module {
   std::string id;
@@ -133,4 +133,4 @@ private:
   Protection protection_;
 };
 
-} // namespace yukizygisk::crash
+} // namespace vkcore::crash

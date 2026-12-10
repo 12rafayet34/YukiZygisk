@@ -6,7 +6,7 @@ import tempfile
 
 
 root = Path(__file__).resolve().parents[3]
-kernel = root / 'kernel/feature/yukizygisk'
+kernel = root / 'kernel/feature/vkcore'
 if not kernel.exists():
     kernel = root / 'kernel/feature'
 injector = (kernel / 'injector.c').read_text()
@@ -23,7 +23,7 @@ patch = section(injector, '\t\tif (yuki)\n\t\t\tcleanup_fds', '\n\t\tif (yuki) {
 patch_imm = section(injector, 'static void __maybe_unused yz_patch_imm64', '\n/* bionic').replace('__maybe_unused ', '')
 tango_function = section(tango, 'static void yz_tango_bootstrap', '\nstatic bool yz_tango_claim')
 tango_size = re.search(r'#define YZ_TANGO_BOOTSTRAP_SIZE (\d+)',
-                       (root / 'kernel/uapi/yukizygisk.h').read_text()).group(1)
+                       (root / 'kernel/uapi/vkcore.h').read_text()).group(1)
 
 
 fixture = ('''

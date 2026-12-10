@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/uapi/yukizygisk.h"
+#include "kernel/uapi/vkcore.h"
 
 #include <chrono>
 #include <cstddef>
@@ -9,7 +9,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 
-namespace yukizygisk::endpoint {
+namespace vkcore::endpoint {
 
 inline constexpr uint32_t kAbi =
     sizeof(void *) == 8 ? YZ_RUNTIME_ABI_64 : YZ_RUNTIME_ABI_32;
@@ -56,4 +56,4 @@ int connect(Deadline deadline = Clock::now() + std::chrono::seconds(2),
             bool nonblocking = false);
 int listen(Random random = getrandom);
 
-} // namespace yukizygisk::endpoint
+} // namespace vkcore::endpoint

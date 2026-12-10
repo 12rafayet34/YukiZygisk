@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Offline Material Web component registrations.
+ * VKCore - Offline Material Web component registrations.
  *
  * License: Apache-2.0
  *

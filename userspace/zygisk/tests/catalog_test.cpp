@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Module catalog hot-install and fault-isolation tests.
+ * VKCore - Module catalog hot-install and fault-isolation tests.
  *
  * License: Apache-2.0
  *
@@ -22,8 +22,8 @@
 #include <vector>
 
 namespace fs = std::filesystem;
-using yukizygisk::catalog::Catalog;
-using yukizygisk::catalog::Entry;
+using vkcore::catalog::Catalog;
+using vkcore::catalog::Entry;
 
 namespace {
 
@@ -161,7 +161,7 @@ void test_hot_install_and_isolation(const fs::path &base) {
   bool id_changed = false;
   bool content_changed = false;
   const std::string fusehide_sha_v237 =
-      yukizygisk::catalog::sha256(fusehide_bytes_v237);
+      vkcore::catalog::sha256(fusehide_bytes_v237);
   assert(catalog.observe_library_image(fusehide_lib, new_fusehide_st,
                                        fusehide_sha_v237, true, &id_changed,
                                        &content_changed));
@@ -178,7 +178,7 @@ void test_hot_install_and_isolation(const fs::path &base) {
   struct stat lsposed_st{};
   assert(stat(lsposed_lib.c_str(), &lsposed_st) == 0);
   assert(catalog.observe_library_image(
-      lsposed_lib, lsposed_st, yukizygisk::catalog::sha256(lsposed_bytes_v1),
+      lsposed_lib, lsposed_st, vkcore::catalog::sha256(lsposed_bytes_v1),
       true, &id_changed, &content_changed));
   assert(!id_changed && !content_changed);
 
@@ -209,7 +209,7 @@ void test_hot_install_and_isolation(const fs::path &base) {
   struct stat hosts_st{};
   assert(stat(hosts_lib.c_str(), &hosts_st) == 0);
   assert(catalog.observe_library_image(
-      hosts_lib, hosts_st, yukizygisk::catalog::sha256(hosts_bytes_v1), true,
+      hosts_lib, hosts_st, vkcore::catalog::sha256(hosts_bytes_v1), true,
       &id_changed, &content_changed));
   assert(catalog.error() == 0);
   assert(!catalog.reboot_required() && catalog.publish());
@@ -328,15 +328,15 @@ void test_crash_monitor_refresh_identity(const fs::path &base) {
   fs::create_directories(dumps_dir);
   assert(chmod(state_dir.c_str(), 0700) == 0);
   write_bytes(state_dir / "boot_id",
-              std::string(yukizygisk::crash::boot_id()) + "\n", 0600);
+              std::string(vkcore::crash::boot_id()) + "\n", 0600);
 
-  const fs::path mod_root = fs::path("/data/adb/modules") /
+  const fs::path mod_root = fs::path("/data/adb/pmods") /
                             ("yz_catalog_test_" + std::to_string(getpid()));
   fs::remove_all(mod_root);
   const fs::path lib_path = mod_root / "zygisk/arm64-v8a.so";
   write_bytes(lib_path, "ELF-v1-before-hot-install");
 
-  yukizygisk::crash::Monitor monitor(dumps_dir.string());
+  vkcore::crash::Monitor monitor(dumps_dir.string());
   monitor.set_modules(
       {{mod_root.filename().string(), lib_path.string(), {}, true}});
   monitor.start(state_dir.string(), 2);

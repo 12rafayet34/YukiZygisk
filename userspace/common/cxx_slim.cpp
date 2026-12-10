@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk shared C++ runtime shim.
+ * VKCore shared C++ runtime shim.
  *
  * License: Apache-2.0
  *
@@ -16,7 +16,7 @@
 #include <cstddef>
 
 /*
- * Nothing in YukiZygisk demangles symbols. Satisfying this libc++abi reference
+ * Nothing in VKCore demangles symbols. Satisfying this libc++abi reference
  * locally avoids linking the full demangler and unwinder into every target.
  */
 // NOLINTBEGIN

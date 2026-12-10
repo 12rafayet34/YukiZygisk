@@ -63,7 +63,7 @@ See the SDK [lifetime contract](third_party/yukiconnector/third_party/yukilinker
 
 - Viola role 5 identifies the SDK bootstrap. Package paths are
   `lib64/libyloader.so` and `lib/libyloader.so`; Viola deploys the verified
-  images as `/data/adb/yukizygisk/lib/libyloader64.so` and `libyloader32.so`.
+  images as `/data/adb/dusk/vkcore/lib/libyloader64.so` and `libyloader32.so`.
   Both Cores retain their existing Viola roles and filenames.
 - The kernel advertises `YZ_RUNTIME_CAP_NATIVE_LIBC_BOOTSTRAP_V1`; the daemon
   requires it together with endpoint handoff support. Rebuild the LKM,

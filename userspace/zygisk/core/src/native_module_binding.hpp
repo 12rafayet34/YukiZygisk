@@ -3,7 +3,7 @@
 #include <atomic>
 #include <cstdint>
 
-namespace yukizygisk {
+namespace vkcore {
 
 class NativeModuleBinding {
 public:
@@ -28,4 +28,4 @@ private:
   std::atomic<uint64_t> binding_{UINT32_MAX};
 };
 
-} // namespace yukizygisk
+} // namespace vkcore

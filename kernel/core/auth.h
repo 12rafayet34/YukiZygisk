@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Viola process-bound control and payload admission.
+ * VKCore - Viola process-bound control and payload admission.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef YUKIZYGISK_AUTH_H
-#define YUKIZYGISK_AUTH_H
+#ifndef VKCORE_AUTH_H
+#define VKCORE_AUTH_H
 
 #include <linux/types.h>
 

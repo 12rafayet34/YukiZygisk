@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Exercise the production frozen-FD daemon handoff.
+ * VKCore - Exercise the production frozen-FD daemon handoff.
  *
  * License: Apache-2.0
  *
@@ -61,7 +61,7 @@ long fixture_syscall(long number, ...) {
   assert(!!(fcntl(fd, F_GETFD) & FD_CLOEXEC) == (expected_abi == VIOLA_ABI_ARM64));
   int found_image = 0;
   int found_guard = 0;
-  const char prefix[] = "YUKIZYGISK_IMAGE_FD=";
+  const char prefix[] = "VKCORE_IMAGE_FD=";
   for (; *env; ++env) {
     if (!strncmp(*env, YZ_RUNTIME_GUARD_ENV "=", sizeof(YZ_RUNTIME_GUARD_ENV))) {
       struct yz_runtime_guard inherited;

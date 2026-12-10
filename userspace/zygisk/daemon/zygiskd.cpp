@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Standalone daemon.
+ * VKCore - Standalone daemon.
  *
  * License: Apache-2.0
  *
@@ -12,7 +12,7 @@
 #include "exit_history.hpp"
 #include "mount_ns.hpp"
 #include "userspace/zygisk/endpoint.hpp"
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
 #include "log.hpp"
 #endif
 #include "crash_monitor.hpp"
@@ -22,7 +22,7 @@
 #include "kernel/uapi/viola.h"
 #include "native_modules.hpp"
 #include "root_policy.hpp"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include "userspace/zygisk/daemon_state.hpp"
 #include "userspace/zygisk/load_policy.hpp"
 #include "userspace/zygisk/late_load.hpp"
@@ -77,7 +77,7 @@ constexpr int kZnApiVersion3 = 3;
 constexpr int kZnApiVersion4 = 4;
 yz_runtime_guard g_startup_guard{};
 
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
 #define DLOGE(...)                                                             \
   zygiskd::logging::writef(zygiskd::LogLevel::Error,                           \
                            zygiskd::LogSource::Daemon, __VA_ARGS__)
@@ -134,8 +134,8 @@ constexpr char kAbi[] = "unknown";
 
 namespace yzhost {
 
-constexpr char kDefaultModulesDir[] = "/data/adb/modules";
-constexpr char kDefaultConfigPath[] = "/data/adb/yukizygisk/yzconfig.json";
+constexpr char kDefaultModulesDir[] = "/data/adb/pmods";
+constexpr char kDefaultConfigPath[] = "/data/adb/dusk/vkcore/yzconfig.json";
 constexpr char kSystemLibContext[] = "u:object_r:system_lib_file:s0";
 
 std::string g_modules_dir = kDefaultModulesDir;
@@ -164,23 +164,23 @@ bool parse_i32(const char *s, int *out) {
 }
 
 void load_env() {
-  const char *env = getenv("YUKIZYGISK_CONTROL_FD");
+  const char *env = getenv("VKCORE_CONTROL_FD");
   if (env != nullptr && *env != '\0') {
     int inherited_fd = -1;
     if (parse_i32(env, &inherited_fd) && inherited_fd > STDERR_FILENO &&
         fcntl(inherited_fd, F_GETFD) >= 0)
       g_control_fd = inherited_fd;
   }
-  unsetenv("YUKIZYGISK_CONTROL_FD");
+  unsetenv("VKCORE_CONTROL_FD");
 
-  env = getenv("YUKIZYGISK_MODULES_DIR");
+  env = getenv("VKCORE_MODULES_DIR");
   if (env != nullptr && *env != '\0')
     g_modules_dir = env;
 
-  env = getenv("YUKIZYGISK_CONFIG");
+  env = getenv("VKCORE_CONFIG");
   if (env != nullptr && *env != '\0')
     g_config_path = env;
-  env = getenv("YUKIZYGISK_MODULE_DIR");
+  env = getenv("VKCORE_MODULE_DIR");
   if (env != nullptr && *env == '/')
     g_module_dir = env;
 }
@@ -275,7 +275,7 @@ bool lsetfilecon(const std::string &path, const char *context) {
 
 } // namespace yzhost
 
-yukizygisk::catalog::Catalog g_catalog;
+vkcore::catalog::Catalog g_catalog;
 
 struct CachedModuleImage {
   int ro_fd = -1;
@@ -377,7 +377,7 @@ uint64_t current_catalog_cookie() noexcept {
          g_catalog_epoch;
 }
 
-using NativeModule = yukizygisk::native::NativeModule;
+using NativeModule = vkcore::native::NativeModule;
 
 std::vector<NativeModule> g_native_modules;
 std::vector<NativeModule> g_native_targets;
@@ -389,13 +389,13 @@ uint64_t g_poll_timeouts = 0;
 bool have_live_runtime_consumers();
 void retire_companions_for_library(const std::string &path);
 
-yukizygisk::crash::Monitor
+vkcore::crash::Monitor
     g_crash_monitor("/data/tombstones", [](const char *message) {
       DLOGI("crash monitor: %s", message);
     });
 
 int consume_ready_fd() {
-  const char *env = getenv("YUKIZYGISK_READY_FD");
+  const char *env = getenv("VKCORE_READY_FD");
   if (env == nullptr || *env == '\0')
     return -1;
 
@@ -404,7 +404,7 @@ int consume_ready_fd() {
   long fd = strtol(env, &end, 10);
   const bool valid = !errno && end != env && *end == '\0' &&
                      fd > STDERR_FILENO && fd <= INT32_MAX;
-  unsetenv("YUKIZYGISK_READY_FD");
+  unsetenv("VKCORE_READY_FD");
   if (!valid)
     return -1;
   const int flags = fcntl(static_cast<int>(fd), F_GETFD);
@@ -427,12 +427,12 @@ void notify_ready_code(int fd, char byte) {
 }
 
 void notify_ready(int fd, bool ok) {
-  notify_ready_code(fd, ok ? yukizygisk::health::kReady
-                           : yukizygisk::health::kFailed);
+  notify_ready_code(fd, ok ? vkcore::health::kReady
+                           : vkcore::health::kFailed);
 }
 
 bool close_launcher_image(int ready_fd) {
-  const char *env = getenv("YUKIZYGISK_IMAGE_FD");
+  const char *env = getenv("VKCORE_IMAGE_FD");
   if (!env)
     return true;
   errno = 0;
@@ -441,7 +441,7 @@ bool close_launcher_image(int ready_fd) {
   const bool valid = !errno && end != env && *end == '\0' &&
                      fd > STDERR_FILENO && fd <= INT32_MAX &&
                      fd != yzhost::g_control_fd && fd != ready_fd;
-  unsetenv("YUKIZYGISK_IMAGE_FD");
+  unsetenv("VKCORE_IMAGE_FD");
   if (!valid)
     return false;
   struct stat image{};
@@ -523,7 +523,7 @@ pid_t spawn_compat_daemon() {
   auto guard = g_startup_guard;
   // An interrupted activation may leave daemon64 alive. Guard a later compat
   // retry too, without imposing the stop requirement on ordinary recovery.
-  int guarded = !guard.enabled && yukizygisk::late_load::activation_pending()
+  int guarded = !guard.enabled && vkcore::late_load::activation_pending()
       ? yz_runtime_guard_capture(&guard, yz_runtime_property) : 0;
   if (!guarded)
     guarded = yz_runtime_guard_check(&guard, yz_runtime_property);
@@ -568,9 +568,9 @@ pid_t spawn_compat_daemon() {
                   const_cast<char *>("--ready-fd"),
                   ready_text,
                   nullptr};
-  std::string module_env = "YUKIZYGISK_MODULE_DIR=" + module_dir;
-  std::string modules_env = "YUKIZYGISK_MODULES_DIR=" + yzhost::modules_dir();
-  std::string config_env = "YUKIZYGISK_CONFIG=" + yzhost::config_path();
+  std::string module_env = "VKCORE_MODULE_DIR=" + module_dir;
+  std::string modules_env = "VKCORE_MODULES_DIR=" + yzhost::modules_dir();
+  std::string config_env = "VKCORE_CONFIG=" + yzhost::config_path();
   char guard_text[YZ_RUNTIME_GUARD_TEXT];
   yz_runtime_guard_format(&guard, guard_text);
   std::string guard_env = std::string(YZ_RUNTIME_GUARD_ENV "=") + guard_text;
@@ -655,7 +655,7 @@ pid_t spawn_compat_daemon() {
   }
   DLOGI("zygiskd32 spawn pid=%d ready=%u", pid, ok ? 1U : 0U);
   if (!ok)
-    errno = result == yukizygisk::health::kRebootRequired ? EUCLEAN : EIO;
+    errno = result == vkcore::health::kRebootRequired ? EUCLEAN : EIO;
   return pid;
 }
 #endif // #if defined(__LP64__)
@@ -743,7 +743,7 @@ std::vector<NativeModule> scan_native_modules() {
       continue;
     for_each_manifest_line(manifest, [&](const std::string &line) {
       NativeModule m{};
-      if (yukizygisk::native::parse_native_module_line(module_id, base, line,
+      if (vkcore::native::parse_native_module_line(module_id, base, line,
                                                        &m)) {
         if (!g_catalog.frozen() &&
             !yzhost::lsetfilecon(m.lib_path, yzhost::kSystemLibContext))
@@ -753,10 +753,10 @@ std::vector<NativeModule> scan_native_modules() {
               m.target_type == YZ_NATIVE_TARGET_PATH ? "path=" : "name=",
               m.target.c_str(), m.lib_path.c_str(), m.has_companion ? 1 : 0);
         mods.push_back(std::move(m));
-      } else if (!yukizygisk::native::trim_copy(line).empty() &&
-                 yukizygisk::native::trim_copy(line)[0] != '#') {
+      } else if (!vkcore::native::trim_copy(line).empty() &&
+                 vkcore::native::trim_copy(line)[0] != '#') {
         DLOGI("native module: ignored invalid line in %s: %s",
-              module_id.c_str(), yukizygisk::native::trim_copy(line).c_str());
+              module_id.c_str(), vkcore::native::trim_copy(line).c_str());
       }
     });
   }
@@ -829,7 +829,7 @@ bool publish_native_targets() {
 void latch_native_mode() {
   bool configured = false;
   json::Value root;
-  if (yukizygisk::settings::read(yzhost::config_path(), &root)) {
+  if (vkcore::settings::read(yzhost::config_path(), &root)) {
     configured = root.at("disable_native_modules").bool_or(false);
   } else {
     DLOGE("yzconfig: failed to read native module mode: %s", strerror(errno));
@@ -894,7 +894,7 @@ int open_module_path(const char *path, int flags) {
 }
 
 void sync_crash_monitor_modules() {
-  std::vector<yukizygisk::crash::Module> crash_modules;
+  std::vector<vkcore::crash::Module> crash_modules;
   crash_modules.reserve(g_modules.size() + g_native_modules.size());
   for (const auto &module : g_modules)
     crash_modules.push_back({module.name, module.lib_path, {}, true});
@@ -911,9 +911,9 @@ bool rescan_modules(bool initial = false) {
   std::vector<NativeModule> scanned =
       g_native_modules_disabled ? std::vector<NativeModule>{}
                                 : scan_native_modules();
-  std::vector<yukizygisk::catalog::Entry> entries;
+  std::vector<vkcore::catalog::Entry> entries;
   for (const auto &module : modules) {
-    yukizygisk::catalog::Entry entry;
+    vkcore::catalog::Entry entry;
     entry.kind = 1;
     entry.id = module.name;
     entry.library = module.lib_path;
@@ -924,7 +924,7 @@ bool rescan_modules(bool initial = false) {
     const int module_class = native_module_elf_class(module.lib_path);
     if (module_class != ELFCLASS32 && module_class != ELFCLASS64)
       continue;
-    yukizygisk::catalog::Entry entry;
+    vkcore::catalog::Entry entry;
     entry.kind = module_class == kElfClass ? 2 : 3;
     entry.id = module.module_id;
     entry.target_type = module.target_type;
@@ -938,9 +938,9 @@ bool rescan_modules(bool initial = false) {
   std::vector<std::string> changed_libraries;
   const bool catalog_ok =
       initial
-          ? g_catalog.initialize(yukizygisk::health::kRecoveryDirectory,
+          ? g_catalog.initialize(vkcore::health::kRecoveryDirectory,
                                  sizeof(void *) == 8 ? 2 : 1,
-                                 yukizygisk::crash::boot_id(), g_lifetime_lock,
+                                 vkcore::crash::boot_id(), g_lifetime_lock,
                                  have_live_runtime_consumers(), &entries)
           : g_catalog.replace(&entries, &changed_libraries);
   if (!catalog_ok) {
@@ -1024,7 +1024,7 @@ bool read_exact(int fd, void *buf, size_t n) {
   return true;
 }
 
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
 class ClientReader {
 public:
   explicit ClientReader(int fd)
@@ -1235,7 +1235,7 @@ int stage_file_to_memfd(const std::string &path, struct stat *out_stat,
     return -1;
   }
 
-  yukizygisk::catalog::Sha256 hash;
+  vkcore::catalog::Sha256 hash;
   off_t total_read = 0;
   std::vector<uint8_t> buf(size_t{64} * 1024);
   while (true) {
@@ -1289,7 +1289,7 @@ int stage_file_to_memfd(const std::string &path, struct stat *out_stat,
   struct stat after{};
   const bool consistent = fstat(src, &after) == 0 &&
                           total_read == before.st_size &&
-                          yukizygisk::catalog::same_file(before, after);
+                          vkcore::catalog::same_file(before, after);
   if (!consistent) {
     DLOGE("module memfd: source mutated during read path=%s", path.c_str());
     close(src);
@@ -1300,7 +1300,7 @@ int stage_file_to_memfd(const std::string &path, struct stat *out_stat,
 
   struct stat named{};
   const bool settled = stat(path.c_str(), &named) == 0 &&
-                       yukizygisk::catalog::same_file(after, named);
+                       vkcore::catalog::same_file(after, named);
   close(src);
 
   bool identity_changed = false;
@@ -1426,13 +1426,13 @@ bool cached_private_deps_match(const Module &module) {
   if (have_dir != module.cache.have_dir_stat)
     return false;
   if (have_dir &&
-      !yukizygisk::catalog::same_file(module.cache.dir_stat, cur_dir_st))
+      !vkcore::catalog::same_file(module.cache.dir_stat, cur_dir_st))
     return false;
   if (cur_deps.size() != module.cache.private_dep_stats.size())
     return false;
   for (size_t i = 0; i < cur_deps.size(); ++i) {
     if (cur_deps[i].first != module.cache.private_dep_stats[i].first ||
-        !yukizygisk::catalog::same_file(
+        !vkcore::catalog::same_file(
             module.cache.private_dep_stats[i].second, cur_deps[i].second))
       return false;
   }
@@ -1450,7 +1450,7 @@ int acquire_cached_module_memfd(Module &module) {
     return -1;
   }
   if (module.cache.ro_fd >= 0 &&
-      yukizygisk::catalog::same_file(module.cache.source_stat, st) &&
+      vkcore::catalog::same_file(module.cache.source_stat, st) &&
       cached_private_deps_match(module))
     return module.cache.ro_fd;
 
@@ -1487,7 +1487,7 @@ void refresh_cached_module_epochs() {
     struct stat st{};
     if (stat(mod.lib_path.c_str(), &st) != 0 || !S_ISREG(st.st_mode) ||
         st.st_uid != 0 || st.st_size <= 0 ||
-        !yukizygisk::catalog::same_file(mod.cache.source_stat, st) ||
+        !vkcore::catalog::same_file(mod.cache.source_stat, st) ||
         !cached_private_deps_match(mod)) {
       mod.cache.reset();
       bump_catalog_epoch();
@@ -2008,7 +2008,7 @@ bool send_native_companion_connection(int client, uint32_t idx,
   return sent;
 }
 
-yz_config g_yz_config = yukizygisk::config::defaults;
+yz_config g_yz_config = vkcore::config::defaults;
 
 constexpr uint32_t kAidWebviewZygote = 1053;
 uint32_t g_root_owner = YZ_ROOT_OWNER_UAPI_NONE;
@@ -2030,10 +2030,10 @@ uint32_t query_flags(uint32_t uid) {
 }
 
 void read_yzconfig() {
-  yz_config cfg = yukizygisk::config::defaults;
+  yz_config cfg = vkcore::config::defaults;
   json::Value root;
   const bool config_read =
-      yukizygisk::settings::read(yzhost::config_path(), &root);
+      vkcore::settings::read(yzhost::config_path(), &root);
   if (config_read) {
     if (root.contains("yukilinker"))
       cfg.yukilinker = root.at("yukilinker").as_bool() ? 1 : 0;
@@ -2054,7 +2054,7 @@ void read_yzconfig() {
   g_yz_config = cfg;
   g_crash_monitor.set_protection_enabled(
       config_read && root.at("crash_protection").bool_or(false));
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
   zygiskd::logging::set_kernel_mirror(cfg.dmesg_log != 0);
 #endif
 #if defined(__LP64__)
@@ -2064,7 +2064,7 @@ void read_yzconfig() {
 #endif
   DLOGI("yzconfig: yukilinker=%u anonymous_memory=%u denylist_mode=%u "
         "dmesg_log=%u",
-        cfg.yukilinker, yukizygisk::config::anonymous(cfg) ? 1U : 0U,
+        cfg.yukilinker, vkcore::config::anonymous(cfg) ? 1U : 0U,
         cfg.denylist_mode, cfg.dmesg_log);
 }
 
@@ -2078,10 +2078,10 @@ int open_exit_history(yz_exit_history_fd_cmd *command) {
   return yzhost::ctl(YZ_IOCTL_GET_EXIT_HISTORY_FD, command);
 }
 
-yukizygisk::history::Reader g_exit_history(kRuntimeAbi, g_crash_monitor,
+vkcore::history::Reader g_exit_history(kRuntimeAbi, g_crash_monitor,
                                            open_exit_history);
 
-using RuntimeSnapshot = yukizygisk::history::RuntimeSnapshot;
+using RuntimeSnapshot = vkcore::history::RuntimeSnapshot;
 
 RuntimeSnapshot query_runtime_snapshot() {
   RuntimeSnapshot snapshot;
@@ -2115,10 +2115,10 @@ bool have_live_runtime_consumers() {
       });
 }
 
-yukizygisk::crash::NativeExitContext
+vkcore::crash::NativeExitContext
 native_exit_context(const yz_target_exit_event &event,
                     const RuntimeSnapshot &snapshot) {
-  return yukizygisk::history::native_context(event, snapshot);
+  return vkcore::history::native_context(event, snapshot);
 }
 
 bool report_runtime(pid_t pid, uint8_t kind, uint32_t generation,
@@ -2218,7 +2218,7 @@ bool ensure_clean_mount_ns(uint32_t generation) {
     return false;
   }
 
-  const int ns_fd = yukizygisk::mount_ns::build_clean_mount_ns_fd(zygote_pid);
+  const int ns_fd = vkcore::mount_ns::build_clean_mount_ns_fd(zygote_pid);
   if (ns_fd < 0) {
     DLOGE("clean mnt_ns: build failed for zygote pid=%d gen=%u: %s",
           static_cast<int>(zygote_pid), generation, strerror(errno));
@@ -2643,8 +2643,8 @@ bool hyos_control_peer_allowed(int client, pid_t *parent_pid,
   return true;
 }
 
-yukizygisk::health::Snapshot daemon_health_snapshot() {
-  yukizygisk::health::Snapshot snapshot;
+vkcore::health::Snapshot daemon_health_snapshot() {
+  vkcore::health::Snapshot snapshot;
   snapshot.abi = kRuntimeAbi;
   snapshot.pid = static_cast<uint32_t>(getpid());
   snapshot.start_ticks = g_start_ticks;
@@ -2653,13 +2653,13 @@ yukizygisk::health::Snapshot daemon_health_snapshot() {
     snapshot.sampled_boottime_ns =
         static_cast<uint64_t>(now.tv_sec) * 1000000000 +
         static_cast<uint64_t>(now.tv_nsec);
-  snapshot.flags = yukizygisk::health::Ready;
+  snapshot.flags = vkcore::health::Ready;
   g_exit_history.health_snapshot(snapshot);
   g_crash_monitor.health_snapshot(snapshot);
   if (g_catalog.frozen())
-    snapshot.flags |= yukizygisk::health::CatalogFrozen;
+    snapshot.flags |= vkcore::health::CatalogFrozen;
   if (g_catalog.reboot_required())
-    snapshot.flags |= yukizygisk::health::RebootRequired;
+    snapshot.flags |= vkcore::health::RebootRequired;
   snapshot.catalog_error = g_catalog.error();
   if (g_catalog.digest().size() == sizeof(snapshot.catalog_sha256))
     memcpy(snapshot.catalog_sha256, g_catalog.digest().data(),
@@ -2740,7 +2740,7 @@ bool request_uses_catalog(zygiskd::Request request) {
 }
 
 void handle_client(int client) {
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
   const ClientReader reader(client);
   const auto read_client = [&reader](void *buffer, size_t size) {
     return reader.read_exact(buffer, size);
@@ -2960,7 +2960,7 @@ void handle_client(int client) {
     if (!read_client(buf, len))
       break;
     buf[len] = '\0';
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
     struct ucred cr{};
     socklen_t crlen = sizeof(cr);
     if (getsockopt(client, SOL_SOCKET, SO_PEERCRED, &cr, &crlen) == 0)
@@ -2971,7 +2971,7 @@ void handle_client(int client) {
 #endif
     break;
   }
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
   case zygiskd::Request::WriteLog: {
     zygiskd::LogHeader header{};
     if (!read_client(&header, sizeof(header)) || header.length == 0 ||
@@ -3164,7 +3164,7 @@ void handle_client(int client) {
     const bool fixed_active =
         yzhost::ctl(YZ_IOCTL_GET_FIXED_POLICY, &fixed_status) == 0 &&
         fixed_status.active != 0;
-    const bool file_backed_cfg = !yukizygisk::config::anonymous(g_yz_config);
+    const bool file_backed_cfg = !vkcore::config::anonymous(g_yz_config);
 
     if (req.premap_only != 0 &&
         (g_yz_config.yukilinker == 0 || current_catalog_cookie() == 0)) {
@@ -3392,7 +3392,7 @@ void handle_client(int client) {
   }
 }
 
-int bind_listen() { return yukizygisk::endpoint::listen(); }
+int bind_listen() { return vkcore::endpoint::listen(); }
 
 int nl_listen() {
   int fd = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, YZ_NETLINK_PROTO);
@@ -3467,7 +3467,7 @@ bool nl_receive_one(int fd) {
         nlh->nlmsg_len >= NLMSG_LENGTH(sizeof(yz_event))) {
       auto *ev = static_cast<yz_event *>(NLMSG_DATA(nlh));
       if (ev->type == YZ_EV_RELOAD) {
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
         read_yzconfig();
         DLOGI("reload event");
         if (!rescan_modules_for_reload())
@@ -3652,8 +3652,8 @@ void refresh_module_description() {
   if (yzhost::ctl(YZ_IOCTL_GET_RUNTIME, &runtime) != 0 ||
       runtime.count > records.size())
     return;
-  (void)yukizygisk::description::update(
-      module_dir, yukizygisk::description::render(
+  (void)vkcore::description::update(
+      module_dir, vkcore::description::render(
                       viola, runtime, records.data(), runtime.count));
 }
 #endif
@@ -3708,8 +3708,8 @@ int run_daemon() {
     return 1;
   }
 
-  g_start_ticks = yukizygisk::health::process_start_ticks(getpid());
-  g_lifetime_lock = yukizygisk::health::lock_daemon(kRuntimeAbi);
+  g_start_ticks = vkcore::health::process_start_ticks(getpid());
+  g_lifetime_lock = vkcore::health::lock_daemon(kRuntimeAbi);
   if (g_start_ticks == 0 || g_lifetime_lock < 0) {
     DLOGE("daemon lifetime lock unavailable: %s", strerror(errno));
     notify_ready(ready_fd, false);
@@ -3756,7 +3756,7 @@ int run_daemon() {
     notify_ready(ready_fd, false);
     return 1;
   }
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
   read_yzconfig();
 #endif
   yz_root_status_cmd root_status{};
@@ -3776,11 +3776,11 @@ int run_daemon() {
     close(nlfd);
     close(srv);
     notify_ready_code(ready_fd, g_catalog.reboot_required()
-                                    ? yukizygisk::health::kRebootRequired
-                                    : yukizygisk::health::kFailed);
+                                    ? vkcore::health::kRebootRequired
+                                    : vkcore::health::kFailed);
     return 1;
   }
-#if !defined(YUKIZYGISK_RUNTIME_LOG)
+#if !defined(VKCORE_RUNTIME_LOG)
   read_yzconfig();
 #endif
   if (!send_dlopen_offset()) {
@@ -3800,8 +3800,8 @@ int run_daemon() {
       close(nlfd);
       close(srv);
       notify_ready_code(ready_fd, compat_error == EUCLEAN
-                                      ? yukizygisk::health::kRebootRequired
-                                      : yukizygisk::health::kFailed);
+                                      ? vkcore::health::kRebootRequired
+                                      : vkcore::health::kFailed);
       return 1;
     }
   } else {
@@ -3832,7 +3832,7 @@ int run_daemon() {
 #endif // #if defined(__LP64__)
 
   g_startup_guard = {};
-  g_crash_monitor.start("/data/adb/yukizygisk/diagnostics/current",
+  g_crash_monitor.start("/data/adb/dusk/vkcore/diagnostics/current",
                         kRuntimeAbi);
   g_exit_history.start(true);
   g_exit_history.drain(query_runtime_snapshot, cancel_unbound_hyos_sessions);

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Bounded process exit history and runtime health queries.
+ * VKCore - Bounded process exit history and runtime health queries.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -355,7 +355,7 @@ int yz_exit_history_get_fd(void __user *arg)
 		kfree(reader);
 		return fd;
 	}
-	file = anon_inode_getfile("[yukizygisk_exit]", &yz_history_fops, reader,
+	file = anon_inode_getfile("[vkcore_exit]", &yz_history_fops, reader,
 				  O_RDONLY | O_NONBLOCK | O_CLOEXEC);
 	if (IS_ERR(file)) {
 		ret = PTR_ERR(file);

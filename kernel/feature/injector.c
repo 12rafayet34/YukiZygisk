@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - AT_ENTRY injection tasks and Tango runtime admission.
+ * VKCore - AT_ENTRY injection tasks and Tango runtime admission.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -201,7 +201,7 @@ static ssize_t yz_native_report_write(struct file *file,
 		return -EFAULT;
 	report.message[sizeof(report.message) - 1] = 0;
 	if (report.status) {
-		pr_warn("yukizygisk: native bootstrap rejected pid=%d "
+		pr_warn("vkcore: native bootstrap rejected pid=%d "
 			"generation=%u status=%d stage=%u %s\n",
 			current->tgid, owner->generation, report.status,
 			report.stage, report.message);
@@ -237,7 +237,7 @@ static int yz_native_report_fd(u32 generation)
 		return -ENOMEM;
 	owner->process = get_pid(task_tgid(current));
 	owner->generation = generation;
-	fd = anon_inode_getfd("yukizygisk-bootstrap",
+	fd = anon_inode_getfd("vkcore-bootstrap",
 			      &yz_native_report_operations, owner,
 			      O_WRONLY | O_CLOEXEC);
 	if (fd < 0) {
@@ -328,7 +328,7 @@ static int yz_stage_native_stub(unsigned long entry_slot, unsigned long entry,
 		    ? yz_write_stack_at_entry(entry_slot, stub, compat)
 		    : -ECANCELED;
 	if (!error) {
-		pr_info("yukizygisk: native libc bootstrap v1 pid=%d "
+		pr_info("vkcore: native libc bootstrap v1 pid=%d "
 			"generation=%u stub=%lx resolver=%lx\n",
 			current->tgid, generation, stub, parser);
 		return 0;
@@ -429,7 +429,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 		goto out;
 
 	if (!native && yz_tango_is_process()) {
-		pr_info("yukizygisk: Tango host exec pid=%d; waiting for guest "
+		pr_info("vkcore: Tango host exec pid=%d; waiting for guest "
 			"RELRO\n",
 			current->tgid);
 		goto out;
@@ -449,7 +449,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 		    runtime_kind, runtime_abi, tw->native_target_type,
 		    runtime_flags, process, socket_name);
 		if (yz_safemode_is_active()) {
-			pr_info("yukizygisk: injector: safemode active, skip "
+			pr_info("vkcore: injector: safemode active, skip "
 				"native "
 				"pid=%d target=%s\n",
 				current->pid, socket_name);
@@ -489,14 +489,14 @@ static void yz_inject_tw_func(struct callback_head *cb)
 		goto out;
 
 	pr_info(
-	    "yukizygisk: injector: [1a] pid=%d socket=%s AT_ENTRY saved=0x%lx "
+	    "vkcore: injector: [1a] pid=%d socket=%s AT_ENTRY saved=0x%lx "
 	    "stack@0x%lx "
 	    "val=0x%lx %s\n",
 	    current->pid, socket_name, saved, at_entry_uaddr, at_entry_uval,
 	    (at_entry_uaddr && at_entry_uval == saved) ? "MATCH" : "MISMATCH");
 
 	if (at_base && dlopen_off)
-		pr_info("yukizygisk: injector: [2c-2] pid=%d socket=%s "
+		pr_info("vkcore: injector: [2c-2] pid=%d socket=%s "
 			"AT_BASE=0x%lx "
 			"off=0x%llx -> "
 			"dlopen=0x%llx\n",
@@ -510,7 +510,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 		int rerr =
 		    yz_read_stack_at_entry(at_entry_uaddr, &check, compat);
 
-		pr_info("yukizygisk: injector: [1b] pid=%d socket=%s wrote "
+		pr_info("vkcore: injector: [1b] pid=%d socket=%s wrote "
 			"AT_ENTRY@0x%lx=0x%lx "
 			"(put=%d get=%d readback=0x%lx) %s\n",
 			current->pid, socket_name, at_entry_uaddr, saved, werr,
@@ -581,7 +581,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 
 		yz_early_native_packet_init(&early_packet);
 		if (!at_base || (!native && (!dlopen_off || !dlsym_off))) {
-			pr_info("yukizygisk: linker addresses unavailable "
+			pr_info("vkcore: linker addresses unavailable "
 				"pid=%d target=%s; injection skipped\n",
 				current->pid, socket_name);
 			goto out;
@@ -618,7 +618,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 			    native ? VIOLA_ROLE_NATIVE : VIOLA_ROLE_CORE,
 			    compat);
 		if (loader_fd < 0) {
-			pr_info("yukizygisk: injector: [2c-3b] pid=%d "
+			pr_info("vkcore: injector: [2c-3b] pid=%d "
 				"socket=%s stage "
 				"loader "
 				"failed: %d, skipping\n",
@@ -635,7 +635,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 			core_fd = loader_fd; /* dlopen the core directly */
 		}
 		if (yuki && core_fd < 0) {
-			pr_info("yukizygisk: injector: [2c-3b] pid=%d "
+			pr_info("vkcore: injector: [2c-3b] pid=%d "
 				"socket=%s stage "
 				"core failed: %d, skipping\n",
 				current->pid, socket_name, core_fd);
@@ -653,7 +653,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 
 			if (ret < 0 || early_packet.packet_fd < 0 ||
 			    early_packet.packet_fd >= 0xffff) {
-				pr_info("yukizygisk: injector: [2c-3b] pid=%d "
+				pr_info("vkcore: injector: [2c-3b] pid=%d "
 					"socket=%s "
 					"early packet failed: %d\n",
 					current->pid, socket_name, ret);
@@ -672,7 +672,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 				native_policy);
 
 			if (ret < 0) {
-				pr_info("yukizygisk: injector: [2c-3b] pid=%d "
+				pr_info("vkcore: injector: [2c-3b] pid=%d "
 					"socket=%s execmem policy failed: %d\n",
 					current->pid, socket_name, ret);
 				yz_payload_close_fd(loader_fd);
@@ -709,7 +709,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 			       MAP_PRIVATE | MAP_ANONYMOUS, 0);
 		if (IS_ERR_VALUE(stub)) {
 			pr_info(
-			    "yukizygisk: injector: [2c-3b] pid=%d socket=%s "
+			    "vkcore: injector: [2c-3b] pid=%d socket=%s "
 			    "vm_mmap failed: %ld\n",
 			    current->pid, socket_name, (long)stub);
 			yz_payload_close_fd(loader_fd);
@@ -812,7 +812,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 		    copy_to_user((void __user *)(stub + YZ_STUB_ENTRY_STR_OFF),
 				 entry_str, entry_len)) {
 			pr_info(
-			    "yukizygisk: injector: [2c-3b] pid=%d socket=%s stub write failed\n",
+			    "vkcore: injector: [2c-3b] pid=%d socket=%s stub write failed\n",
 			    current->pid, socket_name);
 			vm_munmap(stub, PAGE_SIZE);
 			yz_payload_close_fd(loader_fd);
@@ -843,7 +843,7 @@ static void yz_inject_tw_func(struct callback_head *cb)
 						     redirected_entry, compat)
 			   : -ECANCELED;
 		pr_info(
-		    "yukizygisk: injector: [2c-3b] pid=%d socket=%s abi=%s "
+		    "vkcore: injector: [2c-3b] pid=%d socket=%s abi=%s "
 		    "stub@0x%lx "
 		    "loader_fd=%d "
 		    "core_fd=%d dlopen@0x%lx dlsym@0x%lx -> entry 0x%lx %s\n",

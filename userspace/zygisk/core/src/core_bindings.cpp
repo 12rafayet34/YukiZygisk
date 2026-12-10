@@ -445,7 +445,7 @@ int core_finish_runtime_retirement() noexcept {
     const int status = finish_closed_key();
     return status != 0
                ? status
-               : (yukizygisk::handoff::release_dependencies() ? 0 : EBUSY);
+               : (vkcore::handoff::release_dependencies() ? 0 : EBUSY);
   }
   const int thread_state = runtime_thread_state();
   if (thread_state < 0)
@@ -474,13 +474,13 @@ int core_finish_runtime_retirement() noexcept {
   retirement.busy = false;
   if (core_private_tsd_used())
     return EBUSY;
-  return yukizygisk::handoff::release_dependencies() ? 0 : EBUSY;
+  return vkcore::handoff::release_dependencies() ? 0 : EBUSY;
 }
 
 extern "C" __attribute__((visibility("default"))) bool
 zygisk_adopt_anonymous_image(uintptr_t base, size_t span, void *loader) {
   return core_prepare_runtime_retirement(base, span) &&
-         yukizygisk::handoff::adopt_anonymous_loader(base, span, loader);
+         vkcore::handoff::adopt_anonymous_loader(base, span, loader);
 }
 
 extern "C" int __real_dl_iterate_phdr(int (*)(dl_phdr_info *, size_t, void *),

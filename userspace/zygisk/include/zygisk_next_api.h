@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Zygisk Next native module ABI declarations.
+ * VKCore - Zygisk Next native module ABI declarations.
  *
  * License: Apache-2.0
  *

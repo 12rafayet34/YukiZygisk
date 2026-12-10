@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Isolated libecc SECP521R1 and SHA-512 backend for Viola
+ * VKCore - Isolated libecc SECP521R1 and SHA-512 backend for Viola
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk ArtMethod helper.
+ * VKCore ArtMethod helper.
  *
  * License: Apache-2.0
  *

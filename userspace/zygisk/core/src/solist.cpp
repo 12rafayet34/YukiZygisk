@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk solist/maps helpers.
+ * VKCore solist/maps helpers.
  *
  * License: Apache-2.0
  *
@@ -88,17 +88,17 @@ public:
     return symtab_ != nullptr && strtab_ != nullptr;
   }
 
-  bool init_runtime(const yukizygisk::native_bionic::Maps &maps,
-                    yukizygisk::native_bionic::Failure &failure) {
+  bool init_runtime(const vkcore::native_bionic::Maps &maps,
+                    vkcore::native_bionic::Failure &failure) {
     maps_ = &maps;
     failure_ = &failure;
-    failure = {yukizygisk::native_bionic::Stage::Linker,
-               yukizygisk::native_bionic::Error::InvalidElf, 0};
+    failure = {vkcore::native_bionic::Stage::Linker,
+               vkcore::native_bionic::Error::InvalidElf, 0};
     return find_linker_base() && map_and_parse();
   }
 
   uintptr_t find_exact(const char *name, uint64_t &file_offset) const {
-    using namespace yukizygisk::native_bionic;
+    using namespace vkcore::native_bionic;
     failure_->error = Error::SymbolUnavailable;
     uintptr_t result = 0;
     size_t matches = 0;
@@ -153,7 +153,7 @@ public:
     return result;
   }
 
-  [[nodiscard]] yukizygisk::native_bionic::Object runtime_object() const {
+  [[nodiscard]] vkcore::native_bionic::Object runtime_object() const {
     return {identity_, path_, load_bias_, runtime_base_};
   }
   [[nodiscard]] const char *path() const { return path_; }
@@ -247,7 +247,7 @@ private:
     if (linker_base == 0)
       return false;
 
-    using namespace yukizygisk::native_bionic;
+    using namespace vkcore::native_bionic;
     runtime_base_ = linker_base;
     if (maps_ != nullptr &&
         (linker_base % alignof(ElfW(Ehdr)) != 0 ||
@@ -378,7 +378,7 @@ private:
       if (!S_ISREG(st.st_mode) ||
           !mapped_range(*maps_, runtime_base_, sizeof(ElfW(Ehdr)), PROT_READ,
                         &identity_, &zero)) {
-        failure_->error = yukizygisk::native_bionic::Error::IdentityMismatch;
+        failure_->error = vkcore::native_bionic::Error::IdentityMismatch;
         close(fd);
         return false;
       }
@@ -425,9 +425,9 @@ private:
                ph[i].p_offset % ph[i].p_align !=
                    ph[i].p_vaddr % ph[i].p_align)) ||
              !file_range_valid(ph[i].p_offset, ph[i].p_filesz, map_sz_) ||
-             !yukizygisk::native_bionic::add_address(load_bias_, ph[i].p_vaddr,
+             !vkcore::native_bionic::add_address(load_bias_, ph[i].p_vaddr,
                                                      start) ||
-             !yukizygisk::native_bionic::add_address(start, ph[i].p_memsz,
+             !vkcore::native_bionic::add_address(start, ph[i].p_memsz,
                                                      end)))
           return false;
       }
@@ -479,9 +479,9 @@ private:
   const char *strtab_ = nullptr;
   size_t strtab_sz_ = 0;
   size_t sym_cnt_ = 0;
-  const yukizygisk::native_bionic::Maps *maps_ = nullptr;
-  yukizygisk::native_bionic::Failure *failure_ = nullptr;
-  yukizygisk::native_bionic::Identity identity_;
+  const vkcore::native_bionic::Maps *maps_ = nullptr;
+  vkcore::native_bionic::Failure *failure_ = nullptr;
+  vkcore::native_bionic::Identity identity_;
   uintptr_t runtime_base_ = 0;
 };
 
@@ -592,7 +592,7 @@ bool u_init() {
     return false;
   }
 
-  const auto maps = yukizygisk::MapInfo::Scan();
+  const auto maps = vkcore::MapInfo::Scan();
   const layout::Memory memory{maps};
   void *somain = nullptr, *vdso = nullptr;
   if (!memory.read(head_var, g_solist_head) ||
@@ -1152,7 +1152,7 @@ int name_anonymous_exec() {
 
 } // namespace yuki::solist
 
-namespace yukizygisk::native_bionic {
+namespace vkcore::native_bionic {
 
 bool resolve_loader(const Maps &maps, LoaderApi &api, Failure &failure) {
   api = {};
@@ -1189,4 +1189,4 @@ bool resolve_loader(const Maps &maps, LoaderApi &api, Failure &failure) {
   return true;
 }
 
-} // namespace yukizygisk::native_bionic
+} // namespace vkcore::native_bionic

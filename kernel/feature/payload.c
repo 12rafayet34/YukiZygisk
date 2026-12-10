@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Authenticated payload staging and file descriptor installation.
+ * VKCore - Authenticated payload staging and file descriptor installation.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -55,7 +55,7 @@ int yz_payload_stage_image(const char *path, const char *name,
 	src = yz_file_open(path, O_RDONLY, 0);
 	if (IS_ERR(src)) {
 		yz_host_revert_creds(old_cred);
-		pr_info("yukizygisk: payload: [2c-3b] open %s failed: %ld\n",
+		pr_info("vkcore: payload: [2c-3b] open %s failed: %ld\n",
 			path, PTR_ERR(src));
 		return -ENOENT;
 	}
@@ -86,7 +86,7 @@ int yz_payload_stage_image(const char *path, const char *name,
 
 	if (r != sz) {
 		pr_info(
-		    "yukizygisk: payload: [2c-3b] read %s short: %zd/%lld\n",
+		    "vkcore: payload: [2c-3b] read %s short: %zd/%lld\n",
 		    path, r, (long long)sz);
 		yz_file_close(src, NULL);
 		kvfree(buf);
@@ -107,7 +107,7 @@ int yz_payload_stage_image(const char *path, const char *name,
 	if (IS_ERR(mfd)) {
 		long err = PTR_ERR(mfd);
 
-		pr_info("yukizygisk: payload: [2c-3b] shmem %s failed: %ld\n",
+		pr_info("vkcore: payload: [2c-3b] shmem %s failed: %ld\n",
 			name, err);
 		kvfree(buf);
 		return err;
@@ -121,7 +121,7 @@ int yz_payload_stage_image(const char *path, const char *name,
 	old_cred = NULL;
 	kvfree(buf);
 	if (r != sz) {
-		pr_info("yukizygisk: payload: [2c-3b] write staged %s short: "
+		pr_info("vkcore: payload: [2c-3b] write staged %s short: "
 			"%zd/%lld\n",
 			path, r, (long long)sz);
 		fput(mfd);
@@ -148,7 +148,7 @@ int yz_payload_stage_image(const char *path, const char *name,
 	if (policy_state || yz_fixed_policy_active()) {
 		ret = yz_host_file_load_policy_allow_current(mfd, policy_state);
 		if (ret) {
-			pr_info("yukizygisk: payload: [2c-3b] staged policy "
+			pr_info("vkcore: payload: [2c-3b] staged policy "
 				"allow %s "
 				"failed: %d\n",
 				path, ret);
@@ -160,7 +160,7 @@ int yz_payload_stage_image(const char *path, const char *name,
 	fd_install(fd, mfd); /* consumes the shmem reference */
 
 	pr_info(
-	    "yukizygisk: payload: [2c-3b] staged %s (%lld bytes) -> fd=%d\n",
+	    "vkcore: payload: [2c-3b] staged %s (%lld bytes) -> fd=%d\n",
 	    path, (long long)sz, fd);
 	return fd;
 }
@@ -190,7 +190,7 @@ int yz_payload_stage_file_fd(const char *path,
 	yz_host_revert_creds(old_cred);
 	if (IS_ERR(file)) {
 		pr_info(
-		    "yukizygisk: payload: [2c-3b] open real %s failed: %ld\n",
+		    "vkcore: payload: [2c-3b] open real %s failed: %ld\n",
 		    path, PTR_ERR(file));
 		return PTR_ERR(file);
 	}
@@ -210,7 +210,7 @@ int yz_payload_stage_file_fd(const char *path,
 		    yz_host_file_load_policy_allow_current(file, policy_state);
 		if (ret) {
 			pr_info(
-			    "yukizygisk: payload: [2c-3b] load policy allow %s "
+			    "vkcore: payload: [2c-3b] load policy allow %s "
 			    "failed: %d\n",
 			    path, ret);
 			yz_file_close(file, NULL);
@@ -225,7 +225,7 @@ int yz_payload_stage_file_fd(const char *path,
 	}
 	fd_install(fd, file);
 
-	pr_info("yukizygisk: payload: [2c-3b] staged real %s (%lld bytes) -> "
+	pr_info("vkcore: payload: [2c-3b] staged real %s (%lld bytes) -> "
 		"fd=%d\n",
 		path, (long long)sz, fd);
 	return fd;

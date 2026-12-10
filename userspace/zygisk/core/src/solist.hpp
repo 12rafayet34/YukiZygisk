@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk solist/maps helpers.
+ * VKCore solist/maps helpers.
  *
  * License: Apache-2.0
  *

@@ -43,7 +43,7 @@ extern "C" int __cxa_atexit(void (*)(void *), void *, void *);
 
 void foreign_exit_count(void *count) { ++*static_cast<unsigned *>(count); }
 int exercise_exit_lifecycle(const char *directory) {
-  using namespace yukizygisk;
+  using namespace vkcore;
   exercise_exit_cleanup();
   char path[4096];
   snprintf(path, sizeof(path), "%s/libintegration_missing.so", directory);
@@ -109,7 +109,7 @@ int exercise_exit_lifecycle(const char *directory) {
 yukiplt::OriginalSlot<int (*)()> original;
 int replacement() { return original.load()() + 7; }
 int fork_fixture() {
-  return yukizygisk::plt_lifecycle::fork_process(__real_fork);
+  return vkcore::plt_lifecycle::fork_process(__real_fork);
 }
 int retire_fixture(void *) {
   // An unrelated live Core key must still defer retirement after SDK shutdown.
@@ -117,7 +117,7 @@ int retire_fixture(void *) {
   assert(pthread_key_create(&retained_key, nullptr) == 0);
   zygisk_self_destruct(nullptr, false);
   assert(g_core_retiring && !core_runtime_closed() &&
-         !yukizygisk::linker::ready());
+         !vkcore::linker::ready());
   assert(pthread_key_delete(retained_key) == 0);
   zygisk_self_destruct(nullptr, false);
   return -1;
@@ -148,7 +148,7 @@ void run_pre(bool app) {
   }
 }
 int exercise_adapter(const char *directory) {
-  using namespace yukizygisk;
+  using namespace vkcore;
   plt_lifecycle::ExternalScope external;
   assert(external);
   // The anonymous Core cannot see this registered host provider on its own.
@@ -342,12 +342,12 @@ bool send_mock_fds(int sock, const int *fds, size_t count) {
 }
 
 int bind_mock_endpoint_listener() {
-  const int listener = yukizygisk::endpoint::listen();
+  const int listener = vkcore::endpoint::listen();
   assert(listener >= 0);
   yz_endpoint_state state{};
   state.version = YZ_ENDPOINT_VERSION;
   state.size = sizeof(state);
-  state.abi = yukizygisk::endpoint::kAbi;
+  state.abi = vkcore::endpoint::kAbi;
   state.available = 1;
   state.pid = static_cast<uint32_t>(getpid());
   state.generation = 1;
@@ -379,7 +379,7 @@ int bind_mock_endpoint_listener() {
   hdr.entry_size = sizeof(yz_early_native_packet_entry);
   hdr.endpoint_fd = ep_ro;
   assert(write(pkt, &hdr, sizeof(hdr)) == sizeof(hdr));
-  assert(yukizygisk::endpoint::initialize(pkt, true));
+  assert(vkcore::endpoint::initialize(pkt, true));
   close(pkt);
   return listener;
 }
@@ -430,7 +430,7 @@ void exercise_premap_and_batch(const char *directory) {
       stats.last_include_mask = req.include_mask_only;
 
       zygiskd::ModuleBatchHeader hdr{};
-      const yz_config cfg = yukizygisk::config::defaults;
+      const yz_config cfg = vkcore::config::defaults;
       memcpy(hdr.config_bytes, &cfg, sizeof(cfg));
       hdr.catalog_cookie = 0x13579bdf00000007ULL;
       hdr.total_modules = 2;
@@ -462,7 +462,7 @@ void exercise_premap_and_batch(const char *directory) {
       assert(read_all(client, &req, sizeof(req)));
       ++stats.decision_calls;
       zygiskd::QueryChildDecisionResponse resp{};
-      const yz_config cfg = yukizygisk::config::defaults;
+      const yz_config cfg = vkcore::config::defaults;
       memcpy(resp.config_bytes, &cfg, sizeof(cfg));
       resp.catalog_cookie = 0x13579bdf00000007ULL;
       resp.total_modules = 2;
@@ -502,13 +502,13 @@ void exercise_premap_and_batch(const char *directory) {
              },
              &parent_arg) == 0);
 
-  g_yz_config = yukizygisk::config::defaults;
+  g_yz_config = vkcore::config::defaults;
   g_monitor_zygote_pid = static_cast<uint32_t>(getpid());
   g_monitor_zygote_generation = 3;
   premap_zygote_modules();
   assert(pthread_join(parent_server, nullptr) == 0);
   close(parent_listener);
-  yukizygisk::endpoint::release();
+  vkcore::endpoint::release();
 
   assert(stats.acquire_calls == 1);
   assert(g_premap_initialized && g_premap_slots.size() == 2);
@@ -528,7 +528,7 @@ void exercise_premap_and_batch(const char *directory) {
   if (discard_child == 0) {
     zygisk_discard_preloaded_modules();
     if (!g_premap_slots.empty() || g_premap_initialized ||
-        !yukizygisk::linker::private_images().empty() ||
+        !vkcore::linker::private_images().empty() ||
         control->module_constructors != saved_ctors ||
         control->module_finalizers != saved_dtors)
       _exit(21);
@@ -563,7 +563,7 @@ void exercise_premap_and_batch(const char *directory) {
     run_pre(false);
     assert(pthread_join(child_server, nullptr) == 0);
     close(child_listener);
-    yukizygisk::endpoint::release();
+    vkcore::endpoint::release();
 
     if (g_modules.size() != 2 || stats.decision_calls != 1 ||
         stats.last_include_mask != 1 || stats.last_mask != 2ULL ||
@@ -605,7 +605,7 @@ void exercise_premap_and_batch(const char *directory) {
         fstat(ro_priv, &priv_st) != 0 || priv_st.st_ino == 0)
       _exit(30);
 
-    yukizygisk::linker::Library native_sys;
+    vkcore::linker::Library native_sys;
     if (!native_sys.open(ro_emutls, emutls_path, -1, false, true, false))
       _exit(31);
     void *sym1 = native_sys.symbol("module_pid");
@@ -614,7 +614,7 @@ void exercise_premap_and_batch(const char *directory) {
         !native_sys.close())
       _exit(32);
 
-    yukizygisk::linker::Library zygote_sys;
+    vkcore::linker::Library zygote_sys;
     if (!zygote_sys.open(ro_emutls, emutls_path, -1, true, false, true, true))
       _exit(33);
     void *sym2 = zygote_sys.symbol("module_pid");
@@ -624,7 +624,7 @@ void exercise_premap_and_batch(const char *directory) {
         !zygote_sys.close())
       _exit(34);
 
-    yukizygisk::linker::Library fixed_priv;
+    vkcore::linker::Library fixed_priv;
     if (!fixed_priv.open(ro_priv, priv_path, dep_dir, true, true, true, false))
       _exit(35);
     void *sym3 = fixed_priv.symbol("module_pid");
@@ -633,7 +633,7 @@ void exercise_premap_and_batch(const char *directory) {
         !fixed_priv.close())
       _exit(36);
 
-    yukizygisk::linker::Library zygote_priv;
+    vkcore::linker::Library zygote_priv;
     if (!zygote_priv.open(ro_priv, priv_path, dep_dir, true, true, true, true))
       _exit(37);
     void *sym4 = zygote_priv.symbol("module_pid");
@@ -676,7 +676,7 @@ int exercise_ordinary(const char *directory) {
   fixture_snapshot_fds();
   g_modules.reserve(1);
   for (unsigned rejected : {1U, 0U}) {
-    yukizygisk::plt_lifecycle::ExternalScope external;
+    vkcore::plt_lifecycle::ExternalScope external;
     assert(external);
     control->reject_registration = rejected;
     auto &module = g_modules.emplace_back();

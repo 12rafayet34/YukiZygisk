@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - HyperOS Rust Runtime adapter.
+ * VKCore - HyperOS Rust Runtime adapter.
  *
  * License: Apache-2.0
  *
@@ -13,11 +13,11 @@
 
 #include <cstddef>
 
-namespace yukizygisk::linker {
+namespace vkcore::linker {
 class Library;
 }
 
-namespace yukizygisk::hyos {
+namespace vkcore::hyos {
 
 using OpenControlSessionFn = int (*)();
 using ReportCallbackFn = bool (*)(uint32_t module_index);
@@ -40,4 +40,4 @@ void begin_module_registration(const NativeModuleBinding *binding,
                                const linker::Library *library);
 void end_module_registration();
 
-} // namespace yukizygisk::hyos
+} // namespace vkcore::hyos

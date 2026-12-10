@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - minimal self-contained JSON (value / parse / dump). Extracted
+ * VKCore - minimal self-contained JSON (value / parse / dump). Extracted
  * from the to-be-removed hymo component so config code carries no dependency on
  * it. Header-only; suitable for zygiskd config (yzconfig.json).
  *

@@ -3,7 +3,7 @@
 #include <sys/types.h>
 #include <yukiconnector.hpp>
 
-namespace yukizygisk::plt_lifecycle {
+namespace vkcore::plt_lifecycle {
 
 enum class Access { Install, Recover, Retire, Fork };
 
@@ -57,4 +57,4 @@ bool shutdown() noexcept;
 // These managed entries rely on bionic fork to coordinate the system runtime.
 pid_t fork_process(pid_t (*original)()) noexcept;
 
-} // namespace yukizygisk::plt_lifecycle
+} // namespace vkcore::plt_lifecycle

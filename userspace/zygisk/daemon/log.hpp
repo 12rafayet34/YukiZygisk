@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Standalone userspace logger.
+ * VKCore - Standalone userspace logger.
  *
  * License: Apache-2.0
  *

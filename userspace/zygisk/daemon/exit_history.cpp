@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Kernel process exit history reader.
+ * VKCore - Kernel process exit history reader.
  *
  * License: Apache-2.0
  *
@@ -18,7 +18,7 @@
 #include <ctime>
 #include <limits>
 
-namespace yukizygisk::history {
+namespace vkcore::history {
 namespace {
 uint64_t now_ns() {
   timespec now{};
@@ -333,4 +333,4 @@ void Reader::drain(RuntimeReader runtime, ExitHandler on_exit) {
     monitor_.flush_native();
 }
 
-} // namespace yukizygisk::history
+} // namespace vkcore::history

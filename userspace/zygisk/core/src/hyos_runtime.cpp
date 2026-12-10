@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - HyperOS Rust Runtime adapter.
+ * VKCore - HyperOS Rust Runtime adapter.
  *
  * License: Apache-2.0
  *
@@ -31,7 +31,7 @@
 #include <string_view>
 #include <vector>
 
-namespace yukizygisk::hyos {
+namespace vkcore::hyos {
 namespace {
 
 constexpr char kSpawnerPath[] = "/system_ext/bin/hyos_spawner";
@@ -196,7 +196,7 @@ pid_t replacement_fork() {
   const int control_session =
       g_open_control_session != nullptr ? g_open_control_session() : -1;
   const pid_t result =
-      yukizygisk::plt_lifecycle::fork_process(g_original_fork.load());
+      vkcore::plt_lifecycle::fork_process(g_original_fork.load());
   const int fork_error = errno;
   if (result == 0) {
     g_fork_lock.clear(std::memory_order_release);
@@ -247,9 +247,9 @@ bool restore_runtime_hooks() {
   if (!g_hook_handle.valid())
     return true;
   yukiplt::SlotReport slots[2];
-  const auto error = yukizygisk::plt_lifecycle::unhook(g_hook_handle, slots, 2,
+  const auto error = vkcore::plt_lifecycle::unhook(g_hook_handle, slots, 2,
                                                        &g_restore_diagnostic);
-  yukizygisk::plt_lifecycle::set_recovery(g_recovery, g_hook_handle.valid());
+  vkcore::plt_lifecycle::set_recovery(g_recovery, g_hook_handle.valid());
   if (!error.ok())
     ZLOGE("HyperOS restoration: %s cause=%s errno=%d consumed=%d",
           yukiplt::error_name(error.code),
@@ -279,7 +279,7 @@ bool initialize(OpenControlSessionFn open_control_session,
 
   g_registering_library = nullptr;
 
-  yukizygisk::plt_lifecycle::Operation operation;
+  vkcore::plt_lifecycle::Operation operation;
   if (!operation)
     return false;
   try {
@@ -334,7 +334,7 @@ bool install_registered_hooks() {
   const size_t count = registered_module_count();
   if (!g_available || count == 0)
     return true;
-  yukizygisk::plt_lifecycle::Operation operation;
+  vkcore::plt_lifecycle::Operation operation;
   if (!operation)
     return false;
   if (g_hooks_ready)
@@ -342,7 +342,7 @@ bool install_registered_hooks() {
   if (g_hook_handle.valid() ||
       g_install_diagnostic.stage >= yukiplt::OperationStage::kCommit)
     return false;
-  const auto captured = yukizygisk::plt_lifecycle::capture_maps();
+  const auto captured = vkcore::plt_lifecycle::capture_maps();
   if (!captured.ok()) {
     ZLOGE("HyperOS maps: %s errno=%d", yukiplt::error_name(captured.code),
           captured.sys_errno);
@@ -356,10 +356,10 @@ bool install_registered_hooks() {
        g_original_setcontext.output_address()}};
   yukiplt::SlotReport slots[2];
   auto result = yukiplt::hook_batch_nonnull_named_cached(
-      yukizygisk::plt_lifecycle::maps_cache(), g_target_image, requests, 2,
+      vkcore::plt_lifecycle::maps_cache(), g_target_image, requests, 2,
       slots, &g_install_diagnostic);
   g_hook_handle = std::move(result.handle);
-  yukizygisk::plt_lifecycle::set_recovery(
+  vkcore::plt_lifecycle::set_recovery(
       g_recovery, !result.ok() && g_hook_handle.valid());
   bool control_ready = false;
   if (result.ok() && g_open_control_session != nullptr) {
@@ -389,7 +389,7 @@ bool original_output_allowed(void **output) {
     return true;
   yukiplt::SlotReport slots[2];
   size_t count = 0;
-  if (!yukiplt::query_cached(yukizygisk::plt_lifecycle::maps_cache(),
+  if (!yukiplt::query_cached(vkcore::plt_lifecycle::maps_cache(),
                              g_hook_handle, slots, 2, &count)
            .ok() ||
       count != 2)
@@ -435,4 +435,4 @@ void end_module_registration() {
   g_registering_library = nullptr;
 }
 
-} // namespace yukizygisk::hyos
+} // namespace vkcore::hyos

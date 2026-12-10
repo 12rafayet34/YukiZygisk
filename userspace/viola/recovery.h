@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Authenticated daemon health for explicit Viola recovery.
+ * VKCore - Authenticated daemon health for explicit Viola recovery.
  *
  * License: Apache-2.0
  *
  * Author: Rouyashiki Developers
  */
-#ifndef YUKIZYGISK_VIOLA_RECOVERY_H
-#define YUKIZYGISK_VIOLA_RECOVERY_H
+#ifndef VKCORE_VIOLA_RECOVERY_H
+#define VKCORE_VIOLA_RECOVERY_H
 
 #include <stdint.h>
 

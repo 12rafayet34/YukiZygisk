@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * YukiZygisk - WebUI X host bridge.
+ * VKCore - WebUI X host bridge.
  *
  * Derived from KOWX712/ksu-webui-demo and Kagami's static WebUI bridge.
  *

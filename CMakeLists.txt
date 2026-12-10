@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk - Userspace build entry point for standalone components.
+# VKCore - Userspace build entry point for standalone components.
 #
 # License: Apache-2.0
 #
 # Author: Rouyashiki Developers
 
 cmake_minimum_required(VERSION 3.24)
-project(YukiZygisk VERSION 0.6.0 LANGUAGES C CXX ASM)
+project(VKCore VERSION 0.6.0 LANGUAGES C CXX ASM)
 
 # Drop package artifacts left by releases from before filenames became
 # ABI-explicit. The build script also performs this cleanup before staging.
@@ -18,9 +18,9 @@ file(REMOVE
   "${CMAKE_SOURCE_DIR}/build/out/libyukilinker64.so"
   "${CMAKE_SOURCE_DIR}/build/out/libyukizncore.so")
 
-option(YZ_BUILD_ZYGISKD "Build the standalone YukiZygisk daemon" ON)
-option(YZ_BUILD_YZCTL "Build the standalone YukiZygisk control client" ON)
-option(YZ_BUILD_RUNTIME "Build the YukiZygisk runtime payloads" ON)
+option(YZ_BUILD_ZYGISKD "Build the standalone VKCore daemon" ON)
+option(YZ_BUILD_YZCTL "Build the standalone VKCore control client" ON)
+option(YZ_BUILD_RUNTIME "Build the VKCore runtime payloads" ON)
 option(YZ_BUILD_VIOLA "Build the Viola verifier and launcher" ON)
 set(VIOLA_BUILD_DIR "${CMAKE_SOURCE_DIR}/build/viola" CACHE PATH
     "Prepared Viola public build context")

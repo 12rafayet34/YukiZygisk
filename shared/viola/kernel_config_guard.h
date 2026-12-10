@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Shared running-kernel IKCONFIG scanner.
+ * VKCore - Shared running-kernel IKCONFIG scanner.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
  *
  * Author: Rouyashiki Developers
  */
-#ifndef YUKIZYGISK_KERNEL_CONFIG_GUARD_H
-#define YUKIZYGISK_KERNEL_CONFIG_GUARD_H
+#ifndef VKCORE_KERNEL_CONFIG_GUARD_H
+#define VKCORE_KERNEL_CONFIG_GUARD_H
 
 #include "viola_port.h"
 
@@ -112,4 +112,4 @@ yz_scan_kernel_config(const char *config, size_t size)
 }
 #endif
 
-#endif /* YUKIZYGISK_KERNEL_CONFIG_GUARD_H */
+#endif /* VKCORE_KERNEL_CONFIG_GUARD_H */

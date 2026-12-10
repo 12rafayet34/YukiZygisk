@@ -1,10 +1,10 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# YukiZygisk late-load activation state. Sourced by module boot scripts.
+# VKCore late-load activation state. Sourced by module boot scripts.
 # Author: Rouyashiki Developers
 
 # /dev survives an Android soft reboot, but is cleared by a kernel reboot.
-LATE_LOAD_STATE_DIR="/dev/yukizygisk-late-load"
+LATE_LOAD_STATE_DIR="/dev/vkcore-late-load"
 LATE_LOAD_PENDING="$LATE_LOAD_STATE_DIR/pending"
 LATE_LOAD_ACTIVE="$LATE_LOAD_STATE_DIR/active"
 LATE_LOAD_POLICY_ERROR="$LATE_LOAD_STATE_DIR/policy-error"

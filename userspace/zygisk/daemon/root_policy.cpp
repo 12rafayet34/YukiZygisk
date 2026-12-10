@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Userspace root-policy fallback.
+ * VKCore - Userspace root-policy fallback.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 
 #include "root_policy.hpp"
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
 #include "log.hpp"
 #endif
 
@@ -37,8 +37,8 @@
 namespace yzpolicy {
 namespace {
 
-constexpr char kKsuAllowlist[] = "/data/adb/ksu/.allowlist";
-constexpr char kApatchConfig[] = "/data/adb/ap/package_config";
+constexpr char kKsuAllowlist[] = "/data/adb/dusk/.allowlist";
+constexpr char kApatchConfig[] = "/data/adb/dusk/package_config";
 constexpr uint32_t kKsuAllowlistMagic = 0x7f4b5355U;
 constexpr uint32_t kKsuDefaultProfileUid = 9999U;
 constexpr uint32_t kKsuWebViewZygoteUid = 1053U;
@@ -84,7 +84,7 @@ static_assert(sizeof(yz_policy_cache_entry) == 8);
 #endif
 
 void log_message(const char *fmt, ...) {
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
   char buf[zygiskd::kLogMessageMax + 1];
   const int prefix = snprintf(buf, sizeof(buf), "policy fallback: ");
   if (prefix < 0 || static_cast<size_t>(prefix) >= sizeof(buf))

@@ -12,7 +12,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-namespace yukizygisk::endpoint {
+namespace vkcore::endpoint {
 namespace {
 Mapping runtime;
 
@@ -332,4 +332,4 @@ int listen(Random random) {
   }
   return -1;
 }
-} // namespace yukizygisk::endpoint
+} // namespace vkcore::endpoint

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Kernel exec identity boundary fixtures.
+ * VKCore - Kernel exec identity boundary fixtures.
  *
  * License: Apache-2.0
  *

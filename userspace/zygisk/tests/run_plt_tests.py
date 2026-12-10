@@ -19,7 +19,7 @@ def build_archive(root, build, compiler, flags, export_lifecycle=False):
     adapter = (core / 'linker_runtime.cpp').read_text()
     (build / 'plt_batch.inc').write_text(
         adapter[adapter.index('yukiplt::HookResult hook_batch('):
-                adapter.rindex('} // namespace yukizygisk::linker')])
+                adapter.rindex('} // namespace vkcore::linker')])
     common = [*compiler, '-std=c++17', '-O1', '-g', '-fPIC', '-fexceptions',
               '-pthread', '-DYUKICONNECTOR_STATIC=1', '-DYUKICONNECTOR_HAS_LINKER=0',
               '-DYUKICONNECTOR_HAS_PLT=1', '-DYUKICONNECTOR_HAS_IHOOK=0',
@@ -53,7 +53,7 @@ def build_backend(root, build, compiler, flags):
 #include <memory>
 #include "plt_lifecycle.hpp"
 #include "linker_runtime.hpp"
-namespace yukizygisk::hyos { bool original_output_allowed(void **) { return true; } }
+namespace vkcore::hyos { bool original_output_allowed(void **) { return true; } }
 constexpr int kSuccess = 0, kFailed = 1;
 #define LOGI(...) ((void)0)
 #define LOGE(...) ((void)0)
@@ -63,7 +63,7 @@ extern "C" int fixture_plt_hook(void *base, const char *symbol, void *callback, 
 }
 extern "C" void fixture_recover_plt() { recover_native_plt(); }
 extern "C" bool fixture_retire_plt() {
-  yukizygisk::plt_lifecycle::Operation operation(yukizygisk::plt_lifecycle::Access::Recover);
+  vkcore::plt_lifecycle::Operation operation(vkcore::plt_lifecycle::Access::Recover);
   if (!operation) return false;
   bool ok = true;
   for (auto &binding : g_native_plt)

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Live kernel and authenticated daemon health diagnostics.
+ * VKCore - Live kernel and authenticated daemon health diagnostics.
  *
  * License: Apache-2.0
  *

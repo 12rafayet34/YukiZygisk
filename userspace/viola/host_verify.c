@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Portable host package verification with the production parser.
+ * VKCore - Portable host package verification with the production parser.
  *
  * License: Apache-2.0
  *

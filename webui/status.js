@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * YukiZygisk - WebUI runtime and policy status.
+ * VKCore - WebUI runtime and policy status.
  * Derived from KOWX712/ksu-webui-demo and Kagami's static WebUI.
  * Authors: KOWX712 and Rouyashiki Developers
  */

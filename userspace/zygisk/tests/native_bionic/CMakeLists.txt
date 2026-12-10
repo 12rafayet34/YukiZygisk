@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(YukiZygiskCoreIntegration LANGUAGES C CXX ASM)
+project(VKCoreCoreIntegration LANGUAGES C CXX ASM)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
@@ -70,7 +70,7 @@ foreach(source IN LISTS ordinary_sources)
 endforeach()
 add_library(integration_ordinary_core SHARED ${driver_sources})
 target_compile_definitions(integration_ordinary_core PRIVATE
-    YUKIZYGISK_RUNTIME_LOG=1 YUKIZYGISK_LOG_SOURCE=1)
+    VKCORE_RUNTIME_LOG=1 VKCORE_LOG_SOURCE=1)
 target_include_directories(integration_ordinary_core PRIVATE ${ROOT} ${CORE} ../../include)
 target_compile_options(integration_ordinary_core PRIVATE -UNDEBUG -fexceptions -fno-rtti
     -fvisibility=hidden -fno-stack-protector -fno-c++-static-destructors)

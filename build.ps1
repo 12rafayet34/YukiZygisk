@@ -1,10 +1,10 @@
 #!/usr/bin/env pwsh
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk native Windows build (standalone)
+# VKCore native Windows build (standalone)
 # Usage: .\build.ps1 [-k KMI] [--clean] [--skip-lkm] [-i] [--serial SERIAL] [--help]
 # -k/--kmi: DDK target (default: .ddk-version, currently android16-6.12)
-# --skip-lkm: Reuse existing build/out/lkm/<kmi>_yukizygisk.ko
+# --skip-lkm: Reuse existing build/out/lkm/<kmi>_vkcore.ko
 # -i/--install: Run `ksud module install` after packaging
 # --serial: Optional adb serial when multiple devices are connected
 
@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 
 function Show-Usage {
 	@'
-YukiZygisk native Windows build (standalone)
+VKCore native Windows build (standalone)
 
 Usage:
   .\build.ps1 [options]
@@ -21,7 +21,7 @@ Usage:
 Options:
   -k, --kmi KMI              DDK target/KMI (default: .ddk-version)
   --clean                     Delete CMake build dirs before compiling userspace
-  --skip-lkm                  Reuse existing build/out/lkm/<KMI>_yukizygisk.ko
+  --skip-lkm                  Reuse existing build/out/lkm/<KMI>_vkcore.ko
   -i, --install               Install resulting module zip with `ksud module install`
   --serial SERIAL             adb serial for installation
   --viola-profile PROFILE     official or dev (default: official)
@@ -235,7 +235,7 @@ function Stamp-ModuleProp {
 	$content = $content -replace '^version=.*', "version=$($script:VersionName)"
 	$content = $content -replace '^versionCode=.*', "versionCode=$($script:VersionCode)"
 	if ($script:ViolaProfile -eq 'dev') {
-		$content = $content -replace '^name=.*', 'name=YukiZygisk (Development)'
+		$content = $content -replace '^name=.*', 'name=VKCore (Development)'
 	}
   Set-Content -LiteralPath $Destination -Value $content
 }
@@ -305,8 +305,8 @@ function Strip-AndroidFile {
 
 function Build-KernelLkm {
 	$target = $script:Kmi
-	$kernelSourceKo = Join-Path $script:RepoRoot 'kernel\yukizygisk.ko'
-	$lkmOutput = Join-Path $script:OutDir "lkm\${target}_yukizygisk.ko"
+	$kernelSourceKo = Join-Path $script:RepoRoot 'kernel\vkcore.ko'
+	$lkmOutput = Join-Path $script:OutDir "lkm\${target}_vkcore.ko"
 	New-Item -ItemType Directory -Path (Split-Path -Parent $lkmOutput) -Force | Out-Null
 
 	if ($script:SkipLkm) {
@@ -395,8 +395,8 @@ function Build-Userspace {
 	$buildDirArm64 = Join-Path $script:RepoRoot 'build-win-arm64'
 	$buildDirArmv7 = Join-Path $script:RepoRoot 'build-win-armv7'
 
-	Build-CMakeProject -Name 'YukiZygisk payload + daemon + yzctl (arm64)' -SourceDirectory $script:RepoRoot -BuildDirectory $buildDirArm64 -Abi $script:Abi -Platform 31
-	Build-CMakeProject -Name 'YukiZygisk payload + daemon (armv7)' -SourceDirectory $script:RepoRoot -BuildDirectory $buildDirArmv7 -Abi 'armeabi-v7a' -Platform 31
+	Build-CMakeProject -Name 'VKCore payload + daemon + yzctl (arm64)' -SourceDirectory $script:RepoRoot -BuildDirectory $buildDirArm64 -Abi $script:Abi -Platform 31
+	Build-CMakeProject -Name 'VKCore payload + daemon (armv7)' -SourceDirectory $script:RepoRoot -BuildDirectory $buildDirArmv7 -Abi 'armeabi-v7a' -Platform 31
 
 	New-Item -ItemType Directory -Path $script:OutDir -Force | Out-Null
 	Copy-RequiredFile -Source (Join-Path $buildDirArm64 'userspace/viola/viola') -Destination (Join-Path $script:OutDir 'viola')
@@ -441,7 +441,7 @@ function Stage-Module {
 	$zipDir = Join-Path $script:RepoRoot 'build\package'
 	$moduleTemplate = Join-Path $script:RepoRoot 'module'
 	$webuiSource = Join-Path $script:RepoRoot 'build/webui'
-	$kernelOut = Join-Path $script:OutDir "lkm\${script:Kmi}_yukizygisk.ko"
+	$kernelOut = Join-Path $script:OutDir "lkm\${script:Kmi}_vkcore.ko"
 
 	if (Test-Path -LiteralPath $zipDir) { Remove-Item -LiteralPath $zipDir -Recurse -Force }
 	New-Item -ItemType Directory -Path $zipDir | Out-Null
@@ -485,7 +485,7 @@ function Stage-Module {
 
 function Compress-ModulePackage {
 	param([string]$PackageDir)
-	$zipName = "YukiZygisk-$($script:VersionName)-$($script:Kmi)-$($script:Abi).zip"
+	$zipName = "VKCore-$($script:VersionName)-$($script:Kmi)-$($script:Abi).zip"
 	$zipPath = Join-Path $script:OutDir $zipName
 
 	$tarCommand = Ensure-Command 'tar'
@@ -602,7 +602,7 @@ try {
 	$script:OutDir = Join-Path $script:RepoRoot 'build\out'
 	New-Item -ItemType Directory -Path $script:OutDir -Force | Out-Null
 
-	Write-Host '=== YukiZygisk native Windows build ===' -ForegroundColor Green
+	Write-Host '=== VKCore native Windows build ===' -ForegroundColor Green
 	Write-Host "KMI:        $($script:Kmi)"
 	Write-Host "ABI:        $($script:Abi)"
 	Write-Host "SDK:        $($script:SdkRoot)"

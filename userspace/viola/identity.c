@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Embed the protected image's build identity.
+ * VKCore - Embed the protected image's build identity.
  *
  * License: Apache-2.0
  *

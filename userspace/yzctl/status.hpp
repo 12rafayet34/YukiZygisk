@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Kernel-backed status snapshot for yzctl.
+ * VKCore - Kernel-backed status snapshot for yzctl.
  *
  * License: Apache-2.0
  *
@@ -18,8 +18,8 @@ namespace yzctl {
 class Host;
 
 struct StatusOptions {
-  std::string modules_dir = "/data/adb/modules";
-  std::string config_path = "/data/adb/yukizygisk/yzconfig.json";
+  std::string modules_dir = "/data/adb/pmods";
+  std::string config_path = "/data/adb/dusk/vkcore/yzconfig.json";
 };
 
 struct StatusDocument {

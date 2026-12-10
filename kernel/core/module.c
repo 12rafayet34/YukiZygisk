@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Standalone LKM entry point.
+ * VKCore - Standalone LKM entry point.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -23,7 +23,7 @@
 #include "core/lifecycle.h"
 #include "core/module_sysfs.h"
 #include "host/host.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include <viola.h>
 #include <viola_identity.h>
 
@@ -74,17 +74,17 @@ static bool yz_stage_history_active;
 static bool yz_stage_policy_active;
 static DEFINE_MUTEX(yz_lifecycle_lock);
 
-static void yukizygisk_deactivate_locked(bool skip_bootstrap)
+static void vkcore_deactivate_locked(bool skip_bootstrap)
 {
 	if (yz_stage_bootstrap_active) {
 		if (!skip_bootstrap) {
-			yukizygisk_bootstrap_exit();
+			vkcore_bootstrap_exit();
 			yz_stage_bootstrap_active = false;
 		}
 	}
 	yz_endpoint_invalidate();
 	if (yz_stage_control_active) {
-		yukizygisk_control_exit();
+		vkcore_control_exit();
 		yz_stage_control_active = false;
 	}
 	if (yz_stage_fd_handoff_active) {
@@ -140,28 +140,28 @@ static void yukizygisk_deactivate_locked(bool skip_bootstrap)
 	}
 }
 
-void yukizygisk_bootstrap_fail_closed(void)
+void vkcore_bootstrap_fail_closed(void)
 {
 	mutex_lock(&yz_lifecycle_lock);
-	yukizygisk_deactivate_locked(true);
+	vkcore_deactivate_locked(true);
 	mutex_unlock(&yz_lifecycle_lock);
 }
 
 /* Keep stack-protected code out of the canary setup frame under LTO. */
-static noinline int __init yukizygisk_init(void)
+static noinline int __init vkcore_init(void)
 {
 	int ret;
 
-	pr_info("yukizygisk: standalone LKM initializing\n");
+	pr_info("vkcore: standalone LKM initializing\n");
 
-	pr_info("yukizygisk: init step host\n");
+	pr_info("vkcore: init step host\n");
 	ret = yz_host_init();
 	if (ret) {
-		pr_err("yukizygisk: init step host failed: %d\n", ret);
+		pr_err("vkcore: init step host failed: %d\n", ret);
 		return ret;
 	}
 	yz_stage_host_active = true;
-	pr_info("yukizygisk: init step host done\n");
+	pr_info("vkcore: init step host done\n");
 
 	/* Authentication precedes every business hook. Debug stage masks do
 	 * not bypass the loader check or turn off the control permission gate. */
@@ -182,21 +182,21 @@ static noinline int __init yukizygisk_init(void)
 	yz_load_policy_enable();
 	yz_stage_policy_active = true;
 
-	pr_info("yukizygisk: init step lsm\n");
+	pr_info("vkcore: init step lsm\n");
 	yz_host_lsm_init();
 	yz_stage_lsm_active = true;
-	pr_info("yukizygisk: init step lsm done\n");
+	pr_info("vkcore: init step lsm done\n");
 
 	if (yz_init_stage_mask & YZ_INIT_STAGE_EXEC) {
-		pr_info("yukizygisk: init step exec\n");
+		pr_info("vkcore: init step exec\n");
 		yz_exec_init();
 		yz_stage_exec_active = true;
-		pr_info("yukizygisk: init step exec done\n");
+		pr_info("vkcore: init step exec done\n");
 	} else {
-		pr_info("yukizygisk: init step exec skipped\n");
+		pr_info("vkcore: init step exec skipped\n");
 	}
 	if (yz_init_stage_mask & YZ_INIT_STAGE_EVENTS) {
-		pr_info("yukizygisk: init step events\n");
+		pr_info("vkcore: init step events\n");
 		yz_events_init();
 		yz_stage_events_active = true;
 		if (yz_host_policy_uses_fallback()) {
@@ -206,75 +206,75 @@ static noinline int __init yukizygisk_init(void)
 			yz_events_emit_policy_refresh(status.owner,
 						      YZ_POLICY_REFRESH_ALL);
 		}
-		pr_info("yukizygisk: init step events done\n");
+		pr_info("vkcore: init step events done\n");
 	} else {
-		pr_info("yukizygisk: init step events skipped\n");
+		pr_info("vkcore: init step events skipped\n");
 	}
 	if (yz_init_stage_mask & YZ_INIT_STAGE_LIFECYCLE) {
-		pr_info("yukizygisk: init step lifecycle\n");
+		pr_info("vkcore: init step lifecycle\n");
 		yz_lifecycle_init();
 		yz_stage_lifecycle_active = true;
-		pr_info("yukizygisk: init step lifecycle done\n");
+		pr_info("vkcore: init step lifecycle done\n");
 	} else {
-		pr_info("yukizygisk: init step lifecycle skipped\n");
+		pr_info("vkcore: init step lifecycle skipped\n");
 	}
 	if (yz_init_stage_mask & YZ_INIT_STAGE_FD_HANDOFF) {
-		pr_info("yukizygisk: init step fd_handoff\n");
+		pr_info("vkcore: init step fd_handoff\n");
 		yz_fd_handoff_init();
 		yz_stage_fd_handoff_active = true;
-		pr_info("yukizygisk: init step fd_handoff done\n");
+		pr_info("vkcore: init step fd_handoff done\n");
 	} else {
-		pr_info("yukizygisk: init step fd_handoff skipped\n");
+		pr_info("vkcore: init step fd_handoff skipped\n");
 	}
 
 	{
-		pr_info("yukizygisk: init step control\n");
-		ret = yukizygisk_control_init();
+		pr_info("vkcore: init step control\n");
+		ret = vkcore_control_init();
 		if (ret) {
-			pr_err("yukizygisk: control backend init failed: %d\n",
+			pr_err("vkcore: control backend init failed: %d\n",
 			       ret);
 			goto err_control;
 		}
 		yz_stage_control_active = true;
-		pr_info("yukizygisk: init step control done\n");
+		pr_info("vkcore: init step control done\n");
 	}
 
 	{
-		pr_info("yukizygisk: init step bootstrap\n");
-		ret = yukizygisk_bootstrap_init();
+		pr_info("vkcore: init step bootstrap\n");
+		ret = vkcore_bootstrap_init();
 		if (ret) {
-			pr_err("yukizygisk: bootstrap init failed: %d\n", ret);
+			pr_err("vkcore: bootstrap init failed: %d\n", ret);
 			goto err_bootstrap;
 		}
 		yz_stage_bootstrap_active = true;
-		pr_info("yukizygisk: init step bootstrap done\n");
+		pr_info("vkcore: init step bootstrap done\n");
 	}
 
 	yz_module_sysfs_hide();
 
-	pr_info("yukizygisk: standalone LKM initialized\n");
+	pr_info("vkcore: standalone LKM initialized\n");
 	return 0;
 
 err_bootstrap:
 err_control:
 	mutex_lock(&yz_lifecycle_lock);
-	yukizygisk_deactivate_locked(false);
+	vkcore_deactivate_locked(false);
 	mutex_unlock(&yz_lifecycle_lock);
 	return ret;
 }
 
-static void __exit yukizygisk_exit(void)
+static void __exit vkcore_exit(void)
 {
-	pr_info("yukizygisk: standalone LKM exiting\n");
+	pr_info("vkcore: standalone LKM exiting\n");
 
 	/*
 	 * The guard enters fail-close through yz_lifecycle_lock. Cancel it before
 	 * taking that lock so module exit cannot wait on a worker waiting on us.
 	 */
-	yukizygisk_bootstrap_exit();
+	vkcore_bootstrap_exit();
 	mutex_lock(&yz_lifecycle_lock);
 	yz_stage_bootstrap_active = false;
-	yukizygisk_deactivate_locked(true);
+	vkcore_deactivate_locked(true);
 	mutex_unlock(&yz_lifecycle_lock);
 	/* Module and SRCU references drop before callback epilogues return. */
 	synchronize_rcu_tasks();
@@ -291,15 +291,15 @@ static __attribute__((no_stack_protector)) int __init yz_init_early(void)
 	__stack_chk_guard = canary & CANARY_MASK;
 
 	/* Let the compiler preserve registers and the int(void) CFI type. */
-	return yukizygisk_init();
+	return vkcore_init();
 }
 
 module_init(yz_init_early);
 #else
-module_init(yukizygisk_init);
+module_init(vkcore_init);
 #endif
-module_exit(yukizygisk_exit);
+module_exit(vkcore_exit);
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Rouyashiki Developers");
-MODULE_DESCRIPTION("Standalone YukiZygisk kernel LKM");
+MODULE_DESCRIPTION("Standalone VKCore kernel LKM");

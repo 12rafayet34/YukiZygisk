@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 #
-# YukiZygisk - Installation package SHA-256 integrity metadata.
+# VKCore - Installation package SHA-256 integrity metadata.
 # License: Apache-2.0
 # Author: Rouyashiki Developers
 """Generate corruption checks for a final module directory, without signing it."""

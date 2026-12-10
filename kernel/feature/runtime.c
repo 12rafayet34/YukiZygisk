@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Generation-bound runtime records and process ABI tracking.
+ * VKCore - Generation-bound runtime records and process ABI tracking.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -25,7 +25,7 @@
 
 #include "api.h"
 #include "internal.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 struct yz_runtime_slot {
 	struct hlist_node pid_node;

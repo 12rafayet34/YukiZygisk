@@ -71,7 +71,7 @@ static int yz_fixed_check_access_locked(struct selinux_policy *policy,
 		yz_fixed_policy_missing(sname, tname, class_name,
 					required & ~decision.allowed);
 		pr_warn_ratelimited(
-		    "yukizygisk: fixed policy missing src=%s tgt=%s class=%s "
+		    "vkcore: fixed policy missing src=%s tgt=%s class=%s "
 		    "av=0x%x\n",
 		    sname, tname, class_name, required & ~decision.allowed);
 		return -EACCES;

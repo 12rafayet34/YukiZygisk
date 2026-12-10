@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace yukizygisk::linker {
+namespace vkcore::linker {
 
 bool initialize() noexcept;
 bool ready() noexcept;
@@ -98,4 +98,4 @@ yukiplt::HookResult hook_batch(yukiplt::MapsCache &cache,
                                size_t count, yukiplt::SlotReport *reports,
                                yukiplt::OperationDiagnostic *diagnostic);
 
-} // namespace yukizygisk::linker
+} // namespace vkcore::linker

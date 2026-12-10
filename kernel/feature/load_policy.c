@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Owned load-policy leases, deferred restoration and health.
+ * VKCore - Owned load-policy leases, deferred restoration and health.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -305,7 +305,7 @@ static void yz_policy_restore(struct yz_policy_state *policy)
 						 : YZ_HEALTH_POLICY_MODULE;
 	yz_policy_health.last_restore_boottime = ktime_get_boottime_ns();
 	spin_unlock_irqrestore(&yz_policy_health_lock, flags);
-	pr_err_ratelimited("yukizygisk: load policy restore pending kind=%u "
+	pr_err_ratelimited("vkcore: load policy restore pending kind=%u "
 			   "source=%u target=%u err=%d\n",
 			   policy->kind, policy->state.src_type,
 			   policy->state.tgt_type, ret);

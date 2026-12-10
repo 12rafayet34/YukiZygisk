@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Live kernel and authenticated daemon health diagnostics.
+ * VKCore - Live kernel and authenticated daemon health diagnostics.
  *
  * License: Apache-2.0
  *
@@ -9,12 +9,12 @@
 
 #include "health.hpp"
 #include "host.hpp"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include "userspace/zygisk/daemon_health_client.hpp"
 
 namespace yzctl {
 namespace {
-namespace health = yukizygisk::health;
+namespace health = vkcore::health;
 const char *availability_name(health::Availability value) {
   switch (value) {
   case health::Availability::Available:

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * YukiZygisk - Host mount namespace cleanup adapter declarations.
+ * VKCore - Host mount namespace cleanup adapter declarations.
  *
  * Derived from YukiSU kernel_umount helpers.
  *
@@ -8,8 +8,8 @@
  *
  * Author: Rouyashiki Developers
  */
-#ifndef _YUKIZYGISK_HOST_MOUNT_H
-#define _YUKIZYGISK_HOST_MOUNT_H
+#ifndef _VKCORE_HOST_MOUNT_H
+#define _VKCORE_HOST_MOUNT_H
 
 #include <linux/types.h>
 
@@ -21,4 +21,4 @@ int yz_host_install_clean_mnt_ns(u8 abi, pid_t pid, u32 generation,
 				 u64 user_status_ptr);
 void yz_host_mount_exit(void);
 
-#endif /* _YUKIZYGISK_HOST_MOUNT_H */
+#endif /* _VKCORE_HOST_MOUNT_H */

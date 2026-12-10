@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Root-implementation agnostic host adapter.
+ * VKCore - Root-implementation agnostic host adapter.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -26,34 +26,34 @@ int yz_host_init(void)
 {
 	int ret;
 
-	pr_info("yukizygisk: host step runtime\n");
+	pr_info("vkcore: host step runtime\n");
 	ret = yz_host_runtime_init();
 	if (ret) {
-		pr_err("yukizygisk: host runtime init failed: %d\n", ret);
+		pr_err("vkcore: host runtime init failed: %d\n", ret);
 		return ret;
 	}
-	pr_info("yukizygisk: host step runtime done\n");
+	pr_info("vkcore: host step runtime done\n");
 
-	pr_info("yukizygisk: host step policy\n");
+	pr_info("vkcore: host step policy\n");
 	ret = yz_host_policy_init();
 	if (ret) {
-		pr_err("yukizygisk: host policy init failed: %d\n", ret);
+		pr_err("vkcore: host policy init failed: %d\n", ret);
 		yz_host_runtime_exit();
 		return ret;
 	}
-	pr_info("yukizygisk: host step policy done\n");
+	pr_info("vkcore: host step policy done\n");
 
-	pr_info("yukizygisk: host step privileged creds\n");
+	pr_info("vkcore: host step privileged creds\n");
 	yz_priv_cred = yz_prepare_creds();
 	if (!yz_priv_cred) {
-		pr_err("yukizygisk: prepare privileged creds failed\n");
+		pr_err("vkcore: prepare privileged creds failed\n");
 		yz_host_policy_exit();
 		yz_host_runtime_exit();
 		return -ENOMEM;
 	}
-	pr_info("yukizygisk: host step privileged creds done\n");
+	pr_info("vkcore: host step privileged creds done\n");
 
-	pr_info("yukizygisk: host root=%s mask=0x%x policy=%s\n",
+	pr_info("vkcore: host root=%s mask=0x%x policy=%s\n",
 		yz_host_root_name(), yz_root_mask,
 		yz_host_root_allows_policy() ? "available" : "unavailable");
 	return 0;

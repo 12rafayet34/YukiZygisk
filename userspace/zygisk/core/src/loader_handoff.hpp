@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <dlfcn.h>
 
-namespace yukizygisk::handoff {
+namespace vkcore::handoff {
 
 struct Result {
   bool complete = false;
@@ -56,6 +56,6 @@ bool owns_core_reference();
 void *take_core_reference();
 bool close_loader_reference();
 
-} // namespace yukizygisk::handoff
+} // namespace vkcore::handoff
 
 extern "C" bool zygisk_adopt_bootstrap_handles(void *core, void *loader);

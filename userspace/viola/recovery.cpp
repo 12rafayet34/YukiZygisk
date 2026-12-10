@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Authenticated daemon health for explicit Viola recovery.
+ * VKCore - Authenticated daemon health for explicit Viola recovery.
  *
  * License: Apache-2.0
  *
@@ -9,7 +9,7 @@
 #include "recovery.h"
 #include "userspace/zygisk/daemon_health_client.hpp"
 
-namespace health = yukizygisk::health;
+namespace health = vkcore::health;
 
 int viola_recovery_lock(void) {
   const int directory = health::open_recovery_directory();

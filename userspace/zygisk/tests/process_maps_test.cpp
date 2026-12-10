@@ -65,7 +65,7 @@ int main() {
       input =
           "1000-2000 r--p 00000012 08:01 42    " + path + (newline ? "\n" : "");
       int error = -1;
-      auto maps = yukizygisk::MapInfo::Scan(&error);
+      auto maps = vkcore::MapInfo::Scan(&error);
       assert(error == 0 && maps.size() == 1);
       const auto &map = maps[0];
       assert(map.start == 0x1000 && map.end == 0x2000 &&
@@ -86,28 +86,28 @@ int main() {
   for (const char *line : invalid) {
     input = std::string("100-200 rw-p 0 00:00 0\n") + line;
     int error = 0;
-    assert(yukizygisk::MapInfo::Scan(&error).empty() && error == EINVAL);
+    assert(vkcore::MapInfo::Scan(&error).empty() && error == EINVAL);
   }
   input = "1000-3000 rw-p 0 00:00 0\n2000-4000 rw-p 0 00:00 0";
   int error = 0;
-  assert(yukizygisk::MapInfo::Scan(&error).empty() && error == EINVAL);
+  assert(vkcore::MapInfo::Scan(&error).empty() && error == EINVAL);
   input = "1000-2000 rw-p 0 00:00 0 /path";
   input.append(1, '\0');
   input += "tail";
-  assert(yukizygisk::MapInfo::Scan(&error).empty() && error == EINVAL);
+  assert(vkcore::MapInfo::Scan(&error).empty() && error == EINVAL);
   input = "1000-2000 rw-p 0 00:00 0 /path";
   allocation_failure = true;
-  auto failed = yukizygisk::MapInfo::Scan(&error);
+  auto failed = vkcore::MapInfo::Scan(&error);
   allocation_failure = false;
   assert(failed.empty() && error == ENOMEM);
   open_failure = true;
-  assert(yukizygisk::MapInfo::Scan(&error).empty() && error == EACCES);
+  assert(vkcore::MapInfo::Scan(&error).empty() && error == EACCES);
   open_failure = false;
   input += '\n';
   read_offset = 0;
   read_failure = true;
-  assert(yukizygisk::MapInfo::Scan(&error).empty() && error == EIO);
+  assert(vkcore::MapInfo::Scan(&error).empty() && error == EIO);
   read_failure = false;
-  assert(yukizygisk::MapInfo::Scan(&error).size() == 1 && error == 0);
+  assert(vkcore::MapInfo::Scan(&error).size() == 1 && error == 0);
   puts("process maps parsing and failure handling passed");
 }

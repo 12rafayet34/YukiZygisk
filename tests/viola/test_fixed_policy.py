@@ -426,15 +426,15 @@ int main(void) {
             self.assertNotIn('$target', rules)
             self.assertNotIn('"self"', rules)
             self.assertIn('{ "domain", "domain", "process", "execmem" },', rules)
-            self.assertIn('{ "domain", "yukizygisk_file", "file", "execute" },', rules)
+            self.assertIn('{ "domain", "vkcore_file", "file", "execute" },', rules)
             self.assertIn('{ "domain", "$daemon", "unix_stream_socket", "setopt" },', rules)
             self.assertIn('"allow domain domain process execmem",', native.read_text())
 
     def test_boot_record_validation_and_boot_id(self):
         root = Path(__file__).resolve().parents[2]
         state = (root / 'kernel/feature/fixed_policy.c').read_text()
-        self.assertIn('#define YZ_POLICY_PRIMARY "/data/adb/yukizygisk/policy/boot"', state)
-        self.assertNotIn('/dev/yukizygisk-policy', state)
+        self.assertIn('#define YZ_POLICY_PRIMARY "/data/adb/dusk/vkcore/policy/boot"', state)
+        self.assertNotIn('/dev/vkcore-policy', state)
 
         def function(source, signature):
             start = source.index(signature)

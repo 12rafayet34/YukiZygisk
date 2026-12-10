@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-/* Carry tiann/KernelSU's original-type cache across a YukiZygisk policy update. */
+/* Carry tiann/KernelSU's original-type cache across a VKCore policy update. */
 #include <linux/module.h>
 #include <linux/version.h>
 
@@ -76,11 +76,11 @@ void yz_ksu_policy_bind(void)
 	}
 
 	advance_types = (typeof(advance_types))address;
-	pr_info("yukizygisk: temporary SELinux policy synchronizes KernelSU original types (%s)\n",
+	pr_info("vkcore: temporary SELinux policy synchronizes KernelSU original types (%s)\n",
 		ksu_module ? module_name(ksu_module) : "built-in");
 	return;
 unavailable:
-	pr_info("yukizygisk: KernelSU original-type callback unavailable\n");
+	pr_info("vkcore: KernelSU original-type callback unavailable\n");
 }
 
 void yz_ksu_policy_unbind(void)

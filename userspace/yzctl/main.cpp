@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Standalone control command line client.
+ * VKCore - Standalone control command line client.
  *
  * License: Apache-2.0
  *
@@ -14,7 +14,7 @@
 #include "userspace/zygisk/late_load.hpp"
 #include "userspace/zygisk/settings.hpp"
 
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -56,22 +56,22 @@ bool option_value(int argc, char **argv, int *index, const char *name,
 }
 
 void print_policy_reboot_notice() {
-  if (yukizygisk::fixed_policy::reboot_required())
+  if (vkcore::fixed_policy::reboot_required())
     puts("  SELinux: previously loaded fixed rules may still apply. "
          "Fully reboot to clear them.");
 }
 
 int unavailable_status(bool json_output, bool deferred,
                        const std::string &error) {
-  const std::string policy_error = yukizygisk::late_load::policy_error();
+  const std::string policy_error = vkcore::late_load::policy_error();
   const bool waiting = deferred && policy_error.empty();
   const auto &failure = deferred ? policy_error : error;
   if (json_output) {
     auto status = json::Value::object();
     status["kernel_alive"] = false;
-    status["late_load"] = deferred || yukizygisk::late_load::active();
+    status["late_load"] = deferred || vkcore::late_load::active();
     status["late_load_pending"] = deferred;
-    status["policy"] = yukizygisk::fixed_policy::status_json({}, false);
+    status["policy"] = vkcore::fixed_policy::status_json({}, false);
     if (!policy_error.empty())
       status["late_load_error"] = policy_error;
     if (!waiting)
@@ -79,9 +79,9 @@ int unavailable_status(bool json_output, bool deferred,
     puts(json::dump(status).c_str());
   } else {
     if (!policy_error.empty())
-      printf("YukiZygisk status\n  Late-load: %s\n", policy_error.c_str());
+      printf("VKCore status\n  Late-load: %s\n", policy_error.c_str());
     if (waiting)
-      puts("YukiZygisk status\n"
+      puts("VKCore status\n"
            "  Late-load: core activation deferred.\n"
            "  After late-load finishes, manually "
            "soft-reboot from KernelSU to activate injection.");
@@ -122,7 +122,7 @@ int status_command(int argc, char **argv) {
   std::string error;
   if (!host.open(&error)) {
     const bool deferred =
-        errno == ENODEV && yukizygisk::late_load::activation_pending();
+        errno == ENODEV && vkcore::late_load::activation_pending();
     return unavailable_status(json, deferred, error);
   }
 
@@ -133,7 +133,7 @@ int status_command(int argc, char **argv) {
   if (json) {
     puts(status.json.c_str());
   } else {
-    printf("YukiZygisk status\n"
+    printf("VKCore status\n"
            "  Kernel control: available\n"
            "  ABI: %s\n"
            "  Root implementation: %s\n"
@@ -150,14 +150,14 @@ int status_command(int argc, char **argv) {
                : std::to_string(status.native_modules).c_str());
     std::string policy_error;
     if (status.policy_supported && status.policy.error) {
-      policy_error = yukizygisk::fixed_policy::error_message(status.policy);
+      policy_error = vkcore::fixed_policy::error_message(status.policy);
       puts(policy_error.c_str());
       if (status.late_load_pending)
         puts("  Late-load activation is pending until the policy error is "
              "resolved.");
     } else {
       if (status.policy_supported && status.policy.missing_av)
-        puts(yukizygisk::fixed_policy::denial_message(status.policy).c_str());
+        puts(vkcore::fixed_policy::denial_message(status.policy).c_str());
       if (status.late_load_pending && status.late_load_error.empty())
         puts("  Late-load mode: please soft-reboot Android to complete injection.");
     }
@@ -180,7 +180,7 @@ int reload_command(int argc, bool allow_deferred = false) {
     // Pending can survive an interrupted launch with a ready daemon. Only an
     // absent core may defer a saved configuration; a live one needs reload.
     if (allow_deferred && errno == ENODEV &&
-        yukizygisk::late_load::activation_pending()) {
+        vkcore::late_load::activation_pending()) {
       puts("Runtime configuration saved. It applies when late-load activates.");
       return 0;
     }
@@ -191,7 +191,7 @@ int reload_command(int argc, bool allow_deferred = false) {
     fprintf(stderr, "yzctl: kernel reload failed: %s\n", strerror(errno));
     return 1;
   }
-  puts("YukiZygisk reload signalled");
+  puts("VKCore reload signalled");
   return 0;
 }
 
@@ -208,8 +208,8 @@ int ensure_daemon_command(int argc, char **argv) {
     fprintf(stderr, "yzctl: ensure-daemon requires root\n");
     return 1;
   }
-  if (yukizygisk::late_load::activation_pending()) {
-    const auto reason = yukizygisk::late_load::policy_error();
+  if (vkcore::late_load::activation_pending()) {
+    const auto reason = vkcore::late_load::policy_error();
     if (!reason.empty()) {
       fprintf(stderr, "%s\n", reason.c_str());
       return 1;
@@ -218,10 +218,10 @@ int ensure_daemon_command(int argc, char **argv) {
                     "soft-reboot from KernelSU after late-load finishes\n");
     return 1;
   }
-  char path[] = "/data/adb/modules/yukizygisk/bin/viola";
+  char path[] = "/data/adb/pmods/vkcore/bin/viola";
   char operation[] = "ensure";
   char module_option[] = "--module-dir";
-  char module[] = "/data/adb/modules/yukizygisk";
+  char module[] = "/data/adb/pmods/vkcore";
   char abi_option[] = "--abi";
   char environment_path[] = "PATH=/system/bin:/system/xbin";
   char *arguments[] = {path,       operation,  module_option, module,
@@ -243,7 +243,7 @@ int description_command(int argc, char **argv) {
     state = "daemon⏳ kernel⏳";
   else if (strcmp(argv[2], "startup-failed") == 0) {
     state = "startup❌";
-    const auto reason = yukizygisk::late_load::policy_error();
+    const auto reason = vkcore::late_load::policy_error();
     if (!reason.empty())
       state += " " + reason;
     state += " | daemon❔ kernel❔";
@@ -257,7 +257,7 @@ int description_command(int argc, char **argv) {
     usage(stderr);
     return 2;
   }
-  if (!yukizygisk::description::update(argv[4], state)) {
+  if (!vkcore::description::update(argv[4], state)) {
     fprintf(stderr, "yzctl: module description update failed\n");
     return 1;
   }
@@ -269,7 +269,7 @@ int config_command(int argc, char **argv) {
   if (argc == 3 && strcmp(argv[2], "get") == 0) {
     json::Value root;
     std::string original;
-    if (!yukizygisk::settings::read(path, &root, &original)) {
+    if (!vkcore::settings::read(path, &root, &original)) {
       fprintf(stderr, "yzctl: configuration read failed: %s\n",
               strerror(errno));
       return 1;
@@ -297,23 +297,23 @@ int config_command(int argc, char **argv) {
   const auto save = [&](const std::string &document,
                         const std::string &original) {
     if (!policy_changed)
-      return yukizygisk::settings::detail::write_text_atomic(path, document);
+      return vkcore::settings::detail::write_text_atomic(path, document);
     return rules.save(original, &document);
   };
   const auto apply_runtime = [](bool pending) {
     return !pending || reload_command(2, true) == 0;
   };
-  if (!yukizygisk::settings::update(path, pairs, save, apply_runtime,
+  if (!vkcore::settings::update(path, pairs, save, apply_runtime,
                                     prepare)) {
     fprintf(stderr, "yzctl: configuration update failed: %s\n",
             strerror(errno));
     return 1;
   }
   if (policy_changed)
-    puts("YukiZygisk configuration saved. A soft reboot may load new grants. "
+    puts("VKCore configuration saved. A soft reboot may load new grants. "
          "Fully reboot to switch modes or revoke old grants.");
   else if (native_mode_changed)
-    puts("YukiZygisk configuration saved. Reboot to apply native module "
+    puts("VKCore configuration saved. Reboot to apply native module "
          "changes.");
   return 0;
 }

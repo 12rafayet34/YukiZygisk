@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk self-unmap helpers.
+ * VKCore self-unmap helpers.
  *
  * License: Apache-2.0
  *

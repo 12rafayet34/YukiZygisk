@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Checked process text patch transaction.
+ * VKCore - Checked process text patch transaction.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -9,7 +9,7 @@
  */
 #pragma once
 
-#include "../uapi/yukizygisk.h"
+#include "../uapi/vkcore.h"
 
 #ifdef __KERNEL__
 #include <linux/string.h>

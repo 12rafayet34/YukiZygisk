@@ -1,5 +1,5 @@
-#ifndef YUKIZYGISK_HOST_INODE_H
-#define YUKIZYGISK_HOST_INODE_H
+#ifndef VKCORE_HOST_INODE_H
+#define VKCORE_HOST_INODE_H
 
 struct inode;
 struct inode_security_struct;

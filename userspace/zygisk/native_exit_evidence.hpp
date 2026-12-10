@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Native process exit evidence.
+ * VKCore - Native process exit evidence.
  *
  * License: Apache-2.0
  *
@@ -13,7 +13,7 @@
 #include <charconv>
 #include <cmath>
 
-namespace yukizygisk::crash {
+namespace vkcore::crash {
 
 inline bool native_exit_u64(const json::Value &value, uint64_t *result) {
   if (!value.is_string() || value.s.empty())
@@ -240,4 +240,4 @@ read_native_exit_journal_status(const std::string &directory) {
   return result;
 }
 
-} // namespace yukizygisk::crash
+} // namespace vkcore::crash

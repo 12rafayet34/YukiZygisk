@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk logging.
+ * VKCore logging.
  *
  * License: Apache-2.0
  *
@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#if defined(YUKIZYGISK_RUNTIME_LOG)
+#if defined(VKCORE_RUNTIME_LOG)
 
 #include "userspace/zygisk/daemon/zygiskd.hpp"
 

@@ -5,9 +5,9 @@
 #include <optional>
 #include <set>
 
-namespace yukizygisk::policy_rules {
+namespace vkcore::policy_rules {
 
-inline constexpr char kHeader[] = "# YukiZygisk daemon ";
+inline constexpr char kHeader[] = "# VKCore daemon ";
 inline constexpr std::string_view kTemplate[] = {
 #include "module_rules.inc"
 };
@@ -126,4 +126,4 @@ inline bool matches_config(const std::string &rules,
              RuleMatch::Mismatch;
 }
 
-} // namespace yukizygisk::policy_rules
+} // namespace vkcore::policy_rules

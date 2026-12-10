@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0 OR GPL-2.0
 #
-# YukiZygisk - Kernel build rules for the standalone LKM.
+# VKCore - Kernel build rules for the standalone LKM.
 #
 # License: Author's work under Apache-2.0; when used as a kernel module
 # (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
 #
 # Author: Rouyashiki Developers
 
-obj-m += yukizygisk.o
+obj-m += vkcore.o
 
-yukizygisk-objs := \
+vkcore-objs := \
 	core/module.o \
 	core/module_sysfs.o \
 	core/bootstrap.o \
@@ -89,7 +89,7 @@ ifneq ($(strip $(yz-endpoint-vfs-ns)),)
 ccflags-y += -DYZ_ENDPOINT_VFS_NS=$(yz-endpoint-vfs-ns)
 endif
 
-yukizygisk-objs += feature/fixed_policy.o
+vkcore-objs += feature/fixed_policy.o
 ccflags-y += -I$(obj)/feature
 quiet_cmd_yz_fixed = GEN     $@
       cmd_yz_fixed = python3 $(src)/feature/policy/generate.py $(src)/feature/policy/sepolicy.rule $@

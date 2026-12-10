@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# YukiZygisk - Viola public trust preparation and signed core packaging
+# VKCore - Viola public trust preparation and signed core packaging
 # License: Apache-2.0
 # Author: Rouyashiki Developers
 """Build-time tooling. Never exports private keys; official signing is explicit."""
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIMARY = "1917AD3567B48E939E55CA84CF8A8C17092FAA10"
 SIGNER = "084560AA24C99E055FB74234557B3B4229907D3F"
 MAGIC = b"VIOLA\0\1\0"
-PROJECT = b"YukiZygisk".ljust(16, b"\0")
+PROJECT = b"VKCore".ljust(16, b"\0")
 KMIS = ["none", "android12-5.10", "android13-5.10", "android13-5.15",
         "android14-5.15", "android14-6.1", "android15-6.6", "android16-6.12", "android17-6.18"]
 PATHS = {(1, 1, 0): "bin/viola", (3, 1, 0): "bin/zygiskd64",
@@ -31,7 +31,7 @@ for _role, _name in [(5, "libyloader.so"), (6, "libzygisk.so"), (7, "libyukiznco
     PATHS[(_role, 1, 0)] = "lib64/" + _name
     PATHS[(_role, 2, 0)] = "lib/" + _name
 for _kmi in range(1, len(KMIS)):
-    PATHS[(2, 1, _kmi)] = "lkm/" + KMIS[_kmi] + "_yukizygisk.ko"
+    PATHS[(2, 1, _kmi)] = "lkm/" + KMIS[_kmi] + "_vkcore.ko"
 
 
 def fail(message):
@@ -327,10 +327,10 @@ def source_digest():
                   ".cmake", ".ld", ".lds", ".asc", ".pgp"}
     exact = {"CMakeLists.txt", "build.sh", "build.ps1", "tools/viola.py", "tools/requirements-viola.txt",
              "kernel/feature/policy/generate.py", "kernel/feature/policy/sepolicy.rule"}
-    digest = hashlib.sha512(b"YukiZygisk Viola source inputs v1\0")
+    digest = hashlib.sha512(b"VKCore Viola source inputs v1\0")
     for raw in sorted(name for name in names if name):
         name = raw.decode("utf-8")
-        if name in ("kernel/yukizygisk.lds", "kernel/feature/policy/rules.h"):
+        if name in ("kernel/vkcore.lds", "kernel/feature/policy/rules.h"):
             continue  # Generated during the kernel build.
         path = ROOT / name
         source = (name.startswith(("kernel/", "userspace/", "shared/viola/", "uapi/")) and
@@ -343,17 +343,17 @@ def source_digest():
 
 
 def trust_id(profile, primary_fpr, signer, primary_raw, public_raw):
-    return hashlib.sha512(b"YukiZygisk Viola trust v1\0" + struct.pack("<I", profile) +
+    return hashlib.sha512(b"VKCore Viola trust v1\0" + struct.pack("<I", profile) +
                           bytes.fromhex(primary_fpr + signer) + primary_raw + public_raw).digest()[:32].hex()
 
 
 def generated_header(context):
     lines = ["/* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */", "/*",
-             " * YukiZygisk - Generated public Viola build configuration", " *",
+             " * VKCore - Generated public Viola build configuration", " *",
              " * License: Author's work under Apache-2.0; when used as a kernel module",
              " * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.",
              " *", " * Author: Rouyashiki Developers", " */",
-             "#ifndef YUKIZYGISK_VIOLA_BUILD_H", "#define YUKIZYGISK_VIOLA_BUILD_H"]
+             "#ifndef VKCORE_VIOLA_BUILD_H", "#define VKCORE_VIOLA_BUILD_H"]
     for macro, key in [("RELEASE_ID", "release_id"), ("TRUST_ID", "trust_id"),
                        ("PUBLIC_KEY", "public_key"), ("PRIMARY_PUBLIC_KEY", "primary_public_key"),
                        ("SIGNER_FINGERPRINT", "signer_fingerprint"),
@@ -581,11 +581,11 @@ def loader(args):
     check_image(data, context, 1, 1, 0)
     digest = hashlib.sha512(data).digest()
     text = ("/* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */\n/*\n"
-            " * YukiZygisk - Generated public Viola loader identity\n *\n"
+            " * VKCore - Generated public Viola loader identity\n *\n"
             " * License: Author's work under Apache-2.0; when used as a kernel module\n"
             " * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.\n"
             " *\n * Author: Rouyashiki Developers\n */\n"
-            "#ifndef YUKIZYGISK_VIOLA_LOADER_H\n#define YUKIZYGISK_VIOLA_LOADER_H\n"
+            "#ifndef VKCORE_VIOLA_LOADER_H\n#define VKCORE_VIOLA_LOADER_H\n"
             f"#define VIOLA_LOADER_SHA512_BYTES {initializer(digest)}\n"
             f'#define VIOLA_LOADER_SHA512_HEX "{digest.hex()}"\n#endif\n')
     (Path(args.context) / "viola_loader.h").write_text(text, encoding="utf-8")

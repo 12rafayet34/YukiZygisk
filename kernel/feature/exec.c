@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Exec hook registration and injection target detection.
+ * VKCore - Exec hook registration and injection target detection.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -125,13 +125,13 @@ static void __nocfi yz_exec_bprm_committed_creds_impl(yz_bprm_arg_t *bprm)
 	}
 	if (unlikely(by_sid || by_path || by_native)) {
 		if (by_native)
-			pr_info("yukizygisk: exec: native exec pid=%d tgid=%d "
+			pr_info("vkcore: exec: native exec pid=%d tgid=%d "
 				"file=%s target=%s early=%d\n",
 				current->pid, current->tgid,
 				filename ?: "(null)", native_label,
 				early_native ? 1 : 0);
 
-		pr_debug("yukizygisk: exec: exec pid=%d tgid=%d "
+		pr_debug("vkcore: exec: exec pid=%d tgid=%d "
 			 "file=%s [sid=%d path=%d native=%d]\n",
 			 current->pid, current->tgid, filename ?: "(null)",
 			 by_sid, by_path, by_native);
@@ -159,27 +159,27 @@ void yz_exec_init(void)
 	int ret;
 
 	if (!yz_exec_lsm_enabled) {
-		pr_info("yukizygisk: exec: LSM injector disabled by module "
+		pr_info("vkcore: exec: LSM injector disabled by module "
 			"parameter\n");
 		return;
 	}
 
 	ret = yz_tango_enable();
 	if (ret)
-		pr_warn("yukizygisk: Tango hook unavailable err=%d\n", ret);
+		pr_warn("vkcore: Tango hook unavailable err=%d\n", ret);
 	ret = yz_host_register_lsm_hook(&yz_exec_hook);
 
 	if (ret)
-		pr_err("yukizygisk: exec: failed to register bprm hook: %d\n",
+		pr_err("vkcore: exec: failed to register bprm hook: %d\n",
 		       ret);
 	else {
-		pr_info("yukizygisk: exec: bprm hook ABI=%s resolver=%s\n",
+		pr_info("vkcore: exec: bprm hook ABI=%s resolver=%s\n",
 			YZ_BPRM_HOOK_ABI, YZ_BPRM_HOOK_CFI);
-		pr_info("yukizygisk: exec: armed (lazy side effects)\n");
+		pr_info("vkcore: exec: armed (lazy side effects)\n");
 	}
 #else
 	pr_info(
-	    "yukizygisk: exec: LSM injector disabled for bootloop isolation\n");
+	    "vkcore: exec: LSM injector disabled for bootloop isolation\n");
 #endif // #if YZ_ENABLE_LSM_INJECTOR
 }
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Reusable standalone kernel control client.
+ * VKCore - Reusable standalone kernel control client.
  *
  * License: Apache-2.0
  *

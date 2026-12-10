@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Anonymous ioctl control file.
+ * VKCore - Anonymous ioctl control file.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -37,7 +37,7 @@
 #include "host/host.h"
 #include "host/runtime.h"
 #include "uapi/viola.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 static atomic_t yz_control_available = ATOMIC_INIT(0);
 static DECLARE_RWSEM(yz_control_sem);
@@ -195,7 +195,7 @@ out_fd:
 out_cred:
 	put_cred(cred);
 	put_task_struct(task);
-	pr_info("yukizygisk: module load policy request pid=%u fd=%d err=%d\n",
+	pr_info("vkcore: module load policy request pid=%u fd=%d err=%d\n",
 		cmd.pid, cmd.dirfd, ret);
 	return ret;
 }
@@ -417,7 +417,7 @@ static void yz_unmap_tw_func(struct callback_head *cb)
 					return;
 				}
 			}
-			pr_warn("yukizygisk: yz_unmap pc=0x%lx still in core "
+			pr_warn("vkcore: yz_unmap pc=0x%lx still in core "
 				"after %u tries, skip pid=%d\n",
 				pc, tw->retry, current->pid);
 			goto unlock;
@@ -425,7 +425,7 @@ static void yz_unmap_tw_func(struct callback_head *cb)
 	}
 
 	for (i = 0; i < tw->n; i++) {
-		pr_info("yukizygisk: yz_unmap [0x%lx +0x%lx] pid=%d\n",
+		pr_info("vkcore: yz_unmap [0x%lx +0x%lx] pid=%d\n",
 			tw->addr[i], tw->size[i], current->pid);
 		vm_munmap(tw->addr[i], tw->size[i]);
 	}
@@ -483,7 +483,7 @@ static int yz_ioctl_unmap_pid(void __user *arg)
 	}
 
 	if (!yz_is_appuid(task_uid(task).val)) {
-		pr_info("yukizygisk: yz_unmap_pid reject non-app pid=%u uid=%u\n",
+		pr_info("vkcore: yz_unmap_pid reject non-app pid=%u uid=%u\n",
 			cmd.pid, task_uid(task).val);
 		put_task_struct(task);
 		return -EPERM;
@@ -513,7 +513,7 @@ static int yz_ioctl_unmap_pid(void __user *arg)
 		return -ESRCH;
 	}
 	put_task_struct(task);
-	pr_info("yukizygisk: yz_unmap_pid scheduled %u seg(s) for pid=%u\n",
+	pr_info("vkcore: yz_unmap_pid scheduled %u seg(s) for pid=%u\n",
 		cmd.n_segs, cmd.pid);
 	return 0;
 }
@@ -538,7 +538,7 @@ static int yz_ioctl_unmap_self(void __user *arg)
 
 		if (a == 0 || s == 0 || a >= TASK_SIZE || s > TASK_SIZE ||
 		    a + s < a || a + s > TASK_SIZE) {
-			pr_warn("yukizygisk: yz_unmap_self bad seg "
+			pr_warn("vkcore: yz_unmap_self bad seg "
 				"[0x%lx +0x%lx] pid=%d\n",
 				a, s, current->pid);
 			return -EINVAL;
@@ -564,7 +564,7 @@ static int yz_ioctl_unmap_self(void __user *arg)
 		kfree(tw);
 		return -ESRCH;
 	}
-	pr_info("yukizygisk: yz_unmap_self armed %u seg(s) pid=%d\n",
+	pr_info("vkcore: yz_unmap_self armed %u seg(s) pid=%d\n",
 		cmd.n_segs, current->pid);
 	return 0;
 }
@@ -599,11 +599,11 @@ static int yz_ioctl_patch_text(void __user *arg)
 			      FOLL_FORCE | FOLL_WRITE);
 	put_task_struct(task);
 	if (n != (int)cmd.len) {
-		pr_warn("yukizygisk: yz_patch_text wrote %d/%u @0x%llx pid=%u\n",
+		pr_warn("vkcore: yz_patch_text wrote %d/%u @0x%llx pid=%u\n",
 			n, cmd.len, cmd.addr, cmd.pid);
 		return -EFAULT;
 	}
-	pr_info("yukizygisk: yz_patch_text %u byte(s) @0x%llx pid=%u\n",
+	pr_info("vkcore: yz_patch_text %u byte(s) @0x%llx pid=%u\n",
 		cmd.len, cmd.addr, cmd.pid);
 	return 0;
 }
@@ -656,7 +656,7 @@ out:
   return copy_to_user(arg, &cmd, sizeof(cmd)) ? -EFAULT : 0;
 }
 
-static long yukizygisk_ioctl_dispatch(struct file *file,
+static long vkcore_ioctl_dispatch(struct file *file,
 				      unsigned int request, unsigned long arg)
 {
 	void __user *uarg = (void __user *)arg;
@@ -748,7 +748,7 @@ static long yukizygisk_ioctl_dispatch(struct file *file,
 	}
 }
 
-static long yukizygisk_ioctl(struct file *file, unsigned int request,
+static long vkcore_ioctl(struct file *file, unsigned int request,
 			     unsigned long arg)
 {
 	long ret;
@@ -779,7 +779,7 @@ static long yukizygisk_ioctl(struct file *file, unsigned int request,
 	} else {
 		ret = yz_auth_begin(file->private_data, request, (void __user *)arg);
 		if (!ret) {
-			ret = yukizygisk_ioctl_dispatch(file, request, arg);
+			ret = vkcore_ioctl_dispatch(file, request, arg);
 			yz_auth_end();
 		}
 	}
@@ -787,7 +787,7 @@ static long yukizygisk_ioctl(struct file *file, unsigned int request,
 	return ret;
 }
 
-static int yukizygisk_release(struct inode *inode, struct file *file)
+static int vkcore_release(struct inode *inode, struct file *file)
 {
 	(void)inode;
 	yz_auth_release(file->private_data);
@@ -795,42 +795,42 @@ static int yukizygisk_release(struct inode *inode, struct file *file)
 	return 0;
 }
 
-static const struct file_operations yukizygisk_fops = {
+static const struct file_operations vkcore_fops = {
 	.owner = THIS_MODULE,
-	.unlocked_ioctl = yukizygisk_ioctl,
+	.unlocked_ioctl = vkcore_ioctl,
 #ifdef CONFIG_COMPAT
-	.compat_ioctl = yukizygisk_ioctl,
+	.compat_ioctl = vkcore_ioctl,
 #endif
-	.release = yukizygisk_release,
+	.release = vkcore_release,
 };
 
-int yukizygisk_control_init(void)
+int vkcore_control_init(void)
 {
 	down_write(&yz_control_sem);
 	atomic_set(&yz_control_available, 1);
 	up_write(&yz_control_sem);
-	pr_info("yukizygisk: anonymous control fd backend ready\n");
+	pr_info("vkcore: anonymous control fd backend ready\n");
 	return 0;
 }
 
-void yukizygisk_control_exit(void)
+void vkcore_control_exit(void)
 {
 	down_write(&yz_control_sem);
 	atomic_set(&yz_control_available, 0);
 	up_write(&yz_control_sem);
 }
 
-bool yukizygisk_control_available(void)
+bool vkcore_control_available(void)
 {
 	return atomic_read(&yz_control_available) != 0;
 }
 
-int yukizygisk_control_install_session(struct yz_auth_session *session)
+int vkcore_control_install_session(struct yz_auth_session *session)
 {
 	struct file *file;
 	int fd;
 
-	if (!yukizygisk_control_available())
+	if (!vkcore_control_available())
 		return -ENODEV;
 	fd = get_unused_fd_flags(O_CLOEXEC);
 	if (fd < 0)
@@ -840,7 +840,7 @@ int yukizygisk_control_install_session(struct yz_auth_session *session)
 		return -ENODEV;
 	}
 
-	file = anon_inode_getfile("ctl", &yukizygisk_fops, session,
+	file = anon_inode_getfile("ctl", &vkcore_fops, session,
 				  O_RDWR | O_CLOEXEC);
 	if (IS_ERR(file)) {
 		module_put(THIS_MODULE);
@@ -852,14 +852,14 @@ int yukizygisk_control_install_session(struct yz_auth_session *session)
 	return fd;
 }
 
-int yukizygisk_control_install_fd(bool launcher)
+int vkcore_control_install_fd(bool launcher)
 {
 	struct yz_auth_session *session = yz_auth_open(launcher);
 	int fd;
 
 	if (IS_ERR(session))
 		return PTR_ERR(session);
-	fd = yukizygisk_control_install_session(session);
+	fd = vkcore_control_install_session(session);
 	if (fd < 0)
 		yz_auth_release(session);
 	return fd;

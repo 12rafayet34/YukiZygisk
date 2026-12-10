@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Private interfaces between kernel feature units.
+ * VKCore - Private interfaces between kernel feature units.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -13,7 +13,7 @@
 
 #include "api.h"
 #include "process_exit.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 struct mm_struct;
 struct yz_file_load_policy;
@@ -24,31 +24,31 @@ struct yz_file_load_policy;
 #define YZ_CORE_NAME32 "libzygisk32.so"
 #define YZ_NATIVE_CORE_NAME64 "libyukizncore64.so"
 #define YZ_NATIVE_CORE_NAME32 "libyukizncore32.so"
-#define YZ_LOADER_PATH "/data/adb/yukizygisk/lib/" YZ_LOADER_NAME64
-#define YZ_LOADER32_PATH "/data/adb/yukizygisk/lib/" YZ_LOADER_NAME32
-#define YZ_CORE_PATH "/data/adb/yukizygisk/lib/" YZ_CORE_NAME64
-#define YZ_CORE32_PATH "/data/adb/yukizygisk/lib/" YZ_CORE_NAME32
-#define YZ_NATIVE_CORE_PATH "/data/adb/yukizygisk/lib/" YZ_NATIVE_CORE_NAME64
-#define YZ_NATIVE_CORE32_PATH "/data/adb/yukizygisk/lib/" YZ_NATIVE_CORE_NAME32
+#define YZ_LOADER_PATH "/data/adb/dusk/vkcore/lib/" YZ_LOADER_NAME64
+#define YZ_LOADER32_PATH "/data/adb/dusk/vkcore/lib/" YZ_LOADER_NAME32
+#define YZ_CORE_PATH "/data/adb/dusk/vkcore/lib/" YZ_CORE_NAME64
+#define YZ_CORE32_PATH "/data/adb/dusk/vkcore/lib/" YZ_CORE_NAME32
+#define YZ_NATIVE_CORE_PATH "/data/adb/dusk/vkcore/lib/" YZ_NATIVE_CORE_NAME64
+#define YZ_NATIVE_CORE32_PATH "/data/adb/dusk/vkcore/lib/" YZ_NATIVE_CORE_NAME32
 #define YZ_SYSTEM_LINKER64 "/system/bin/linker64"
 #define YZ_SYSTEM_LINKER32 "/system/bin/linker"
-#define YZ_EARLY_MANIFEST_DEFAULT "/metadata/yukizygisk/native_snapshot.bin"
+#define YZ_EARLY_MANIFEST_DEFAULT "/metadata/vkcore/native_snapshot.bin"
 #define YZ_EARLY_MANIFEST_LEGACY                                               \
-	"/metadata/watchdog/ksu/yukizygisk/native_snapshot.bin"
-#define YZ_EARLY_LOADER_DEFAULT "/metadata/yukizygisk/" YZ_LOADER_NAME64
-#define YZ_EARLY_LOADER32_DEFAULT "/metadata/yukizygisk/" YZ_LOADER_NAME32
+	"/metadata/watchdog/ksu/vkcore/native_snapshot.bin"
+#define YZ_EARLY_LOADER_DEFAULT "/metadata/vkcore/" YZ_LOADER_NAME64
+#define YZ_EARLY_LOADER32_DEFAULT "/metadata/vkcore/" YZ_LOADER_NAME32
 #define YZ_EARLY_LOADER_LEGACY                                                 \
-	"/metadata/watchdog/ksu/yukizygisk/" YZ_LOADER_NAME64
+	"/metadata/watchdog/ksu/vkcore/" YZ_LOADER_NAME64
 #define YZ_EARLY_LOADER32_LEGACY                                               \
-	"/metadata/watchdog/ksu/yukizygisk/" YZ_LOADER_NAME32
+	"/metadata/watchdog/ksu/vkcore/" YZ_LOADER_NAME32
 #define YZ_EARLY_NATIVE_CORE_DEFAULT                                           \
-	"/metadata/yukizygisk/" YZ_NATIVE_CORE_NAME64
+	"/metadata/vkcore/" YZ_NATIVE_CORE_NAME64
 #define YZ_EARLY_NATIVE_CORE_LEGACY                                            \
-	"/metadata/watchdog/ksu/yukizygisk/" YZ_NATIVE_CORE_NAME64
+	"/metadata/watchdog/ksu/vkcore/" YZ_NATIVE_CORE_NAME64
 #define YZ_EARLY_NATIVE_CORE32_DEFAULT                                         \
-	"/metadata/yukizygisk/" YZ_NATIVE_CORE_NAME32
+	"/metadata/vkcore/" YZ_NATIVE_CORE_NAME32
 #define YZ_EARLY_NATIVE_CORE32_LEGACY                                          \
-	"/metadata/watchdog/ksu/yukizygisk/" YZ_NATIVE_CORE_NAME32
+	"/metadata/watchdog/ksu/vkcore/" YZ_NATIVE_CORE_NAME32
 #define YZ_VMA_NAME "memfd:"
 #define YZ_VMA_NAME_LEN sizeof(YZ_VMA_NAME)
 #define YZ_LOADER_MAX_SZ (8u << 20) /* sanity cap on a payload image */

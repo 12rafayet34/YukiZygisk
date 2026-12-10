@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 OR GPL-2.0 */
 /*
- * YukiZygisk - Authenticated module fd handoff.
+ * VKCore - Authenticated module fd handoff.
  *
  * License: Author's work under Apache-2.0; when used as a kernel module
  * (or linked with the Linux kernel), GPL-2.0 applies for kernel compatibility.
@@ -32,7 +32,7 @@
 #include "core/auth.h"
 #include "host/runtime.h"
 #include "internal.h"
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 #include "klog.h" // IWYU pragma: keep
 
 struct yz_fd_handoff {

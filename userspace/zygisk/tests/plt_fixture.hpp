@@ -15,7 +15,7 @@
 
 struct PltFixture {
   void *library = nullptr;
-  yukizygisk::MapInfo map;
+  vkcore::MapInfo map;
   int (*call)() = nullptr;
 
   explicit PltFixture(const char *path) {
@@ -24,7 +24,7 @@ struct PltFixture {
     call = reinterpret_cast<int (*)()>(dlsym(library, "fixture_call"));
     CHECK(call != nullptr && call() == 17);
     const auto address = reinterpret_cast<uintptr_t>(call);
-    for (const auto &entry : yukizygisk::MapInfo::Scan()) {
+    for (const auto &entry : vkcore::MapInfo::Scan()) {
       if (entry.start <= address && address < entry.end)
         map = entry;
     }

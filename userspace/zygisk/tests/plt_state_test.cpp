@@ -62,7 +62,7 @@ void child_atfork() {
 #include "module_plt_types.inc"
 struct Module {
   int id = 0;
-  yukizygisk::linker::Library library;
+  vkcore::linker::Library library;
   std::vector<ModulePltRequest> plt_pending;
   std::vector<std::unique_ptr<ModulePltGroup>> plt_groups;
   bool plt_registration_failed = false;
@@ -76,7 +76,7 @@ bool zygisk_original_output_allowed(void **) { return true; }
 #include "module_plt_methods.inc"
 
 template <typename F> void in_child(F body) {
-  const pid_t child = yukizygisk::plt_lifecycle::fork_process(fork);
+  const pid_t child = vkcore::plt_lifecycle::fork_process(fork);
   CHECK(child >= 0);
   if (child == 0) {
     alarm(10);
@@ -90,7 +90,7 @@ template <typename F> void in_child(F body) {
 
 void check_fork_boundaries(PltFixture &fixture,
                            const yukiplt::HookRequest &request) {
-  using namespace yukizygisk::plt_lifecycle;
+  using namespace vkcore::plt_lifecycle;
   exercise_keys = true;
   in_child([] {
     std::thread fork_thread([] {
@@ -196,7 +196,7 @@ int main(int argc, char **argv) {
          &originals[0]},
         {"fixture_second", reinterpret_cast<void *>(other_replacement),
          &originals[1]}};
-    auto installed = yukizygisk::linker::hook_batch(cache, custom, requests, 2,
+    auto installed = vkcore::linker::hook_batch(cache, custom, requests, 2,
                                                     nullptr, nullptr);
     CHECK(installed.ok() && fixture.call() == 42 && originals[0] &&
           originals[1]);
@@ -212,27 +212,27 @@ int main(int argc, char **argv) {
     requests[0].out_original = nullptr;
     requests[1] = {"fixture_missing",
                    reinterpret_cast<void *>(other_replacement), nullptr};
-    auto failed = yukizygisk::linker::hook_batch(cache, custom, requests, 2,
+    auto failed = vkcore::linker::hook_batch(cache, custom, requests, 2,
                                                  nullptr, nullptr);
     CHECK(failed.error.code == yukiplt::ErrorCode::kInvalidArgument &&
           !failed.handle.valid());
     write_fixture_slot(slot_address, originals[0]);
     void *unpublished = nullptr;
     requests[0].out_original = &unpublished;
-    failed = yukizygisk::linker::hook_batch(cache, custom, requests, 2, nullptr,
+    failed = vkcore::linker::hook_batch(cache, custom, requests, 2, nullptr,
                                             nullptr);
     CHECK(failed.error.code == yukiplt::ErrorCode::kSymbolNotFound &&
           !failed.handle.valid() && !unpublished && fixture.call() == 17);
     requests[0].out_original = nullptr;
     requests[1] = requests[0];
-    failed = yukizygisk::linker::hook_batch(cache, custom, requests, 2, nullptr,
+    failed = vkcore::linker::hook_batch(cache, custom, requests, 2, nullptr,
                                             nullptr);
     CHECK(failed.error.code == yukiplt::ErrorCode::kInvalidArgument &&
           !failed.handle.valid());
     CHECK(fixture.call() == 17);
     custom.image.phdr_table = nullptr;
     requests[0].symbol = "";
-    failed = yukizygisk::linker::hook_batch(cache, custom, requests, 2, nullptr,
+    failed = vkcore::linker::hook_batch(cache, custom, requests, 2, nullptr,
                                             nullptr);
     CHECK(failed.error.code == yukiplt::ErrorCode::kInvalidArgument &&
           !failed.handle.valid());
@@ -252,46 +252,46 @@ int main(int argc, char **argv) {
   while (!ready.load())
     std::this_thread::yield();
   {
-    yukizygisk::plt_lifecycle::Operation operation;
-    CHECK(operation && yukizygisk::plt_lifecycle::capture_maps().ok());
+    vkcore::plt_lifecycle::Operation operation;
+    CHECK(operation && vkcore::plt_lifecycle::capture_maps().ok());
     result = yukiplt::hook_batch_nonnull_named_cached(
-        yukizygisk::plt_lifecycle::maps_cache(), fixture.image(), &request, 1,
+        vkcore::plt_lifecycle::maps_cache(), fixture.image(), &request, 1,
         &slot, &diagnostic);
     CHECK(result.ok());
     child_page_size = static_cast<size_t>(sysconf(_SC_PAGESIZE));
     child_readonly_page = reinterpret_cast<void *>(
         slot.address & ~(static_cast<uintptr_t>(child_page_size) - 1));
-    CHECK(yukizygisk::plt_lifecycle::maps_cache().invalidate().ok());
+    CHECK(vkcore::plt_lifecycle::maps_cache().invalidate().ok());
     CHECK(mprotect(child_readonly_page, child_page_size,
                    PROT_READ | PROT_WRITE) == 0);
-    CHECK(yukizygisk::plt_lifecycle::capture_maps().ok());
+    CHECK(vkcore::plt_lifecycle::capture_maps().ok());
   }
   CHECK(pthread_atfork(prepare_atfork, complete_atfork, child_atfork) == 0);
-  pid_t child = yukizygisk::plt_lifecycle::fork_process(fork);
+  pid_t child = vkcore::plt_lifecycle::fork_process(fork);
   CHECK(child >= 0);
   if (child == 0) {
     alarm(10);
     fail_maps = true;
-    yukizygisk::plt_lifecycle::Operation operation;
+    vkcore::plt_lifecycle::Operation operation;
     CHECK(operation);
     yukiplt::ForkStatus state{sizeof(state)};
     CHECK(yukiplt::fork_status(state).ok() &&
           state.mode == YUKIPLT_C_FORK_HOST_DISPATCHER &&
           state.phase == YUKIPLT_C_FORK_READY && state.generation == 1);
     size_t count = 0;
-    CHECK(yukiplt::query_cached(yukizygisk::plt_lifecycle::maps_cache(),
+    CHECK(yukiplt::query_cached(vkcore::plt_lifecycle::maps_cache(),
                                 result.handle, &slot, 1, &count)
               .ok() &&
           count == 1);
     CHECK(
-        yukizygisk::plt_lifecycle::unhook(result.handle, &slot, 1, &diagnostic)
+        vkcore::plt_lifecycle::unhook(result.handle, &slot, 1, &diagnostic)
             .ok());
     CHECK(!result.handle.valid() && fixture.call() == 17);
     CHECK(core_private_tsd_used());
     pthread_key_t key;
     CHECK(pthread_key_create(&key, nullptr) == 0);
     CHECK(pthread_key_delete(key) == 0);
-    CHECK(yukizygisk::plt_lifecycle::shutdown());
+    CHECK(vkcore::plt_lifecycle::shutdown());
     CHECK(!core_private_tsd_used());
     _exit(0);
   }
@@ -301,7 +301,7 @@ int main(int argc, char **argv) {
   CHECK(result.handle.valid() && fixture.call() == 117);
   CHECK(mprotect(child_readonly_page, child_page_size, PROT_READ) == 0);
   child_readonly_page = nullptr;
-  CHECK(yukizygisk::plt_lifecycle::fork_process(failed_fork) == -1 &&
+  CHECK(vkcore::plt_lifecycle::fork_process(failed_fork) == -1 &&
         errno == EAGAIN);
   CHECK(yukiplt::unhook(result.handle).ok());
   done.store(true);
@@ -309,21 +309,21 @@ int main(int argc, char **argv) {
   result = yukiplt::hook_batch_nonnull_diagnosed_named(
       fixture.image(), &request, 1, &slot, &diagnostic);
   CHECK(result.ok());
-  child = yukizygisk::plt_lifecycle::fork_process(fork);
+  child = vkcore::plt_lifecycle::fork_process(fork);
   CHECK(child >= 0);
   if (child == 0) {
     alarm(10);
-    yukizygisk::plt_lifecycle::Operation operation;
+    vkcore::plt_lifecycle::Operation operation;
     CHECK(operation);
-    yukizygisk::plt_lifecycle::invalidate_fork_cache();
+    vkcore::plt_lifecycle::invalidate_fork_cache();
     fail_maps = true;
     CHECK(
-        !yukizygisk::plt_lifecycle::unhook(result.handle, &slot, 1, &diagnostic)
+        !vkcore::plt_lifecycle::unhook(result.handle, &slot, 1, &diagnostic)
              .ok() &&
         result.handle.valid());
     fail_maps = false;
     CHECK(
-        yukizygisk::plt_lifecycle::unhook(result.handle, &slot, 1, &diagnostic)
+        vkcore::plt_lifecycle::unhook(result.handle, &slot, 1, &diagnostic)
             .ok());
     _exit(0);
   }
@@ -333,7 +333,7 @@ int main(int argc, char **argv) {
   child = fork();
   CHECK(child >= 0);
   if (child == 0) {
-    yukizygisk::plt_lifecycle::Operation operation;
+    vkcore::plt_lifecycle::Operation operation;
     _exit(operation ? 1 : 0);
   }
   CHECK(waitpid(child, &status, 0) == child && WIFEXITED(status) &&
@@ -347,7 +347,7 @@ int main(int argc, char **argv) {
     CHECK(fd >= 0);
     void *header = mmap(nullptr, page, PROT_READ, MAP_PRIVATE, fd, 0);
     CHECK(header != MAP_FAILED && close(fd) == 0);
-    const auto maps = yukizygisk::MapInfo::Scan();
+    const auto maps = vkcore::MapInfo::Scan();
     CHECK(std::count_if(maps.begin(), maps.end(), [&](const auto &map) {
             return map.dev == fixture.map.dev &&
                    map.inode == fixture.map.inode && map.offset == 0 &&
@@ -407,8 +407,8 @@ int main(int argc, char **argv) {
   CHECK(!api_plt_hook_commit());
   check_fork_boundaries(fixture, request);
   {
-    yukizygisk::plt_lifecycle::Operation operation;
-    CHECK(operation && yukizygisk::plt_lifecycle::shutdown());
+    vkcore::plt_lifecycle::Operation operation;
+    CHECK(operation && vkcore::plt_lifecycle::shutdown());
     CHECK(!core_private_tsd_used());
   }
   puts("PASS: module ownership, failure isolation, cached child restoration, "

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 typedef uint8_t u8;
 typedef uint32_t u32;

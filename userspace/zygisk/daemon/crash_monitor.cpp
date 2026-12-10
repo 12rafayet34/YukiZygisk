@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Crash backtrace diagnostics.
+ * VKCore - Crash backtrace diagnostics.
  *
  * License: Apache-2.0
  *
@@ -17,7 +17,7 @@
 #include <cstring>
 #include <utility>
 
-namespace yukizygisk::crash {
+namespace vkcore::crash {
 namespace {
 constexpr uint64_t kRetryNs = 5ULL * 1000000000;
 constexpr size_t kMaxTombstone = size_t{4} * 1024 * 1024;
@@ -798,4 +798,4 @@ bool Monitor::save_document(const char *name, const json::Value &document) {
   return saved;
 }
 
-} // namespace yukizygisk::crash
+} // namespace vkcore::crash

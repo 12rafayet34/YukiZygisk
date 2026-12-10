@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <vector>
 
-namespace yukizygisk {
+namespace vkcore {
 
 struct MapInfo {
   uintptr_t start = 0;
@@ -20,4 +20,4 @@ struct MapInfo {
   static std::vector<MapInfo> Scan(int *error = nullptr) noexcept;
 };
 
-} // namespace yukizygisk
+} // namespace vkcore

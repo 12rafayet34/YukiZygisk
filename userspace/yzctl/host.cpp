@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * YukiZygisk - Reusable standalone kernel control client.
+ * VKCore - Reusable standalone kernel control client.
  *
  * License: Apache-2.0
  *
@@ -9,7 +9,7 @@
 
 #include "host.hpp"
 
-#include "uapi/yukizygisk.h"
+#include "uapi/vkcore.h"
 
 #include <cerrno>
 #include <cstring>
@@ -45,7 +45,7 @@ bool Host::open(std::string *error) {
                                   ? -delivered_fd
                                   : (saved_errno ? saved_errno : EIO);
     if (error != nullptr) {
-      *error = "cannot open YukiZygisk kernel control session: ";
+      *error = "cannot open VKCore kernel control session: ";
       *error += strerror(session_errno);
     }
     errno = session_errno;
@@ -57,7 +57,7 @@ bool Host::open(std::string *error) {
     const int fd_errno = errno;
     close(delivered_fd);
     if (error != nullptr) {
-      *error = "cannot secure YukiZygisk kernel control fd: ";
+      *error = "cannot secure VKCore kernel control fd: ";
       *error += strerror(fd_errno);
     }
     errno = fd_errno;
