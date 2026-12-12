@@ -251,7 +251,6 @@ jobs:
 
   package:
     name: Package all KMIs
-    if: github.event_name != 'pull_request'
     needs:
       - build-webui
       - prepare-viola
