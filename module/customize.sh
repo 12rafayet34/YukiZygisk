@@ -16,7 +16,7 @@ if [ -d /data/adb/magisk ]; then
 	abort "! Magisk and mixed-root installations are unsupported"
 fi
 # BakaSU is KernelSU-based: use its private bin directory directly.
-YZ_BIN_DIR=/data/adb/dusk/bin
+YZ_BIN_DIR=/data/adb/dusk/t2v9q
 YZ_PROVIDER=ksu
 
 # Bootstrap the shell verifier before executing any packaged binary.
