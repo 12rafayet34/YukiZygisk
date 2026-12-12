@@ -34,21 +34,21 @@ struct yz_file_load_policy;
 #define YZ_SYSTEM_LINKER32 "/system/bin/linker"
 #define YZ_EARLY_MANIFEST_DEFAULT "/metadata/aegis/native_snapshot.bin"
 #define YZ_EARLY_MANIFEST_LEGACY                                               \
-	"/metadata/watchdog/ksu/aegis/native_snapshot.bin"
+	"/metadata/watchdog/dusk/aegis/native_snapshot.bin"
 #define YZ_EARLY_LOADER_DEFAULT "/metadata/aegis/" YZ_LOADER_NAME64
 #define YZ_EARLY_LOADER32_DEFAULT "/metadata/aegis/" YZ_LOADER_NAME32
 #define YZ_EARLY_LOADER_LEGACY                                                 \
-	"/metadata/watchdog/ksu/aegis/" YZ_LOADER_NAME64
+	"/metadata/watchdog/dusk/aegis/" YZ_LOADER_NAME64
 #define YZ_EARLY_LOADER32_LEGACY                                               \
-	"/metadata/watchdog/ksu/aegis/" YZ_LOADER_NAME32
+	"/metadata/watchdog/dusk/aegis/" YZ_LOADER_NAME32
 #define YZ_EARLY_NATIVE_CORE_DEFAULT                                           \
 	"/metadata/aegis/" YZ_NATIVE_CORE_NAME64
 #define YZ_EARLY_NATIVE_CORE_LEGACY                                            \
-	"/metadata/watchdog/ksu/aegis/" YZ_NATIVE_CORE_NAME64
+	"/metadata/watchdog/dusk/aegis/" YZ_NATIVE_CORE_NAME64
 #define YZ_EARLY_NATIVE_CORE32_DEFAULT                                         \
 	"/metadata/aegis/" YZ_NATIVE_CORE_NAME32
 #define YZ_EARLY_NATIVE_CORE32_LEGACY                                          \
-	"/metadata/watchdog/ksu/aegis/" YZ_NATIVE_CORE_NAME32
+	"/metadata/watchdog/dusk/aegis/" YZ_NATIVE_CORE_NAME32
 #define YZ_VMA_NAME "memfd:"
 #define YZ_VMA_NAME_LEN sizeof(YZ_VMA_NAME)
 #define YZ_LOADER_MAX_SZ (8u << 20) /* sanity cap on a payload image */
