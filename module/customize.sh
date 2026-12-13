@@ -15,8 +15,16 @@ ui_print "- Installing Aegis"
 if [ -d /data/adb/magisk ]; then
 	abort "! Magisk and mixed-root installations are unsupported"
 fi
-# BakaSU is KernelSU-based: use its private bin directory directly.
-YZ_BIN_DIR=/data/adb/dusk/t2v9q
+# BakaSU/KazeSU are KernelSU-based: locate the private bin directory.
+# The rename scheme moved it across revisions (t2v9q vs bin), so probe
+# instead of assuming a single name.
+YZ_BIN_DIR=""
+for yz_bin_candidate in /data/adb/dusk/t2v9q /data/adb/dusk/bin /data/adb/ksu/bin; do
+	[ -d "$yz_bin_candidate" ] || continue
+	YZ_BIN_DIR="$yz_bin_candidate"
+	break
+done
+[ -n "$YZ_BIN_DIR" ] || abort "! Cannot locate the root manager bin directory"
 YZ_PROVIDER=ksu
 
 # Bootstrap the shell verifier before executing any packaged binary.
