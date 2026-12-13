@@ -3,7 +3,6 @@
 # $daemon is the authenticated daemon's actual SELinux domain.
 type aegis_file file_type
 typeattribute aegis_file mlstrustedobject
-allow domain domain process execmem
 allow domain aegis_file file { open read getattr map execute }
 allow domain aegis_file memfd_file { open read getattr map execute }
 allow domain $daemon fifo_file { open read write getattr }

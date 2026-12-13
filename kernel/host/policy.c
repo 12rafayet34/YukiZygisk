@@ -612,15 +612,8 @@ int yz_host_policy_prepare_runtime_current(void)
 			goto out_cancel;
 	}
 
-	ret = yz_policy_allow_named(
-		&edit.policy->policydb, "system_server",
-		"system_server", "process", yz_process_execmem_perms,
-		ARRAY_SIZE(yz_process_execmem_perms));
-	if (ret)
-		goto out_cancel;
-
 	yz_policy_commit_edit_locked(&edit);
-	pr_info("aegis: runtime SELinux communication allowed to daemon type=%s; system_server execmem allowed\n",
+	pr_info("aegis: runtime SELinux communication allowed to daemon type=%s\n",
 		target_name);
 	ret = 0;
 	goto out_unlock;
