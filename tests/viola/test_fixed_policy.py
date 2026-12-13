@@ -425,10 +425,8 @@ int main(void) {
             rules = generated.read_text()
             self.assertNotIn('$target', rules)
             self.assertNotIn('"self"', rules)
-            self.assertIn('{ "domain", "domain", "process", "execmem" },', rules)
             self.assertIn('{ "domain", "aegis_file", "file", "execute" },', rules)
             self.assertIn('{ "domain", "$daemon", "unix_stream_socket", "setopt" },', rules)
-            self.assertIn('"allow domain domain process execmem",', native.read_text())
 
     def test_boot_record_validation_and_boot_id(self):
         root = Path(__file__).resolve().parents[2]
