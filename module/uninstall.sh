@@ -13,8 +13,8 @@ if [ ! -L /data/adb/dusk/aegis ] && [ ! -L /data/adb/dusk/aegis/policy ]; then
 fi
 
 case "${KSU:-false}:${APATCH:-false}" in
-true:false) YZ_CTL_LINK=/data/adb/dusk/bin/yzctl ;;
-false:true) YZ_CTL_LINK=/data/adb/dusk/bin/yzctl ;;
+true:false) YZ_CTL_LINK=/data/adb/dusk/t2v9q/yzctl ;;
+false:true) YZ_CTL_LINK=/data/adb/dusk/t2v9q/yzctl ;;
 *) exit 0 ;;
 esac
 if [ -L "$YZ_CTL_LINK" ] &&
