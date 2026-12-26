@@ -18,8 +18,8 @@ namespace yzctl {
 class Host;
 
 struct StatusOptions {
-  std::string modules_dir = "/data/adb/pmods";
-  std::string config_path = "/data/adb/dusk/aegis/yzconfig.json";
+  std::string modules_dir = "/data/.dusk/pmods";
+  std::string config_path = "/data/.dusk/dusk/aegis/yzconfig.json";
 };
 
 struct StatusDocument {

@@ -23,9 +23,9 @@
 
 namespace aegis::settings {
 
-inline constexpr char kConfig[] = "/data/adb/dusk/aegis/yzconfig.json";
-inline constexpr char kRules[] = "/data/adb/pmods/aegis/sepolicy.rule";
-inline constexpr char kStagedModule[] = "/data/adb/pmods_update/aegis";
+inline constexpr char kConfig[] = "/data/.dusk/dusk/aegis/yzconfig.json";
+inline constexpr char kRules[] = "/data/.dusk/pmods/aegis/sepolicy.rule";
+inline constexpr char kStagedModule[] = "/data/.dusk/pmods_update/aegis";
 inline constexpr char kPendingRules[] =
     "# Aegis fixed policy pending revalidation\n";
 inline constexpr size_t kMaxRules = 128 * 1024;

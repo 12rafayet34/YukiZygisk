@@ -218,10 +218,10 @@ int ensure_daemon_command(int argc, char **argv) {
                     "soft-reboot from KernelSU after late-load finishes\n");
     return 1;
   }
-  char path[] = "/data/adb/pmods/aegis/bin/viola";
+  char path[] = "/data/.dusk/pmods/aegis/bin/viola";
   char operation[] = "ensure";
   char module_option[] = "--module-dir";
-  char module[] = "/data/adb/pmods/aegis";
+  char module[] = "/data/.dusk/pmods/aegis";
   char abi_option[] = "--abi";
   char environment_path[] = "PATH=/system/bin:/system/xbin";
   char *arguments[] = {path,       operation,  module_option, module,

@@ -24,12 +24,12 @@ struct yz_file_load_policy;
 #define YZ_CORE_NAME32 "libzygisk32.so"
 #define YZ_NATIVE_CORE_NAME64 "libyukizncore64.so"
 #define YZ_NATIVE_CORE_NAME32 "libyukizncore32.so"
-#define YZ_LOADER_PATH "/data/adb/dusk/aegis/lib/" YZ_LOADER_NAME64
-#define YZ_LOADER32_PATH "/data/adb/dusk/aegis/lib/" YZ_LOADER_NAME32
-#define YZ_CORE_PATH "/data/adb/dusk/aegis/lib/" YZ_CORE_NAME64
-#define YZ_CORE32_PATH "/data/adb/dusk/aegis/lib/" YZ_CORE_NAME32
-#define YZ_NATIVE_CORE_PATH "/data/adb/dusk/aegis/lib/" YZ_NATIVE_CORE_NAME64
-#define YZ_NATIVE_CORE32_PATH "/data/adb/dusk/aegis/lib/" YZ_NATIVE_CORE_NAME32
+#define YZ_LOADER_PATH "/data/.dusk/dusk/aegis/lib/" YZ_LOADER_NAME64
+#define YZ_LOADER32_PATH "/data/.dusk/dusk/aegis/lib/" YZ_LOADER_NAME32
+#define YZ_CORE_PATH "/data/.dusk/dusk/aegis/lib/" YZ_CORE_NAME64
+#define YZ_CORE32_PATH "/data/.dusk/dusk/aegis/lib/" YZ_CORE_NAME32
+#define YZ_NATIVE_CORE_PATH "/data/.dusk/dusk/aegis/lib/" YZ_NATIVE_CORE_NAME64
+#define YZ_NATIVE_CORE32_PATH "/data/.dusk/dusk/aegis/lib/" YZ_NATIVE_CORE_NAME32
 #define YZ_SYSTEM_LINKER64 "/system/bin/linker64"
 #define YZ_SYSTEM_LINKER32 "/system/bin/linker"
 #define YZ_EARLY_MANIFEST_DEFAULT "/metadata/aegis/native_snapshot.bin"

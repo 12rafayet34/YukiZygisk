@@ -890,13 +890,13 @@ bool query_status(Host &host, const StatusOptions &options,
   }
   output += "],\"crash_evidence\":" +
             json::dump(aegis::crash::read_evidence(
-                "/data/adb/dusk/aegis/diagnostics/current"));
+                "/data/.dusk/dusk/aegis/diagnostics/current"));
   json::Value native_exits = json::Value::array();
   json::Value journals = json::Value::array();
   if (!native_modules_disabled) {
     for (const uint8_t abi : {uint8_t{1}, uint8_t{2}}) {
       const auto evidence = aegis::crash::read_native_exit_document(
-          "/data/adb/dusk/aegis/diagnostics/current", abi);
+          "/data/.dusk/dusk/aegis/diagnostics/current", abi);
       for (const auto &item : evidence.exits.a)
         native_exits.push_back(item);
       if (evidence.journal_valid) {
@@ -924,7 +924,7 @@ bool query_status(Host &host, const StatusOptions &options,
   output += ",\"suspended_modules\":";
   output +=
       json::dump(protection ? aegis::crash::suspended_modules(
-                                  "/data/adb/dusk/aegis/diagnostics/current")
+                                  "/data/.dusk/dusk/aegis/diagnostics/current")
                             : json::Value::array());
   output += '}';
   document->json = std::move(output);

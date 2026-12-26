@@ -10,7 +10,7 @@
 """Exercise the real install hook with dash and BusyBox ash, without Android.
 
 The only executable payload is a host shell stub. It emits a marker and exits
-73, so customize.sh must abort before common.sh or any /data/adb operation.
+73, so customize.sh must abort before common.sh or any /data/.dusk operation.
 Both shells use BusyBox unzip and sha256sum, matching module installer tools.
 """
 

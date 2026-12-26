@@ -150,19 +150,19 @@ with tempfile.TemporaryDirectory(prefix='yz-host-tests-', dir=Path.home()) as te
     incoming = build / 'modules_update/aegis'
     settings = root / 'userspace/zygisk/settings.hpp'
     (guard_header.parent / settings.name).write_text(
-        settings.read_text().replace('/data/adb/dusk/aegis', str(config.parent))
-        .replace('/data/adb/pmods/aegis', str(module))
-        .replace('/data/adb/pmods_update/aegis', str(incoming)))
+        settings.read_text().replace('/data/.dusk/dusk/aegis', str(config.parent))
+        .replace('/data/.dusk/pmods/aegis', str(module))
+        .replace('/data/.dusk/pmods_update/aegis', str(incoming)))
     fixed_policy = settings.with_name('fixed_policy.hpp')
     assert '/dev/' not in fixed_policy.read_text()
     (guard_header.parent / fixed_policy.name).write_text(
         fixed_policy.read_text()
-        .replace('/data/adb/dusk/aegis', str(config.parent))
+        .replace('/data/.dusk/dusk/aegis', str(config.parent))
         .replace('/proc/sys/kernel/random/boot_id', str(boot_id_file)))
     cli_sources = build / 'yzctl-src'
     shutil.copytree(root / 'userspace/yzctl', cli_sources)
     for source in (*cli_sources.glob('*.cpp'), *cli_sources.glob('*.hpp')):
-        source.write_text(source.read_text().replace('/data/adb/dusk/aegis', str(config.parent)))
+        source.write_text(source.read_text().replace('/data/.dusk/dusk/aegis', str(config.parent)))
     attr = build / 'proc/42/attr/current'
     attr.parent.mkdir(parents=True)
     attr.write_text('u:r:test_daemon:s0')

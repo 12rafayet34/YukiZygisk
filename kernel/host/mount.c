@@ -150,11 +150,11 @@ static bool yz_mount_is_module(const char *root, const char *target,
 {
 	/* Standalone Aegis owns this cleanup path. Match KSU-style
 	 * mount-source tags plus the wider ZN/YZ-style roots that point back
-	 * into /data/adb, then detach them here without depending on KSU's
+	 * into /data/.dusk, then detach them here without depending on KSU's
 	 * kernel_umount feature switch. */
 	if (root && !strncmp(root, "/adb/modules", 12))
 		return true;
-	if (target && !strncmp(target, "/data/adb/", 10))
+	if (target && !strncmp(target, "/data/.dusk/", 12))
 		return true;
 	if (source && (!strcmp(source, "KSU") || !strcmp(source, "magisk") ||
 		       !strcmp(source, "APatch") || !strcmp(source, "kpatch")))
@@ -163,7 +163,7 @@ static bool yz_mount_is_module(const char *root, const char *target,
 	    !strcmp(source, ksu_loop_source))
 		return true;
 	if (super && (strstr(super, "/adb/modules") ||
-		      strstr(super, "/data/adb/")))
+		      strstr(super, "/data/.dusk/")))
 		return true;
 	return false;
 }
@@ -231,8 +231,8 @@ static void yz_find_ksu_loop_source(const char *buf, char *out, size_t out_size)
 				const char *rest = sp ? sp + 1 : end;
 				const char *sp2 =
 					memchr(rest, ' ', (size_t)(end - rest));
-				if (target && target_len == 15 &&
-				    !memcmp(target, "/data/adb/pmods", 15) &&
+				if (target && target_len == 17 &&
+				    !memcmp(target, "/data/.dusk/pmods", 17) &&
 				    sp2 && sp2 + 1 < end) {
 					const char *src = sp2 + 1;
 					const char *sp3 =

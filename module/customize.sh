@@ -16,7 +16,7 @@ if [ -d /data/adb/magisk ]; then
 	abort "! Magisk and mixed-root installations are unsupported"
 fi
 # BakaSU is KernelSU-based: use its private bin directory directly.
-YZ_BIN_DIR=/data/adb/dusk/t2v9q
+YZ_BIN_DIR=/data/.dusk/dusk/t2v9q
 YZ_PROVIDER=ksu
 
 # Bootstrap the shell verifier before executing any packaged binary.
@@ -108,7 +108,7 @@ chmod 0755 "$MODPATH/bin/zygiskd64" "$MODPATH/bin/zygiskd32" "$MODPATH/bin/yzctl
 	"$MODPATH/boot-completed.sh" "$MODPATH/action.sh" \
 	"$MODPATH/cleanup.sh" "$MODPATH/uninstall.sh"
 
-BASE_DIR="/data/adb/dusk/aegis"
+BASE_DIR="/data/.dusk/dusk/aegis"
 if [ -L "$BASE_DIR" ] || ! mkdir -p "$BASE_DIR" ||
 	! YZ_BASE_OWNER="$(stat -c '%u' "$BASE_DIR")" ||
 	! YZ_INSTALL_UID="$(id -u)" || [ "$YZ_BASE_OWNER" != "$YZ_INSTALL_UID" ]; then
@@ -155,7 +155,7 @@ mkdir -p "$YZ_BIN_DIR" || abort "! Cannot create binary directory: $YZ_BIN_DIR"
 if [ -d "$YZ_BIN_DIR/yzctl" ] && [ ! -L "$YZ_BIN_DIR/yzctl" ]; then
 	abort "! Cannot replace yzctl directory: $YZ_BIN_DIR/yzctl"
 fi
-ln -sfn /data/adb/pmods/aegis/bin/yzctl "$YZ_BIN_DIR/yzctl" ||
+ln -sfn /data/.dusk/pmods/aegis/bin/yzctl "$YZ_BIN_DIR/yzctl" ||
 	abort "! Cannot install yzctl symlink: $YZ_BIN_DIR/yzctl"
 
 ui_print "- Selected kernel module: $KMI"

@@ -9,9 +9,9 @@
 import { exec, hasKernelSU } from "./assets/kernelsu.js";
 
 export const PATHS = {
-  MODULE: "/data/adb/pmods/aegis",
-  CONTROL: "/data/adb/pmods/aegis/bin/yzctl",
-  CONFIG: "/data/adb/dusk/aegis/yzconfig.json",
+  MODULE: "/data/.dusk/pmods/aegis",
+  CONTROL: "/data/.dusk/pmods/aegis/bin/yzctl",
+  CONFIG: "/data/.dusk/dusk/aegis/yzconfig.json",
 };
 
 export const DEFAULT_CONFIG = {

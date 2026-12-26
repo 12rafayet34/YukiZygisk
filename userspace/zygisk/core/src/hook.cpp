@@ -552,7 +552,7 @@ int close_inherited_module_fds() {
     if (n <= 0)
       continue;
     target[n] = '\0';
-    if (strstr(target, "/data/adb/pmods") != nullptr) {
+    if (strstr(target, "/data/.dusk/pmods") != nullptr) {
       close(fd);
       ++closed;
     }

@@ -8,7 +8,7 @@
 # Author: Rouyashiki Developers
 
 MODDIR="${0%/*}"
-LOG_FILE="/data/adb/dusk/aegis/zygiskd.log"
+LOG_FILE="/data/.dusk/dusk/aegis/zygiskd.log"
 
 echo "Aegis status"
 echo

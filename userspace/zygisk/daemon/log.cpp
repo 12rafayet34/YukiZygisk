@@ -27,7 +27,7 @@
 namespace zygiskd::logging {
 namespace {
 
-constexpr char kDefaultLogDir[] = "/data/adb/dusk/aegis/log";
+constexpr char kDefaultLogDir[] = "/data/.dusk/dusk/aegis/log";
 constexpr off_t kMaxLogSize = static_cast<off_t>(1024) * 1024;
 constexpr uint64_t kRateTickMilliseconds = 250;
 constexpr uint16_t kRateBurst = 256;

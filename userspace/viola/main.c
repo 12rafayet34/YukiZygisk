@@ -45,7 +45,7 @@
 #define VIOLA_BOOT_TIMEOUT_MS 30000
 #define VIOLA_ENSURE_TIMEOUT_MS 15000
 #define VIOLA_ENSURE_START_TIMEOUT_MS 5000
-#define VIOLA_BASE "/data/adb/dusk/aegis"
+#define VIOLA_BASE "/data/.dusk/dusk/aegis"
 
 struct package {
   int dirfd;
@@ -858,7 +858,7 @@ static int execute_daemon(struct package *package, int control, int ready,
                          module_env,
                          "AEGIS_CONFIG=" VIOLA_BASE "/yzconfig.json",
                          "AEGIS_LOG_DIR=" VIOLA_BASE "/log",
-                         "AEGIS_MODULES_DIR=/data/adb/pmods",
+                         "AEGIS_MODULES_DIR=/data/.dusk/pmods",
                          NULL};
   size_t environment_count = 7;
   if (startup_guard.enabled) {

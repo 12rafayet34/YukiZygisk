@@ -1211,7 +1211,7 @@ std::vector<PremapSlot> g_premap_slots;
 void format_module_origin(char *origin, size_t size, const char *module_id,
                           uint32_t index) {
   if (module_id != nullptr && module_id[0] != '\0')
-    (void)snprintf(origin, size, "/data/adb/pmods/%s/zygisk/%s.so", module_id,
+    (void)snprintf(origin, size, "/data/.dusk/pmods/%s/zygisk/%s.so", module_id,
                    abi_so_name());
   else
     (void)snprintf(origin, size, "libzygiskmodule-%u.so", index);

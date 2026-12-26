@@ -24,7 +24,7 @@ if [ -f "$LATE_LOAD_PENDING" ]; then
 	[ ! -f "$LATE_LOAD_PENDING" ] || late_load_notice
 	exit 0
 fi
-BASE_DIR="/data/adb/dusk/aegis"
+BASE_DIR="/data/.dusk/dusk/aegis"
 LOG_FILE="$BASE_DIR/zygiskd.log"
 
 mkdir -p "$BASE_DIR"

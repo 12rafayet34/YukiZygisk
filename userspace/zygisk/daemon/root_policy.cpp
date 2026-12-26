@@ -37,8 +37,8 @@
 namespace yzpolicy {
 namespace {
 
-constexpr char kKsuAllowlist[] = "/data/adb/dusk/.allowlist";
-constexpr char kApatchConfig[] = "/data/adb/dusk/package_config";
+constexpr char kKsuAllowlist[] = "/data/.dusk/dusk/.allowlist";
+constexpr char kApatchConfig[] = "/data/.dusk/dusk/package_config";
 constexpr uint32_t kKsuAllowlistMagic = 0x7f4b5355U;
 constexpr uint32_t kKsuDefaultProfileUid = 9999U;
 constexpr uint32_t kKsuWebViewZygoteUid = 1053U;

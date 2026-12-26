@@ -7,7 +7,7 @@
 #
 # Author: Rouyashiki Developers
 
-YZ_STATE_DIR="${YZ_STATE_DIR:-/data/adb/dusk/aegis}"
+YZ_STATE_DIR="${YZ_STATE_DIR:-/data/.dusk/dusk/aegis}"
 YZ_DIAGNOSTICS_DIR="$YZ_STATE_DIR/diagnostics"
 YZ_CURRENT_DIAGNOSTICS_DIR="$YZ_DIAGNOSTICS_DIR/current"
 YZ_OLD_DIAGNOSTICS_DIR="$YZ_DIAGNOSTICS_DIR/old"

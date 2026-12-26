@@ -101,7 +101,7 @@ inline bool frame_line(std::string_view line, Frame *frame) {
       (line[count] != ' ' && line[count] != '\t'))
     return false;
   line = trim(line.substr(count));
-  constexpr std::string_view prefix = "/data/adb/pmods/";
+  constexpr std::string_view prefix = "/data/.dusk/pmods/";
   if (line.substr(0, prefix.size()) != prefix)
     return false;
   const auto path = line.substr(0, line.find_first_of(" \t("));

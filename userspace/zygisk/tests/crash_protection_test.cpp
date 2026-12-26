@@ -334,7 +334,7 @@ pid: 4210, tid: 4210, ppid: 2137, name: system_server  >>> zygote64 <<<
 uid: 1000
 signal 11 (SIGSEGV), code 1 (SEGV_MAPERR)
 backtrace:
-    #00 pc 0000000000001234 /data/adb/pmods/yz_fixture/zygisk/arm64-v8a.so
+    #00 pc 0000000000001234 /data/.dusk/pmods/yz_fixture/zygisk/arm64-v8a.so
 
 )";
   const auto parsed = parse_tombstone(dump);
@@ -345,7 +345,7 @@ backtrace:
   const char *created = mkdtemp(temporary);
   assert(created != nullptr);
   const fs::path base(created);
-  const auto module_directory = fs::path("/data/adb/pmods") / base.filename();
+  const auto module_directory = fs::path("/data/.dusk/pmods") / base.filename();
   fs::create_directories(module_directory.parent_path());
   assert(fs::create_directory(module_directory));
   dump = replace(dump, parsed.frames[0].path,

@@ -43,7 +43,7 @@ class LateLoadTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.module = self.root / "module"
-        self.base = self.root / "data/adb/dusk/aegis"
+        self.base = self.root / "data/.dusk/dusk/aegis"
         self.diagnostics = self.base / "diagnostics"
         self.boot_id = self.root / "kernel-boot-id"
         self.boot_id.write_text("00112233-4455-4677-8899-aabbccddeeff\n")
@@ -54,7 +54,7 @@ class LateLoadTests(unittest.TestCase):
         self.state.parent.mkdir()
         self.commands.mkdir()
         (self.module / "bin").mkdir(parents=True)
-        cleanup = self.root / "data/adb/service.d/.yz_cleanup.sh"
+        cleanup = self.root / "data/.dusk/service.d/.yz_cleanup.sh"
         cleanup.parent.mkdir(parents=True)
         cleanup.touch()
         (self.root / "proc-modules").touch()
@@ -62,7 +62,7 @@ class LateLoadTests(unittest.TestCase):
                      "boot-completed.sh", "action.sh", "diagnostics.sh"):
             text = (REPO / "module" / name).read_text()
             # Redirect fixed Android locations only; leave control flow intact.
-            text = text.replace("/data/adb", str(self.root / "data/adb"))
+            text = text.replace("/data/.dusk", str(self.root / "data/.dusk"))
             text = text.replace(str(cleanup), shlex.quote(str(cleanup)))
             text = text.replace("/dev/aegis-late-load", str(self.state))
             text = text.replace("/proc/modules", str(self.root / "proc-modules"))
@@ -89,7 +89,7 @@ pause_launch() {
 }
 if [ "$1" = launch ]; then
     if [ ! -f "$fixture/allow-diagnostics-failure" ]; then
-        boot="$fixture/data/adb/dusk/aegis/diagnostics/current/boot_id"
+        boot="$fixture/data/.dusk/dusk/aegis/diagnostics/current/boot_id"
         [ -s "$boot" ] &&
             [ "$(/bin/cat "$boot")" = "$(/bin/cat "$fixture/kernel-boot-id")" ] || {
             echo "Viola started without the current diagnostics boot ID" >&2
@@ -126,7 +126,7 @@ exit 0
 [ "$1" != policy-boot ] || {
     echo scan >> "$fixture/policy-scans"
     [ ! -e "$fixture/policy-boot.fail" ] || exit 1
-    config="$fixture/data/adb/dusk/aegis/yzconfig.json"
+    config="$fixture/data/.dusk/dusk/aegis/yzconfig.json"
     mkdir -p "${config%/*}"
     [ -e "$config" ] || (umask 077 && echo '{}' > "$config")
     exit 0
@@ -155,8 +155,8 @@ cat "$fixture/properties/$1" 2>/dev/null || true
 [ "$#" -eq 3 ] && [ "$1" = -c ] && [ "$2" = %u ] || exit 84
 case "$3" in
     "$fixture/dev/aegis-late-load") cat "$fixture/state-owner" ;;
-    "$fixture/data/adb/dusk/aegis"|"$fixture/data/adb/dusk/aegis/diagnostics"|\
-    "$fixture/data/adb/dusk/aegis/diagnostics/"*) printf '0\n' ;;
+    "$fixture/data/.dusk/dusk/aegis"|"$fixture/data/.dusk/dusk/aegis/diagnostics"|\
+    "$fixture/data/.dusk/dusk/aegis/diagnostics/"*) printf '0\n' ;;
     *) exit 84 ;;
 esac
 ''')

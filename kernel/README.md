@@ -49,7 +49,7 @@ Current state:
   usable syscall tracepoints.
 - `host/mount.c` owns standalone `YZ_IOCTL_UMOUNT_PID` cleanup. It schedules
   target-context task work, scans the app's mount namespace, and detaches
-  KSU/Magisk/APatch/Aegis and `/data/adb` module mounts itself instead of
+  KSU/Magisk/APatch/Aegis and `/data/.dusk` module mounts itself instead of
   depending on KSU `kernel_umount`.
 
 This is not yet a complete replacement for the YukiSU-integrated module.

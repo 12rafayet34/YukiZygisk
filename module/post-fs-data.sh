@@ -25,7 +25,7 @@ if late_load_mode; then
 		exit 0
 	fi
 fi
-BASE_DIR="/data/adb/dusk/aegis"
+BASE_DIR="/data/.dusk/dusk/aegis"
 LIB_DIR="$BASE_DIR/lib"
 RUN_DIR="$BASE_DIR/run"
 RUNTIME_LOG_DIR="$BASE_DIR/log"
@@ -119,8 +119,8 @@ set_description() {
 
 set_description starting
 
-if [ ! -e /data/adb/service.d/.yz_cleanup.sh ] &&
-	[ ! -L /data/adb/service.d/.yz_cleanup.sh ]; then
+if [ ! -e /data/.dusk/service.d/.yz_cleanup.sh ] &&
+	[ ! -L /data/.dusk/service.d/.yz_cleanup.sh ]; then
 	sh "$MODDIR/cleanup.sh" --install-hook ||
 		log "failed to restore module cleanup hook"
 fi

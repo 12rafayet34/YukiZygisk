@@ -134,8 +134,8 @@ constexpr char kAbi[] = "unknown";
 
 namespace yzhost {
 
-constexpr char kDefaultModulesDir[] = "/data/adb/pmods";
-constexpr char kDefaultConfigPath[] = "/data/adb/dusk/aegis/yzconfig.json";
+constexpr char kDefaultModulesDir[] = "/data/.dusk/pmods";
+constexpr char kDefaultConfigPath[] = "/data/.dusk/dusk/aegis/yzconfig.json";
 constexpr char kSystemLibContext[] = "u:object_r:system_lib_file:s0";
 
 std::string g_modules_dir = kDefaultModulesDir;
@@ -3832,7 +3832,7 @@ int run_daemon() {
 #endif // #if defined(__LP64__)
 
   g_startup_guard = {};
-  g_crash_monitor.start("/data/adb/dusk/aegis/diagnostics/current",
+  g_crash_monitor.start("/data/.dusk/dusk/aegis/diagnostics/current",
                         kRuntimeAbi);
   g_exit_history.start(true);
   g_exit_history.drain(query_runtime_snapshot, cancel_unbound_hyos_sessions);

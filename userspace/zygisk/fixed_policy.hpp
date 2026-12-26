@@ -11,11 +11,11 @@
 
 namespace aegis::fixed_policy {
 
-inline constexpr char kDirectory[] = "/data/adb/dusk/aegis/policy";
-inline constexpr char kBoot[] = "/data/adb/dusk/aegis/policy/boot";
-inline constexpr char kRuleScan[] = "/data/adb/dusk/aegis/policy/scan";
+inline constexpr char kDirectory[] = "/data/.dusk/dusk/aegis/policy";
+inline constexpr char kBoot[] = "/data/.dusk/dusk/aegis/policy/boot";
+inline constexpr char kRuleScan[] = "/data/.dusk/dusk/aegis/policy/scan";
 inline constexpr char kRebootRequired[] =
-    "/data/adb/dusk/aegis/policy/reboot-required";
+    "/data/.dusk/dusk/aegis/policy/reboot-required";
 inline constexpr char kBootIdPath[] = "/proc/sys/kernel/random/boot_id";
 
 static_assert(sizeof(yz_fixed_policy_boot_header) == 72);

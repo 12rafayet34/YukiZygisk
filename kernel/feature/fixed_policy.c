@@ -16,7 +16,7 @@
 	yz_file_open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK, 0)
 #define yz_policy_read yz_kernel_read
 #define yz_policy_close(file) yz_file_close(file, NULL)
-#define YZ_POLICY_PRIMARY "/data/adb/dusk/aegis/policy/boot"
+#define YZ_POLICY_PRIMARY "/data/.dusk/dusk/aegis/policy/boot"
 #define YZ_BOOT_ID_PATH "/proc/sys/kernel/random/boot_id"
 
 static DEFINE_MUTEX(yz_fixed_lock);

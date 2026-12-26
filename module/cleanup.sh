@@ -7,9 +7,9 @@
 #
 # Author: Rouyashiki Developers
 
-MODULE_DIR="/data/adb/pmods/aegis"
-UPDATE_DIR="/data/adb/pmods_update/aegis"
-HOOK_DIR="/data/adb/service.d"
+MODULE_DIR="/data/.dusk/pmods/aegis"
+UPDATE_DIR="/data/.dusk/pmods_update/aegis"
+HOOK_DIR="/data/.dusk/service.d"
 HOOK="$HOOK_DIR/.yz_cleanup.sh"
 
 prop_field() {

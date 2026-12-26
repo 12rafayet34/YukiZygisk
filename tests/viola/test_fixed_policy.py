@@ -433,7 +433,7 @@ int main(void) {
     def test_boot_record_validation_and_boot_id(self):
         root = Path(__file__).resolve().parents[2]
         state = (root / 'kernel/feature/fixed_policy.c').read_text()
-        self.assertIn('#define YZ_POLICY_PRIMARY "/data/adb/dusk/aegis/policy/boot"', state)
+        self.assertIn('#define YZ_POLICY_PRIMARY "/data/.dusk/dusk/aegis/policy/boot"', state)
         self.assertNotIn('/dev/aegis-policy', state)
 
         def function(source, signature):

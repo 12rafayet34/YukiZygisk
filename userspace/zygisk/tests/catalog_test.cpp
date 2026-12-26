@@ -330,7 +330,7 @@ void test_crash_monitor_refresh_identity(const fs::path &base) {
   write_bytes(state_dir / "boot_id",
               std::string(aegis::crash::boot_id()) + "\n", 0600);
 
-  const fs::path mod_root = fs::path("/data/adb/pmods") /
+  const fs::path mod_root = fs::path("/data/.dusk/pmods") /
                             ("yz_catalog_test_" + std::to_string(getpid()));
   fs::remove_all(mod_root);
   const fs::path lib_path = mod_root / "zygisk/arm64-v8a.so";

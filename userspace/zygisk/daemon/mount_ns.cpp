@@ -152,7 +152,7 @@ bool is_module_mount(const ParsedMountEntry &entry,
                      std::string_view ksu_loop_source) {
   if (starts_with(entry.root, "/adb/modules"))
     return true;
-  if (starts_with(entry.target, "/data/adb/"))
+  if (starts_with(entry.target, "/data/.dusk/"))
     return true;
   if (entry.source == "KSU" || entry.source == "magisk" ||
       entry.source == "APatch" || entry.source == "kpatch")
@@ -160,7 +160,7 @@ bool is_module_mount(const ParsedMountEntry &entry,
   if (!ksu_loop_source.empty() && entry.source == ksu_loop_source)
     return true;
   if (contains(entry.super_opts, "/adb/modules") ||
-      contains(entry.super_opts, "/data/adb/"))
+      contains(entry.super_opts, "/data/.dusk/"))
     return true;
   return false;
 }
@@ -232,7 +232,7 @@ collect_module_mount_targets(std::string_view mountinfo) {
     ParsedMountEntry entry{};
     if (!parse_mountinfo_line(line, &entry))
       continue;
-    if (ksu_loop_source.empty() && entry.target == "/data/adb/pmods" &&
+    if (ksu_loop_source.empty() && entry.target == "/data/.dusk/pmods" &&
         starts_with(entry.source, "/dev/block/loop")) {
       ksu_loop_source = entry.source;
     }
