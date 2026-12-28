@@ -290,6 +290,28 @@ YZ_INDIRECT_CALL unsigned long yz_lookup_callable_quiet(const char *name)
 	return addr && !IS_ERR_VALUE(addr) ? addr : 0;
 }
 
+/*
+ * Not every vendor kernel exports synchronize_rcu_tasks() (e.g. Infinix
+ * X6840B, 6.6.118-android15-8: "aegis: Unknown symbol synchronize_rcu_tasks").
+ * Resolve it at runtime and fall back to synchronize_rcu() when it is missing.
+ */
+void yz_synchronize_rcu_tasks(void)
+{
+	static void (*sync_tasks)(void);
+	static bool resolved;
+
+	if (!resolved) {
+		resolved = true;
+		sync_tasks = (void *)yz_lookup_callable_quiet("synchronize_rcu_tasks");
+		if (!sync_tasks)
+			pr_info("aegis: synchronize_rcu_tasks not exported, using synchronize_rcu\n");
+	}
+	if (sync_tasks)
+		sync_tasks();
+	else
+		synchronize_rcu();
+}
+
 static int yz_init_symbol_resolver(void)
 {
 	unsigned long addr = yz_lookup_via_kprobe("kallsyms_lookup_name");

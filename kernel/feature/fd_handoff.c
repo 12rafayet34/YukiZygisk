@@ -369,5 +369,5 @@ void yz_fd_handoff_exit(void)
 	yz_fd_handoff_cancel_all();
 	/* Completion precedes the final callback epilogue; wait for its return.
 	 */
-	synchronize_rcu_tasks();
+	yz_synchronize_rcu_tasks();
 }

@@ -70,6 +70,8 @@ unsigned long yz_lookup_name(const char *name);
 unsigned long yz_lookup_name_quiet(const char *name);
 unsigned long yz_lookup_callable(const char *name);
 unsigned long yz_lookup_callable_quiet(const char *name);
+/* synchronize_rcu_tasks() resolved at runtime; falls back to synchronize_rcu(). */
+void yz_synchronize_rcu_tasks(void);
 bool yz_lookup_size_offset(unsigned long addr, unsigned long *symbolsize,
 			   unsigned long *offset);
 bool yz_kernel_read_nofault(void *dst, unsigned long src, size_t size);

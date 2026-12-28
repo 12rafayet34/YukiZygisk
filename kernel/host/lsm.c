@@ -464,7 +464,7 @@ static void yz_lsm_hook_remove(struct yz_host_lsm_hook *hook)
 #endif
 
 	/* Account for callers holding a retired function pointer before entry. */
-	synchronize_rcu_tasks();
+	yz_synchronize_rcu_tasks();
 	synchronize_srcu(&yz_lsm_srcu);
 	pr_info("aegis: lsm_hook restored %s slot %px to %px\n",
 		hook->head_name ?: "unknown", slot, hook->original);

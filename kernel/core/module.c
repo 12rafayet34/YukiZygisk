@@ -23,6 +23,7 @@
 #include "core/lifecycle.h"
 #include "core/module_sysfs.h"
 #include "host/host.h"
+#include "host/runtime.h"
 #include "uapi/aegis.h"
 #include <viola.h>
 #include <viola_identity.h>
@@ -277,7 +278,7 @@ static void __exit aegis_exit(void)
 	aegis_deactivate_locked(true);
 	mutex_unlock(&yz_lifecycle_lock);
 	/* Module and SRCU references drop before callback epilogues return. */
-	synchronize_rcu_tasks();
+	yz_synchronize_rcu_tasks();
 	yz_module_sysfs_exit();
 }
 
